@@ -1,0 +1,25 @@
+---
+title: "Iteration plan"
+description: "Eight iterations that group the backlog, each ending with something that works."
+---
+
+<Note>Phase 5. An iteration is a group of stories done together that ends with something you can run. There are no dates: the order is what matters. Each iteration is a [GitHub milestone](https://github.com/Josue19-08/coin-flip/milestones).</Note>
+
+| # | Iteration | Epics | Issues | You can see at the end |
+|---|---|---|---|---|
+| 1 | Foundations | E0 | #1–#9 | Project builds, CI is green and the backend starts |
+| 2 | Secure sign-in | E1 | #10–#19 | Real login against the mock, with the session stored |
+| 3 | Lock and confirmation | E2 | #20–#25 | Face ID, PIN and automatic lock |
+| 4 | Accounts | E3 | #26–#32 | Dashboard with balances and filtered transactions |
+| 5 | Transfers | E4 | #33–#41 | A complete transfer with receipt, plus scheduled transfers behind a flag |
+| 6 | Cards | E5 | #42–#45 | View and block cards, also from the login screen |
+| 7 | Quick access | E6 | #46–#51 | Exchange rate, edge tab, help, ATMs and settings |
+| 8 | Quality and delivery | E7, E8 | #52–#61 | Objective-C module, snapshots, accessibility audit and a TestFlight build |
+
+## Rules
+
+- Finish an iteration before starting the next one.
+- Inside an iteration, the order follows the dependencies listed on each story.
+- Backend and iOS stories of the same feature belong to the same iteration, so the feature works end to end when it closes.
+- A story may be pulled forward only if all its dependencies are done.
+- The TestFlight pipeline stays in iteration 8: it depends on the coverage gate, and there is little to ship before iteration 4.

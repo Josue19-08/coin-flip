@@ -74,7 +74,8 @@
           {
             "group": "Backlog",
             "pages": [
-              "en/backlog/index"
+              "en/backlog/index",
+              "en/backlog/iterations"
             ]
           }
         ]
@@ -143,7 +144,8 @@
           {
             "group": "Backlog",
             "pages": [
-              "es/backlog/index"
+              "es/backlog/index",
+              "es/backlog/iterations"
             ]
           }
         ]

@@ -10,18 +10,24 @@ coin-flip/
 ├── ios/
 │   ├── CoinFlip.xcodeproj
 │   ├── CoinFlip/                 # App target: entry point + composition root
+│   ├── CoinFlipTests/            # App target tests
 │   └── Packages/
 │       ├── Core/                 # Domain models, use cases, repository protocols
 │       ├── Networking/           # HTTP client, OAuth
-│       ├── Security/             # Keychain, biometrics, jailbreak checks
-│       └── Features/
-│           ├── Accounts/         # View, ViewModel per screen
-│           ├── Transfers/
-│           └── Login/
+│       ├── AppSecurity/          # Keychain, biometrics, jailbreak checks
+│       └── Features/             # One library per feature
+│           └── Sources/
+│               ├── LoginFeature/
+│               ├── AccountsFeature/
+│               ├── TransfersFeature/
+│               ├── CardsFeature/
+│               └── SettingsFeature/
 ├── backend/                      # NestJS mock
 └── docs/
 ```
 
-**Dependency rule:** Features → Networking / Security → Core. Core depends on nothing. The App target is the only place that knows all modules (composition root).
+**Module names avoid Apple framework names.** Apple already ships frameworks called `Security` (Keychain) and `Accounts`, and a module with the same name clashes with them. So the security module is `AppSecurity`, and every feature module has the `Feature` suffix (`AccountsFeature`). The module that holds the Keychain code imports Apple's `Security` framework itself.
+
+**Dependency rule:** Features → Networking / AppSecurity → Core. Core depends on nothing. The App target is the only place that knows all modules (composition root).
 
 **Inside a feature:** `Views/`, `ViewModels/`, `Tests/`.

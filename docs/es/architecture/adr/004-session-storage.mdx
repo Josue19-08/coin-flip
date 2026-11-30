@@ -15,7 +15,7 @@ La línea base de seguridad (MASVS-STORAGE y AUTH) exige tokens en el Keychain, 
 3. **Wrapper externo del Keychain** — ahorra unas líneas, agrega una dependencia (contra la política de dependencias).
 
 ## Decisión
-- Un protocolo `TokenStore` en `Security`; el real usa el Keychain directamente (APIs `SecItem*`, con un wrapper interno pequeño).
+- Un protocolo `TokenStore` en `AppSecurity`; el real usa el Keychain directamente (APIs `SecItem*`, con un wrapper interno pequeño).
 - Accesibilidad: `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` (exige código del dispositivo, nunca se sincroniza ni entra en copias).
 - **Refresh token en el Keychain; token de acceso solo en memoria** (15 min).
 - Cerrar sesión y tres desbloqueos fallidos borran lo del Keychain y los datos en memoria.

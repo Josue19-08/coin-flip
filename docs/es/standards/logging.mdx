@@ -6,7 +6,7 @@ description: "Cómo registran la app y el backend, y qué nunca se debe registra
 ## iOS
 
 - Usar `Logger` (`os`). **Nada de `print`** (ya lo exige SwiftLint).
-- Un subsistema (el bundle id) y **una categoría por módulo** (por ejemplo `Networking`, `Security`, `Transfers`).
+- Un subsistema (el bundle id) y **una categoría por módulo** (por ejemplo `Networking`, `AppSecurity`, `Transfers`).
 - Niveles: `debug` (detalle de desarrollo), `info` (eventos normales), `error` (fallos recuperables), `fault` (errores que nunca deberían pasar).
 - Los valores dinámicos son `.private` por defecto. `.public` solo para valores seguros (código de estado, nombre de pantalla).
 

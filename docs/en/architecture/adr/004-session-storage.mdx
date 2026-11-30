@@ -15,7 +15,7 @@ The security baseline (MASVS-STORAGE and AUTH) requires tokens in the Keychain, 
 3. **Keychain third-party wrapper** — saves a few lines, adds a dependency (against the dependency policy).
 
 ## Decision
-- A `TokenStore` protocol in `Security`; the real one uses the Keychain directly (`SecItem*` APIs, small internal wrapper).
+- A `TokenStore` protocol in `AppSecurity`; the real one uses the Keychain directly (`SecItem*` APIs, small internal wrapper).
 - Accessibility: `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` (needs a device passcode, never synced or backed up).
 - **Refresh token in the Keychain; access token only in memory** (15 min).
 - Sign-out and three failed unlocks delete the Keychain items and in-memory data.

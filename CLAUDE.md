@@ -8,9 +8,9 @@ Native iOS banking app (Swift) with a NestJS mock backend, in a monorepo (`ios/`
 
 ### Autonomy (approved by the user)
 
-- **Do without asking:** create branches, make atomic commits on the issue's branch, push that branch and open the PR.
-- **Never do without asking:** merge a PR, push to `main`, delete branches, change an approved standard or ADR, force-push anything but your own feature branch (`--force-with-lease`).
-- The user merges. Do not ask for approval of each commit.
+- **Do without asking:** create branches, make atomic commits on the issue's branch, push that branch, open the PR and **merge it** (rebase-and-merge, never squash) once CI is green and the checklist is complete.
+- **Never do without asking:** push to `main`, delete branches, change an approved standard or ADR, force-push anything but your own feature branch (`--force-with-lease`).
+- Claude merges its own PRs. Do not ask for approval of each commit or each merge.
 
 ## Language rules
 

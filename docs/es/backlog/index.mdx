@@ -12,7 +12,7 @@ description: "9 épicas y 61 historias con dependencias y criterios de aceptaci�
 | ID | Parte | Historia | Depende de | Listo cuando | Cubre |
 | --- | --- | --- | --- | --- | --- |
 | E0-01 | Repo | Crear el repositorio de GitHub, reglas de ramas, etiquetas, hitos y tablero | — | El repo existe; `main` protegido; plantillas activas | — |
-| E0-02 | iOS | Proyecto Xcode y paquetes SPM locales (Core, Networking, Security, Features) con composition root | E0-01 | La app compila; se cumple la regla de dependencias; los targets de prueba vacíos corren | RNF-01, RNF-02 |
+| E0-02 | iOS | Proyecto Xcode y paquetes SPM locales (Core, Networking, AppSecurity, Features) con composition root | E0-01 | La app compila; se cumple la regla de dependencias; los targets de prueba vacíos corren | RNF-01, RNF-02 |
 | E0-03 | iOS | Configuración de SwiftLint y swift-format y fase de build | E0-02 | El lint corre al compilar; cero warnings | — |
 | E0-04 | CI | Workflows de CI: lint, build y pruebas iOS, backend, docs, título del PR | E0-03 | Todos los jobs en verde en un PR de ejemplo | — |
 | E0-05 | Backend | Esqueleto NestJS: configuración, `Logger` con `X-Request-Id`, endpoint de salud | E0-01 | `npm start` sirve el health; id de petición en cada línea de log | RNF-06 |

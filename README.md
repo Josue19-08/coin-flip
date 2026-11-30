@@ -53,9 +53,9 @@ flowchart TD
   App["App (composition root)"] --> Features
   Features --> Core
   Features --> Networking
-  Features --> Security
+  Features --> AppSecurity
   Networking --> Core
-  Security --> Core
+  AppSecurity --> Core
   App --> Masking["LegacyMasking (Objective-C)"]
   Networking -- "HTTPS + pinned key" --> Backend["NestJS mock (OAuth2 + PKCE)"]
 ```

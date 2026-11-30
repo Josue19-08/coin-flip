@@ -6,7 +6,7 @@ description: "How the app and the backend log, and what must never be logged."
 ## iOS
 
 - Use `Logger` (`os`). **No `print`** (already enforced by SwiftLint).
-- One subsystem (the bundle id) and **one category per module** (for example `Networking`, `Security`, `Transfers`).
+- One subsystem (the bundle id) and **one category per module** (for example `Networking`, `AppSecurity`, `Transfers`).
 - Levels: `debug` (development detail), `info` (normal events), `error` (recoverable failures), `fault` (bugs that should never happen).
 - Dynamic values are `.private` by default. Mark `.public` only for safe values (status code, screen name).
 

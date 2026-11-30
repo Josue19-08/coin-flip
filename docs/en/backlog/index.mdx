@@ -12,7 +12,7 @@ description: "9 epics and 61 stories with dependencies and acceptance criteria."
 | ID | Part | Story | Depends on | Done when | Covers |
 | --- | --- | --- | --- | --- | --- |
 | E0-01 | Repo | Create the GitHub repository, branch rules, labels, milestones and project board | — | Repo exists; `main` protected; templates active | — |
-| E0-02 | iOS | Xcode project and local SPM packages (Core, Networking, Security, Features) with composition root | E0-01 | App builds; dependency rule holds; empty test targets run | RNF-01, RNF-02 |
+| E0-02 | iOS | Xcode project and local SPM packages (Core, Networking, AppSecurity, Features) with composition root | E0-01 | App builds; dependency rule holds; empty test targets run | RNF-01, RNF-02 |
 | E0-03 | iOS | SwiftLint and swift-format configuration and build phase | E0-02 | Lint runs on build; zero warnings | — |
 | E0-04 | CI | CI workflows: lint, iOS build and test, backend, docs, PR title | E0-03 | All jobs green on a sample PR | — |
 | E0-05 | Backend | NestJS skeleton: config, `Logger` with `X-Request-Id`, health endpoint | E0-01 | `npm start` serves health; request id in every log line | RNF-06 |

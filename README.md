@@ -93,7 +93,7 @@ mint broken-links    # check links
 
 ## Project status
 
-Documentation, standards, architecture decisions and the backlog are complete. Implementation has not started: it begins with epic E0 (foundations). Progress is tracked in the [v1.0 milestone](../../milestones).
+Documentation, standards, architecture decisions and the backlog are complete. Implementation has not started: it begins with epic E0 (foundations). Work is planned in [eight iterations](docs/en/backlog/iterations.mdx) and tracked as [milestones](../../milestones).
 
 ## Contributing
 

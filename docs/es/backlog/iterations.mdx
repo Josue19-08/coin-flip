@@ -1,0 +1,25 @@
+---
+title: "Plan de iteraciones"
+description: "Ocho iteraciones que agrupan el backlog, cada una termina con algo que funciona."
+---
+
+<Note>Fase 5. Una iteración es un grupo de historias que se hacen juntas y terminan con algo que puedes ejecutar. No hay fechas: importa el orden. Cada iteración es un [hito de GitHub](https://github.com/Josue19-08/coin-flip/milestones).</Note>
+
+| # | Iteración | Épicas | Issues | Qué ves al terminar |
+|---|---|---|---|---|
+| 1 | Cimientos | E0 | #1–#9 | El proyecto compila, el CI está en verde y el backend arranca |
+| 2 | Entrar a la app | E1 | #10–#19 | Login real contra el mock, con la sesión guardada |
+| 3 | Bloqueo y confirmación | E2 | #20–#25 | Face ID, PIN y bloqueo automático |
+| 4 | Cuentas | E3 | #26–#32 | Dashboard con saldos y movimientos con filtros |
+| 5 | Transferir | E4 | #33–#41 | Una transferencia completa con comprobante y transferencias programadas con flag |
+| 6 | Tarjetas | E5 | #42–#45 | Ver y bloquear tarjetas, también desde el login |
+| 7 | Acceso rápido | E6 | #46–#51 | Tipo de cambio, pestaña lateral, ayuda, cajeros y ajustes |
+| 8 | Calidad y entrega | E7, E8 | #52–#61 | Módulo Objective-C, snapshots, auditoría de accesibilidad y una build en TestFlight |
+
+## Reglas
+
+- Terminar una iteración antes de empezar la siguiente.
+- Dentro de una iteración, el orden sigue las dependencias indicadas en cada historia.
+- Las historias de backend y de iOS de la misma función van en la misma iteración, para que la función funcione de punta a punta al cerrarse.
+- Una historia solo se adelanta si todas sus dependencias están hechas.
+- El pipeline de TestFlight se queda en la iteración 8: depende de la prueba de cobertura y antes de la iteración 4 hay poco que entregar.

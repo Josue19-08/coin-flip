@@ -60,3 +60,17 @@ feat(transfers): add transfer confirmation screen
 
 - Title in Conventional Commit format. Small PRs (aim for < 400 changed lines).
 - Description: what and why, how it was tested, docs updated (en + es), `Closes #n`.
+
+## Repository settings
+
+Applied in GitHub (issue #1) and kept here so they can be recreated:
+
+| Setting | Value |
+|---------|-------|
+| Visibility | Public |
+| Merge method | **Rebase and merge** only (squash and merge commits are disabled) |
+| `main` protection | Pull request required (0 approvals: one maintainer), linear history, force pushes and deletions blocked, applies to administrators |
+| Required status checks | Added with the CI workflow (issue #4) |
+| Labels | `epic:E0` to `epic:E8`, `ios`, `backend`, `ci`, `docs`, `repo`, `feature` |
+| Milestones | One per iteration (8) |
+| Project board | "Coin Flip", with the 61 issues |

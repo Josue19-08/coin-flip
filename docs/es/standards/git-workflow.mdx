@@ -60,3 +60,17 @@ feat(transfers): add transfer confirmation screen
 
 - Título en formato Conventional Commit. PRs pequeños (meta: menos de 400 líneas cambiadas).
 - Descripción: qué y por qué, cómo se probó, documentación actualizada (en + es) y `Closes #n`.
+
+## Configuración del repositorio
+
+Aplicada en GitHub (issue #1) y guardada aquí para poder recrearla:
+
+| Ajuste | Valor |
+|--------|-------|
+| Visibilidad | Público |
+| Método de fusión | Solo **Rebase and merge** (squash y commits de merge desactivados) |
+| Protección de `main` | PR obligatorio (0 aprobaciones: hay una sola persona a cargo), historial lineal, sin force push ni borrado, aplica también a administradores |
+| Checks obligatorios | Se agregan con el workflow de CI (issue #4) |
+| Etiquetas | `epic:E0` a `epic:E8`, `ios`, `backend`, `ci`, `docs`, `repo`, `feature` |
+| Hitos | Uno por iteración (8) |
+| Tablero | "Coin Flip", con los 61 issues |

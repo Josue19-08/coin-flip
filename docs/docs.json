@@ -77,6 +77,12 @@
               "en/backlog/index",
               "en/backlog/iterations"
             ]
+          },
+          {
+            "group": "Design",
+            "pages": [
+              "en/design/screens"
+            ]
           }
         ]
       },
@@ -146,6 +152,12 @@
             "pages": [
               "es/backlog/index",
               "es/backlog/iterations"
+            ]
+          },
+          {
+            "group": "Diseño",
+            "pages": [
+              "es/design/screens"
             ]
           }
         ]

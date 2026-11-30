@@ -1,0 +1,28 @@
+---
+title: "Working rules"
+description: "How the project is run: language, documentation rule, phases and style."
+---
+
+## Language
+
+- Everything in the repository is written in **English**: code, comments, documentation, branches, commits, issues and PRs.
+- The documentation is **bilingual** (`docs/en/` and `docs/es/`). English is the source of truth; every change to an English page must be mirrored in its Spanish counterpart.
+
+## Permanent documentation rule
+
+Everything defined or decided is written in `docs/` **at that moment**: standards, requirements, ADRs and decisions. Up-to-date documentation is part of each issue's Definition of Done.
+
+<Note>The AI assistant may create branches, commit and open PRs on its own; it never merges, pushes to `main` or deletes branches. See [Issue workflow](/en/standards/issue-workflow).</Note>
+
+## Way of working
+
+1. Work is organized in [phases](/en/introduction/phases). **No phase starts without explicit approval.**
+2. Before assuming anything, ask. Maximum **5 questions per turn**.
+3. Every technical decision is presented with options and a recommendation, then recorded as a standard or an [ADR](/en/architecture/adr/index).
+4. When a phase closes, its summary is left in `docs/`.
+
+## Style
+
+- Short, direct answers, no filler.
+- In code, explain the **why**, not just the what, and point out typical traps (retain cycles, `@MainActor`, concurrency errors).
+- Do not invent real data about banks or people.

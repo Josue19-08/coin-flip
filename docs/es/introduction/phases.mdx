@@ -1,0 +1,41 @@
+---
+title: "Fases del proyecto"
+description: "Plan por fases y estado actual. Cada fase requiere aprobación explícita para avanzar."
+---
+
+```mermaid
+flowchart LR
+  F0[0 Descubrimiento] --> F1[1 Estándares] --> F2[2 Requisitos] --> F3[3 Arquitectura y ADR] --> F4[4 Backlog] --> F5[5 Iteraciones] --> F6[6 Implementación]
+```
+
+| Fase | Contenido | Estado |
+|------|-----------|--------|
+| 0 | Descubrimiento y alcance (incl. dónde vive el mock, preguntas abiertas) | **Cerrada** (aprobada) |
+| 1 | Estándares: convenciones de código y nombres, estructura de carpetas y módulos, flujo de Git y ramas, commits y PRs, plantillas de issues, SwiftLint, estrategia de pruebas, línea base de seguridad, versionado, Definition of Ready y Done, formato de ADR | **Cerrada** (aprobada) |
+| 2 | Documento de requisitos de la app (afinar el borrador), incluida la línea base de seguridad | **Cerrada** (aprobada) |
+| 3 | Arquitectura y decisiones (ADR) | **Cerrada** (aprobada) |
+| 4 | Backlog en épicas e historias, publicado como issues con criterios de aceptación | **En curso** |
+| 5 | Plan de iteraciones | Pendiente |
+| 6 | Implementación guiada, issue por issue | Pendiente |
+
+## Resúmenes de fase
+
+**Fase 0:** monorepo (`ios/`, `backend/`, `docs/`), GitHub, TestFlight interno como historia del backlog, ritmo intensivo sin fechas. Ver decisiones abajo.
+
+**Fase 1:** 18 estándares aprobados (flujo, código, estructura, Git, plantillas, SwiftLint, pruebas, versionado, DoD, diseño visual, textos, accesibilidad, logs, contrato de API, dependencias, revisión de código, uso de IA). Dos quedan abiertos a propósito: los archivos del workflow de CI (se escriben en el primer issue de configuración de iOS) y la línea base de seguridad (se define en la fase 2).
+
+**Fase 2:** 17 requerimientos funcionales (RF-01 a RF-17), 9 no funcionales (RNF-01 a RNF-09) y la línea base de seguridad mapeada a OWASP MASVS y al API Top 10. El modo oscuro queda fuera de la v1.
+
+**Fase 3:** ADR-001 a ADR-008 aceptados (arquitectura, navegación, feature flags, almacenamiento de sesión, certificate pinning, coexistencia con Objective-C, pipeline de distribución, mock de backend) y el diagrama final de la arquitectura.
+
+## Decisiones tomadas en fase 0
+
+| Tema | Decisión |
+|------|----------|
+| Estructura del repositorio | **Monorepo**: `ios/`, `backend/` (mock NestJS) y `docs/`. Un solo PR puede cambiar contrato y cliente de forma atómica; un único CI. |
+| Herramientas | Xcode 27.0, Swift 6.4, simuladores iOS 26.2–27.0. |
+| Cuenta Apple Developer | De pago y activa. La app no se publicará. |
+| Distribución | Desarrollo diario por cable o simulador. Pipeline a **TestFlight interno** incluido como historia del backlog. |
+| Dispositivo físico | iPhone disponible (Face ID real, Keychain, detección de depurador). La detección de jailbreak se prueba solo por código. |
+| Ritmo | Intensivo, sin fechas ni plazos. |
+| Remoto | GitHub (issues, PRs, CI). `gh` instalado y autenticado. |

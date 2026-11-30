@@ -1,0 +1,20 @@
+---
+title: "Non-functional requirements"
+description: "Requirements RNF-01 to RNF-09."
+---
+
+| ID | Requirement |
+| ---- | ------------- |
+| RNF-01 | MVVM with a domain layer and protocol-based dependency injection; an ADR justifies the choice. |
+| RNF-02 | SPM modules: Core, Networking, Security and Features, with one-way dependencies and measured build times. |
+| RNF-03 | Concurrency with async/await and correct `@MainActor`, no retain cycles. |
+| RNF-04 | Accessibility per the [accessibility standard](/en/standards/accessibility) on every screen. |
+| RNF-05 | Proposed test coverage: 70% or more in domain and ViewModels. |
+| RNF-06 | Logs without sensitive data. |
+| RNF-07 | Typed errors mapped to localized messages; the backend returns stable error codes. |
+| RNF-08 | OpenAPI contract with a CI contract test between app and backend. |
+| RNF-09 | Backend mock with the API Top 10 risks that apply (see [security](/en/app/security)). |
+
+## Additions a professional banking app should have
+
+Observability, consistent error handling, localization and documentation. Detailed in phase 2.

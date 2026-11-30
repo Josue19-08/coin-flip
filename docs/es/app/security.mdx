@@ -1,0 +1,44 @@
+---
+title: "Línea base de seguridad (OWASP MASVS)"
+description: "Línea base de seguridad aprobada: cada categoría MASVS asociada a controles, requerimientos y a cómo se verifica."
+---
+
+<Note>**Mapeo a MASVS** = para cada categoría de MASVS, decimos qué control aplica la app, qué requerimiento lo implementa y cómo lo demostramos. Es la trazabilidad que espera un auditor.</Note>
+
+## App móvil: OWASP MASVS
+
+| Categoría MASVS | Control en Coin Flip | Requerimiento | Cómo se verifica |
+|-----------------|----------------------|---------------|------------------|
+| **STORAGE** | Tokens solo en Keychain (`ThisDeviceOnly`, exige código del dispositivo). Nada sensible en `UserDefaults`, archivos ni logs. | RF-01, RF-10, RNF-06 | Prueba unitaria del almacén Keychain; revisión de logs ([logs](/es/standards/logging)) |
+| **CRYPTO** | Sin criptografía propia. Solo APIs del sistema (CryptoKit, Keychain). El verificador PKCE sale de una fuente aleatoria segura. | RF-01 | Revisión de código; regla personalizada de SwiftLint para APIs prohibidas |
+| **AUTH** | OAuth2 + PKCE en sesión web del sistema; token de acceso de vida corta con refresh; Face ID y PIN para el desbloqueo local; **confirmación reforzada** (Face ID o PIN) antes de transferir o cambiar tarjetas. | RF-01, RF-02, RF-05, RF-13 | Pruebas de integración con `URLProtocol`; prueba manual en dispositivo real |
+| **NETWORK** | Solo TLS (App Transport Security, sin excepciones en release). **Certificate pinning** de la clave pública con un pin de respaldo. | RF-01, RF-05 | Prueba de integración que rechaza un certificado equivocado |
+| **PLATFORM** | Contenido oculto en el selector de apps. Deep links validados contra una lista permitida. Nada sensible en el portapapeles ni capturas de pantallas seguras. | RF-02, RF-06 | Prueba manual; prueba unitaria del validador de enlaces |
+| **CODE** | Dependencias mínimas ([política](/es/standards/dependencies)); sin secretos en el repositorio; entradas validadas. | RNF-09 | CI (`npm audit`, escaneo de secretos), lista de revisión |
+| **RESILIENCE** | Detección básica de jailbreak y depurador. **Avisa y reduce riesgo, nunca bloquea**: es un freno, no una garantía. Se prueba solo por código (ver fase 0). | RF-02 | Prueba unitaria con un detector falso |
+| **PRIVACY** | Solo datos ficticios y los mínimos necesarios; sin analítica ni SDK de terceros; cerrar sesión limpia la memoria. | RF-10 | Revisión de peticiones y datos guardados |
+
+## Reglas de sesión
+
+- Token de acceso: vida corta (15 min). Refresh token en Keychain.
+- Bloqueo tras **30 s en segundo plano** o **5 min sin interacción**; desbloqueo con Face ID y luego PIN.
+- Tres desbloqueos fallidos: cerrar sesión y borrar datos locales.
+
+## Mock de backend: OWASP API Security Top 10 (2023)
+
+| Riesgo | Qué hace el mock |
+|--------|------------------|
+| **API1 Autorización rota a nivel de objeto (BOLA)** | Cada cuenta, tarjeta, beneficiario y movimiento se verifica contra el usuario autenticado. |
+| **API2 Autenticación rota** | PKCE obligatorio; códigos y tokens caducan; intentos limitados. |
+| **API3 Autorización rota a nivel de propiedad** | Las respuestas devuelven solo los campos necesarios; las entradas usan listas permitidas (sin mass assignment). |
+| **API4 Consumo irrestricto de recursos** | **Límite de peticiones** por usuario e IP; tamaño máximo de página. |
+| **API5 Autorización rota a nivel de función** | Scopes por endpoint (por ejemplo, solo `transfer:write` puede transferir). |
+| **API6 Acceso irrestricto a flujos de negocio sensibles** | Bloquear tarjeta antes del login pide usuario + últimos 4 dígitos, tiene límite de intentos y solo bloquea. Las transferencias exigen `Idempotency-Key`. |
+| **API8 Configuración de seguridad incorrecta** | CORS estricto, cabeceras de seguridad, sin trazas de error en las respuestas. |
+| **API9 Gestión inadecuada del inventario** | Una sola API `/v1` documentada en OpenAPI; nada sin documentar. |
+
+API7 (SSRF) y API10 (consumo inseguro de APIs) no aplican: el mock no llama a otros servicios.
+
+## Fuera de la línea base (explícito)
+
+Controles bancarios reales como atestación del dispositivo, autoprotección en tiempo de ejecución (RASP) y un motor antifraude real quedan fuera del alcance de este proyecto.

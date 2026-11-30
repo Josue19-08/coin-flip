@@ -1,0 +1,44 @@
+---
+title: "Security baseline (OWASP MASVS)"
+description: "Approved security baseline: each MASVS category mapped to controls, requirements and how it is verified."
+---
+
+<Note>**Mapping to MASVS** = for each MASVS category, we state which control the app applies, which requirement implements it and how we prove it. This is the traceability an auditor expects.</Note>
+
+## Mobile app: OWASP MASVS
+
+| MASVS category | Control in Coin Flip | Requirement | How it is verified |
+|----------------|----------------------|-------------|--------------------|
+| **STORAGE** | Tokens only in Keychain (`ThisDeviceOnly`, requires device passcode). Nothing sensitive in `UserDefaults`, files or logs. | RF-01, RF-10, RNF-06 | Unit test of the Keychain store; log review ([logging](/en/standards/logging)) |
+| **CRYPTO** | No custom cryptography. System APIs only (CryptoKit, Keychain). PKCE verifier from a secure random source. | RF-01 | Code review; SwiftLint custom rule for banned APIs |
+| **AUTH** | OAuth2 + PKCE in a system web session; short-lived access token with refresh; Face ID and PIN for local unlock; **step-up** (Face ID or PIN) before transfers and card changes. | RF-01, RF-02, RF-05, RF-13 | Integration tests with `URLProtocol`; manual test on a real device |
+| **NETWORK** | TLS only (App Transport Security, no exceptions in release). **Certificate pinning** of the public key with a backup pin. | RF-01, RF-05 | Integration test that rejects a wrong certificate |
+| **PLATFORM** | Content hidden in the app switcher. Deep links validated against an allow-list. No sensitive data in the pasteboard or screenshots of secure screens. | RF-02, RF-06 | Manual test; unit test of the link validator |
+| **CODE** | Minimal dependencies ([policy](/en/standards/dependencies)); no secrets in the repository; inputs validated. | RNF-09 | CI (`npm audit`, secret scan), review checklist |
+| **RESILIENCE** | Basic jailbreak and debugger detection. It **warns and reduces risk, never blocks**: it is a deterrent, not a guarantee. Tested by code only (see phase 0). | RF-02 | Unit test with a fake detector |
+| **PRIVACY** | Only fictional data and the minimum necessary; no analytics or third-party SDKs; sign-out wipes memory. | RF-10 | Review of requests and stored data |
+
+## Session rules
+
+- Access token: short lifetime (15 min). Refresh token in Keychain.
+- Lock after **30 s in background** or **5 min without interaction**; unlock with Face ID, then PIN.
+- Three failed unlocks: sign out and clear local data.
+
+## Backend mock: OWASP API Security Top 10 (2023)
+
+| Risk | What the mock does |
+|------|--------------------|
+| **API1 Broken object level authorization (BOLA)** | Every account, card, beneficiary and transaction is checked against the signed-in user. |
+| **API2 Broken authentication** | PKCE required; codes and tokens expire; limited attempts. |
+| **API3 Broken object property level authorization** | Responses return only needed fields; inputs use allow-lists (no mass assignment). |
+| **API4 Unrestricted resource consumption** | **Rate limiting** per user and IP; maximum page size. |
+| **API5 Broken function level authorization** | Scopes per endpoint (for example, only `transfer:write` can transfer). |
+| **API6 Unrestricted access to sensitive business flows** | Pre-login card block needs username + last 4 digits, is rate limited and can only block. Transfers need `Idempotency-Key`. |
+| **API8 Security misconfiguration** | Strict CORS, security headers, no stack traces in errors. |
+| **API9 Improper inventory management** | Single `/v1` API documented in OpenAPI; nothing undocumented. |
+
+API7 (SSRF) and API10 (unsafe consumption of APIs) do not apply: the mock calls no other services.
+
+## Out of baseline (explicit)
+
+Real bank-grade controls such as device attestation, runtime application self-protection and a real fraud engine are out of scope for this project.

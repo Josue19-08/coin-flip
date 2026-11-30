@@ -1,0 +1,54 @@
+---
+title: "Requerimientos funcionales"
+description: "Requerimientos afinados RF-01 a RF-17 (fase 2). Los IDs conservan el prefijo RF por trazabilidad."
+---
+
+<Note>Afinados en la fase 2 y aprobados por la persona desarrolladora.</Note>
+
+## Acceso y seguridad
+
+| ID | Prioridad | Requerimiento |
+| ---- | ----------- | --------------- |
+| RF-01 | Alta | Login con **usuario** y contraseña mediante OAuth2 Authorization Code + PKCE. La página de login la muestra el servidor de autenticación del mock dentro de una sesión web segura del sistema y sigue el [diseño visual](/es/standards/visual-design). Tokens en Keychain; la sesión se restaura al reabrir. |
+| RF-02 | Alta | Desbloqueo con Face ID al volver a la app y bloqueo por inactividad. Si falla, se ofrece PIN; si también falla, vuelve al login. |
+| RF-06 | Media | Teclado PIN en UIKit dentro de SwiftUI, usado en el desbloqueo y en la confirmación de transferencias. |
+| RF-10 | Baja | Ajustes: cerrar sesión (borra tokens y datos en memoria), idioma y seguridad. |
+
+## Dinero
+
+| ID | Prioridad | Requerimiento |
+| ---- | ----------- | --------------- |
+| RF-03 | Alta | Lista de cuentas con saldo, con estados de carga y error. |
+| RF-04 | Alta | Historial de movimientos con paginación por cursor y filtros por fecha y tipo. |
+| RF-05 | Alta | Transferencia entre **cuentas propias** o a un **beneficiario guardado**, con validación, confirmación (Face ID o PIN), protección contra duplicados al reintentar (idempotencia) y comprobante. |
+| RF-17 | Media | Beneficiarios: listar, agregar y eliminar (datos ficticios). |
+| RF-09 | Media | **Transferencias programadas** detrás de un feature flag, que se activa sin recompilar. |
+
+## Tarjetas
+
+| ID | Prioridad | Requerimiento |
+| ---- | ----------- | --------------- |
+| RF-13 | Media | Sección "Tarjetas": ver la tarjeta (número enmascarado), bloquearla y desbloquearla. |
+| RF-14 | Media | **Bloquear tarjeta desde el login**: pide usuario + últimos 4 dígitos de la tarjeta; solo puede bloquear, nunca desbloquear; con límite de intentos. |
+
+## Extras del login y acceso rápido
+
+| ID | Prioridad | Requerimiento |
+| ---- | ----------- | --------------- |
+| RF-11 | Media | Tipo de cambio del dólar (endpoint público del mock): chip en el login y detalle en el panel rápido. |
+| RF-12 | Media | **Pestaña lateral** arrastrable en el dashboard que abre un panel rápido (tipo de cambio y acciones rápidas). |
+| RF-15 | Baja | Opciones del login **Ayuda** (preguntas frecuentes fijas) y **Cajeros** (lista ficticia, sin mapa). |
+| RF-16 | Baja | Opción del login **Abrir cuenta**: pantalla "próximamente". |
+
+## Plataforma
+
+| ID | Prioridad | Requerimiento |
+| ---- | ----------- | --------------- |
+| RF-07 | Media | Clase Objective-C usada desde Swift (enmascarar números de cuenta y tarjeta). |
+| RF-08 | Media | Localización es/en y formato de moneda (ver [textos](/es/standards/localization)). |
+
+## Reglas que aplican a todo
+
+- El login muestra **como máximo 4 opciones secundarias**, ligeras, debajo del formulario (Bloquear tarjeta, Ayuda, Cajeros y Abrir cuenta).
+- Las operaciones sensibles (transferir, bloquear o desbloquear tarjeta) exigen confirmación reforzada (Face ID o PIN).
+- La interfaz es **solo modo claro** en la v1; el modo oscuro es una mejora futura.

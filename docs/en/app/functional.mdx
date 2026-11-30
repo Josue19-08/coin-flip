@@ -1,0 +1,54 @@
+---
+title: "Functional requirements"
+description: "Refined requirements RF-01 to RF-17 (phase 2). IDs keep the Spanish prefix RF for traceability."
+---
+
+<Note>Refined in phase 2 and approved by the developer.</Note>
+
+## Access and security
+
+| ID | Priority | Requirement |
+| ---- | ---------- | ------------- |
+| RF-01 | High | Login with **username** and password through OAuth2 Authorization Code + PKCE. The login page is shown by the mock auth server inside a secure system web session and follows the [visual design](/en/standards/visual-design). Tokens in Keychain; the session is restored on reopen. |
+| RF-02 | High | Face ID unlock when returning to the app, and lock after inactivity. If it fails, a PIN is offered; if that fails too, back to login. |
+| RF-06 | Medium | PIN keypad in UIKit embedded in SwiftUI, used in unlock and in transfer confirmation. |
+| RF-10 | Low | Settings: sign out (clears tokens and in-memory data), language and security. |
+
+## Money
+
+| ID | Priority | Requirement |
+| ---- | ---------- | ------------- |
+| RF-03 | High | Account list with balance, with loading and error states. |
+| RF-04 | High | Transaction history with cursor pagination and filters by date and type. |
+| RF-05 | High | Transfer between **own accounts** or to a **saved beneficiary**, with validation, confirmation (Face ID or PIN), duplicate protection on retry (idempotency) and receipt. |
+| RF-17 | Medium | Beneficiaries: list, add and remove (fictional data). |
+| RF-09 | Medium | **Scheduled transfers** behind a feature flag, switchable without recompiling. |
+
+## Cards
+
+| ID | Priority | Requirement |
+| ---- | ---------- | ------------- |
+| RF-13 | Medium | "Cards" section: see the card (masked number), block and unblock it. |
+| RF-14 | Medium | **Block card from the login screen**: needs username + last 4 digits of the card; can only block, never unblock; rate limited. |
+
+## Login extras and quick access
+
+| ID | Priority | Requirement |
+| ---- | ---------- | ------------- |
+| RF-11 | Medium | USD exchange rate (public mock endpoint): chip on the login screen and detail in the quick panel. |
+| RF-12 | Medium | Draggable **edge tab** on the dashboard that opens a quick panel (exchange rate and quick actions). |
+| RF-15 | Low | Login options **Help** (fixed FAQ) and **ATMs** (fictional list, no map). |
+| RF-16 | Low | Login option **Open account**: "coming soon" screen. |
+
+## Platform
+
+| ID | Priority | Requirement |
+| ---- | ---------- | ------------- |
+| RF-07 | Medium | Objective-C class used from Swift (masking account and card numbers). |
+| RF-08 | Medium | es/en localization and currency formatting (see [texts](/en/standards/localization)). |
+
+## Rules that apply to all
+
+- Login shows **at most 4 secondary options**, light, below the form (RF-14, RF-15, RF-16 and Help/ATMs).
+- Sensitive operations (transfer, block/unblock card) require step-up confirmation (Face ID or PIN).
+- The UI is **light mode only** in v1; dark mode is a future improvement.

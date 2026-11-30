@@ -9,12 +9,13 @@ description: "La rutina paso a paso que Claude sigue en cada issue y PR."
 
 | Claude hace sin preguntar | Claude nunca hace sin preguntar |
 |---------------------------|---------------------------------|
-| Crear ramas | Hacer merge de un pull request |
-| Hacer commits atómicos en la rama del issue | Hacer push a `main` |
-| Subir esa rama y abrir el PR | Borrar ramas |
-| Actualizar la documentación | Cambiar un estándar o ADR aprobado |
+| Crear ramas | Hacer push a `main` |
+| Hacer commits atómicos en la rama del issue | Borrar ramas |
+| Subir esa rama y abrir el PR | Cambiar un estándar o ADR aprobado |
+| Fusionar el PR (rebase and merge) cuando el CI está en verde | |
+| Actualizar la documentación | |
 
-La persona desarrolladora hace el merge. Los commits no se aprueban uno por uno.
+Claude fusiona sus propios pull requests. Ni los commits ni las fusiones se aprueban una por una.
 
 ## Pasos
 
@@ -25,7 +26,7 @@ La persona desarrolladora hace el merge. Los commits no se aprueban uno por uno.
 5. **Verificar en local** antes de subir: SwiftLint sin warnings, build, pruebas (cobertura ≥ 70% en dominio y ViewModels) y, en el backend, lint + pruebas. Corregir todo; nunca silenciar una regla para pasar.
 6. **Documentar** en los dos idiomas (`docs/en/` y `docs/es/`): estándares y ADR si se tomó una decisión.
 7. **Abrir el PR** con la plantilla: título en Conventional Commits, `Closes #n`, plan de pruebas y checklist completo. Esperar el CI.
-8. **Reportar** a la persona desarrolladora: qué se hizo y el enlace del PR. Esperar a que haga el merge.
+8. **Reportar** a la persona desarrolladora: qué se hizo y el enlace del PR. Cuando el CI está en verde y el checklist completo, fusionar con rebase and merge y actualizar `main` en local.
 
 ## Cuando algo cambia
 

@@ -9,12 +9,13 @@ description: "The step-by-step routine Claude follows for every issue and PR."
 
 | Claude does without asking | Claude never does without asking |
 |----------------------------|----------------------------------|
-| Create branches | Merge a pull request |
-| Make atomic commits on the issue's branch | Push to `main` |
-| Push that branch and open the PR | Delete branches |
-| Update docs | Change an approved standard or ADR |
+| Create branches | Push to `main` |
+| Make atomic commits on the issue's branch | Delete branches |
+| Push that branch and open the PR | Change an approved standard or ADR |
+| Merge the PR (rebase and merge) once CI is green | |
+| Update docs | |
 
-The developer merges. Commits are not approved one by one.
+Claude merges its own pull requests. Neither commits nor merges are approved one by one.
 
 ## Steps
 
@@ -25,7 +26,7 @@ The developer merges. Commits are not approved one by one.
 5. **Verify locally** before pushing: SwiftLint with no warnings, build, tests (coverage ≥ 70% in domain and ViewModels), and for the backend lint + tests. Fix everything; never silence a rule to pass.
 6. **Document** in both languages (`docs/en/` and `docs/es/`): standards and ADRs if a decision was made.
 7. **Open the PR** with the template: Conventional Commit title, `Closes #n`, test plan, completed checklist. Wait for CI.
-8. **Report** to the developer: what was done and the PR link. Wait for the developer to merge.
+8. **Report** to the developer: what was done and the PR link. When CI is green and the checklist is complete, merge with rebase and merge, then sync local `main`.
 
 ## When something changes
 

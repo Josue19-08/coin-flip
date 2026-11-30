@@ -1,0 +1,114 @@
+---
+title: "Backlog"
+description: "9 epics and 61 stories with dependencies and acceptance criteria."
+---
+
+<Note>Phase 4. Each row becomes a GitHub issue (templates in [issue and PR templates](/en/standards/issue-and-pr-templates)). Backend and iOS work are **separate issues linked by "Depends on"**. Order follows dependencies; iterations come in phase 5.</Note>
+
+**Rules:** one story = one issue = one branch = one PR small enough to review in 15 minutes.
+
+## E0 · Foundations
+
+| ID | Part | Story | Depends on | Done when | Covers |
+| --- | --- | --- | --- | --- | --- |
+| E0-01 | Repo | Create the GitHub repository, branch rules, labels, milestones and project board | — | Repo exists; `main` protected; templates active | — |
+| E0-02 | iOS | Xcode project and local SPM packages (Core, Networking, Security, Features) with composition root | E0-01 | App builds; dependency rule holds; empty test targets run | RNF-01, RNF-02 |
+| E0-03 | iOS | SwiftLint and swift-format configuration and build phase | E0-02 | Lint runs on build; zero warnings | — |
+| E0-04 | CI | CI workflows: lint, iOS build and test, backend, docs, PR title | E0-03 | All jobs green on a sample PR | — |
+| E0-05 | Backend | NestJS skeleton: config, `Logger` with `X-Request-Id`, health endpoint | E0-01 | `npm start` serves health; request id in every log line | RNF-06 |
+| E0-06 | Backend | OpenAPI generation and contract test in CI | E0-04, E0-05 | `openapi.yaml` committed; CI fails when DTOs drift | RNF-08 |
+| E0-07 | iOS | Design tokens (Grafito colors, Unbounded and Onest fonts), base components, String Catalog and accessibility setup | E0-02 | Button, field and card match the mockups; es/en catalog works | RF-08, RNF-04 |
+| E0-08 | iOS | Measure and record the build time per module (baseline) | E0-02 | Table of clean and incremental build times in docs | RNF-02 |
+| E0-09 | iOS | Core Swift types: generic `ViewState<Value>`, `FeedbackMessage`, typed errors with user messages | E0-02 | Generic type with tests; each error maps to a localized message | RNF-07 |
+
+## E1 · Secure login
+
+| ID | Part | Story | Depends on | Done when | Covers |
+| --- | --- | --- | --- | --- | --- |
+| E1-01 | Backend | In-memory store with fictional seed data and dev-only reset endpoint | E0-05 | Reset restores the seed; no real data | — |
+| E1-02 | Backend | OAuth2 server: login page, `/authorize`, `/token` with PKCE, refresh and expiry | E1-01 | e2e tests: wrong verifier rejected; expired token rejected | RF-01 |
+| E1-03 | Backend | Rate limiting, validation, scopes, security headers and local TLS certificate script | E1-02 | e2e tests for rate limit and validation; HTTPS works locally | RNF-09 |
+| E1-04 | iOS | Networking client: async/await wrapper, typed errors, request id, DTO to domain mapping | E0-09 | Integration tests with `URLProtocol` cover success and error cases | — |
+| E1-05 | iOS | `TokenStore` in Keychain (ADR-004) with tests | E0-02 | Refresh token stored device-only; access token only in memory | RF-01 |
+| E1-06 | iOS | PKCE generator and OAuth flow with `ASWebAuthenticationSession` | E1-02, E1-04, E1-05 | Login works against the mock; password never reaches the app | RF-01 |
+| E1-07 | iOS | Certificate pinning delegate (ADR-005) with wrong-certificate test | E1-03, E1-04 | Wrong certificate is rejected; two pins configured | — |
+| E1-08 | iOS | Login screen, session restore on reopen and sign-out | E1-06, E0-07 | Matches the design; sign-out wipes tokens and memory | RF-01, RF-10 |
+| E1-09 | iOS | Token refresh and expiry handling in a concurrency-safe actor | E1-06 | Concurrent requests trigger a single refresh; tests prove it | RNF-03 |
+| E1-10 | iOS | Splash screen and root routing (logged out, locked, ready) | E1-08 | Each state shows the right screen | — |
+
+## E2 · Lock and confirmation
+
+| ID | Part | Story | Depends on | Done when | Covers |
+| --- | --- | --- | --- | --- | --- |
+| E2-01 | iOS | Biometric service (`LocalAuthentication`) behind a protocol | E0-02 | Fake in tests; real Face ID works on the device | RF-02 |
+| E2-02 | iOS | PIN keypad in UIKit embedded in SwiftUI | E0-07 | Works with VoiceOver; no PIN in logs | RF-06 |
+| E2-03 | iOS | PIN storage and verification (decision recorded as an ADR addendum) | E2-02, E1-05 | PIN never in plain text; tests for verify and lockout | RF-02, RF-06 |
+| E2-04 | iOS | App lock: 30 s in background or 5 min idle, three failures wipe local data | E2-01, E2-03 | Time rules and wipe covered by unit tests | RF-02 |
+| E2-05 | iOS | App switcher privacy screen and jailbreak/debugger warning | E2-04 | Content hidden in the switcher; detector faked in tests; warns, never blocks | RF-02 |
+| E2-06 | iOS | Reusable step-up confirmation (Face ID then PIN) | E2-01, E2-02 | Any feature can request it; tests for each path | RF-02, RF-05 |
+
+## E3 · Accounts and movements
+
+| ID | Part | Story | Depends on | Done when | Covers |
+| --- | --- | --- | --- | --- | --- |
+| E3-01 | Backend | Accounts and transactions endpoints: cursor pagination, filters, BOLA checks, e2e tests | E1-02 | Another user's account returns 404; pagination stable | RF-03, RF-04 |
+| E3-02 | iOS | Accounts repository, use case and ViewModel with `ViewState` | E3-01, E1-04, E0-09 | ViewModel tests with fakes; states loading, error and loaded | RF-03 |
+| E3-03 | iOS | Accounts list screen (dashboard) with balance card | E3-02, E0-07 | Matches the design; loading and error states shown | RF-03 |
+| E3-04 | iOS | Generic cursor `Paginator<Item>` | E0-09 | Reusable for any list; tests with fake pages | RF-04 |
+| E3-05 | iOS | Filters by date and type using key paths, and grouping by day with map/filter/reduce | E3-04 | Filters built from key paths; grouping tested | RF-04 |
+| E3-06 | iOS | Transactions list screen with filters (opaque `some View` builders) | E3-05, E3-03 | Matches the design; infinite scroll works | RF-04 |
+| E3-07 | iOS | Snapshot tests for accounts and transactions screens | E3-06 | Snapshots committed; failing on a UI change | — |
+
+## E4 · Transfers
+
+| ID | Part | Story | Depends on | Done when | Covers |
+| --- | --- | --- | --- | --- | --- |
+| E4-01 | Backend | Beneficiaries CRUD and transfer endpoint with `Idempotency-Key` and validation | E3-01 | Same key twice moves money once; e2e tests | RF-05, RF-17 |
+| E4-02 | Backend | `GET /v1/flags` and scheduled transfers endpoint | E4-01 | Flag off rejects scheduling on the server too | RF-09 |
+| E4-03 | iOS | Money formatting with `Decimal` and amount validation in the domain | E0-09 | No `Double` for money; edge cases tested | RF-05, RF-08 |
+| E4-04 | iOS | Beneficiaries feature (list, add, remove) | E4-01, E3-02 | ViewModel tests; screen matches the design | RF-17 |
+| E4-05 | iOS | Transfer flow: form, summary, step-up confirmation and receipt | E4-03, E4-04, E2-06 | Insufficient funds and invalid amounts handled; receipt shown | RF-05 |
+| E4-06 | iOS | Retry-safe transfers (same idempotency key) with integration test | E4-05 | Network failure then retry creates one transfer | RF-05 |
+| E4-07 | iOS | `FeatureFlags` service (ADR-003) with safe defaults | E4-02, E1-04 | Falls back to last known then bundled value | RF-09 |
+| E4-08 | iOS | Scheduled transfers screen behind the flag | E4-07, E4-05 | Switching the flag changes the UI without a rebuild | RF-09 |
+| E4-09 | iOS | Snapshot tests and accessibility pass for transfer screens | E4-08 | Snapshots committed; Accessibility Inspector clean | — |
+
+## E5 · Cards
+
+| ID | Part | Story | Depends on | Done when | Covers |
+| --- | --- | --- | --- | --- | --- |
+| E5-01 | Backend | Cards endpoints (list, block, unblock) and pre-login block (username + last 4, rate limited, block-only) | E3-01 | e2e tests for each rule, including unblock refused pre-login | RF-13, RF-14 |
+| E5-02 | iOS | Cards section with masked numbers | E5-01, E3-02 | Number masked in UI and logs | RF-13 |
+| E5-03 | iOS | Block and unblock with step-up confirmation | E5-02, E2-06 | Cannot change a card without Face ID or PIN | RF-13 |
+| E5-04 | iOS | Block card from the login screen | E5-01, E1-08 | Works without a session; unblock not offered | RF-14 |
+
+## E6 · Quick access
+
+| ID | Part | Story | Depends on | Done when | Covers |
+| --- | --- | --- | --- | --- | --- |
+| E6-01 | Backend | Public USD exchange rate endpoint | E0-05 | Rate returned without login; fictional values | RF-11 |
+| E6-02 | iOS | Exchange rate chip on the login screen | E6-01, E1-08 | Shows value or a quiet error without blocking login | RF-11 |
+| E6-03 | iOS | Draggable edge tab and quick panel (rate and quick actions) | E6-01, E3-03 | Drag gesture works with VoiceOver alternative | RF-11, RF-12 |
+| E6-04 | iOS | Help (fixed FAQ) and Open account ("coming soon") screens | E1-08 | Reachable from login options; localized | RF-15, RF-16 |
+| E6-05 | iOS | ATMs list built in UIKit (`UITableViewController`) embedded in SwiftUI, then changed as a maintenance task | E1-08 | Maintenance change done without breaking the SwiftUI host | RF-15 |
+| E6-06 | iOS | Settings: language switch, security info and sign-out | E1-08 | Language switches without restart; sign-out wipes data | RF-08, RF-10 |
+
+## E7 · Quality and delivery
+
+| ID | Part | Story | Depends on | Done when | Covers |
+| --- | --- | --- | --- | --- | --- |
+| E7-01 | iOS | Objective-C `LegacyMasking` package and Swift `AccountMasker` adapter (ADR-006) | E0-02 | Swift calls Objective-C; tests cover the class | RF-07 |
+| E7-02 | iOS | Call Swift from Objective-C (`@objc` type) to show both directions | E7-01 | Objective-C test calls a Swift type | RF-07 |
+| E7-03 | iOS | ARC audit: find and fix a retain cycle with the memory graph and add a regression test | E4-05 | Cycle documented before and after; test fails without the fix | RNF-03 |
+| E7-04 | CI | Coverage report with 70% gate for domain and ViewModels | E4-05 | CI fails below the threshold | RNF-05 |
+| E7-05 | iOS | Accessibility audit of every screen (Inspector, VoiceOver, largest Dynamic Type) | E6-06 | Checklist recorded per screen; findings fixed | RNF-04 |
+| E7-06 | CI | fastlane and GitHub Actions to internal TestFlight (ADR-007) | E7-04 | A version tag produces a TestFlight build | — |
+| E7-07 | CI | Version and release notes generated from Conventional Commits | E7-06 | Tag and notes created automatically | — |
+| E7-08 | iOS | Snapshot suite for login, dashboard and transfer confirmation | E3-07, E4-09 | Key screens covered; CI runs them | — |
+| E7-09 | iOS | Observability review: audit logs for sensitive data | E7-05 | No tokens, PIN or full numbers found in logs | RNF-06 |
+
+## E8 · Documentation
+
+| ID | Part | Story | Depends on | Done when | Covers |
+| --- | --- | --- | --- | --- | --- |
+| E8-05 | Docs | Contributor guide so another developer can start (README, setup, how to pick an issue) | E1-08 | A fresh clone runs app and backend following only the guide | — |

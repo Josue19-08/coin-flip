@@ -151,5 +151,10 @@
         ]
       }
     ]
-  }
+  },
+  "logo": {
+    "light": "/brand/coin-flip-mark-light.svg",
+    "dark": "/brand/coin-flip-mark-dark.svg"
+  },
+  "favicon": "/brand/coin-flip-mark-light.svg"
 }

@@ -53,3 +53,25 @@ Proportion: about 70% light, 25% graphite, 5% accents. Colors live in the asset 
 - Secondary options are light (text/icon rows), never competing with the main button.
 - Login uses **username**, not email.
 - Any new color or font must be added to this page first.
+
+## Logo
+
+The mark is a graphite **C** that holds a lime coin: the opening of the C works as the coin slot, and the coin is the "flip". Files live in `docs/brand/`.
+
+| File | Use |
+|------|-----|
+| `coin-flip-mark-light.svg` / `coin-flip-mark-dark.svg` | The mark on a transparent background, for light and dark surfaces |
+| `coin-flip-icon-light.svg` / `.png` | App icon, light variant (1024 × 1024) |
+| `coin-flip-icon-dark.svg` / `.png` | App icon, dark variant |
+| `coin-flip-icon-tinted.svg` / `.png` | Monochrome variant for iOS tinted mode |
+
+Rules:
+
+- The **C** is graphite `#1D2025` on light surfaces and off-white `#F4F5F7` on dark ones. The coin is always lime.
+- App icon: 1024 × 1024, no transparency, no rounded corners (iOS applies the mask), no text.
+- Keep clear space around the mark equal to half the coin's width. Do not recolor, stretch or add effects.
+- The mark stays readable at 29 pt.
+
+### Loader animation
+
+The coin spins around its own axis, in place, behind the C. While it spins it moves slightly away from the viewer so it never touches the edges of the C, then settles back. About 3.6 s, looping. With **Reduce Motion** enabled the coin stays still.

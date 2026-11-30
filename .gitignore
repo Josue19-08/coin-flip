@@ -1,0 +1,6 @@
+# Local-only files
+/private/
+CLAUDE.local.md
+
+# macOS
+.DS_Store

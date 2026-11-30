@@ -53,3 +53,25 @@ Cuadrícula de 8 pt. Esquinas muy redondeadas (tarjetas 20–24, botones 14–18
 - Las opciones secundarias son ligeras (filas de texto/ícono), nunca compiten con el botón principal.
 - El login usa **usuario**, no correo.
 - Cualquier color o fuente nueva se agrega primero a esta página.
+
+## Logo
+
+La marca es una **C** grafito que sostiene una moneda lima: la abertura de la C hace de ranura y la moneda es el "flip". Los archivos están en `docs/brand/`.
+
+| Archivo | Uso |
+|---------|-----|
+| `coin-flip-mark-light.svg` / `coin-flip-mark-dark.svg` | La marca sobre fondo transparente, para superficies claras y oscuras |
+| `coin-flip-icon-light.svg` / `.png` | Ícono de la app, variante clara (1024 × 1024) |
+| `coin-flip-icon-dark.svg` / `.png` | Ícono de la app, variante oscura |
+| `coin-flip-icon-tinted.svg` / `.png` | Variante monocroma para el modo tintado de iOS |
+
+Reglas:
+
+- La **C** es grafito `#1D2025` en superficies claras y blanco hueso `#F4F5F7` en las oscuras. La moneda siempre es lima.
+- Ícono de la app: 1024 × 1024, sin transparencia, sin esquinas redondeadas (iOS aplica la máscara) y sin texto.
+- Dejar alrededor de la marca un espacio libre igual a la mitad del ancho de la moneda. No recolorear, estirar ni agregar efectos.
+- La marca debe seguir leyéndose a 29 pt.
+
+### Animación del cargador
+
+La moneda gira sobre su propio eje, sin moverse de lugar, por detrás de la C. Mientras gira se aleja un poco del espectador para no tocar los bordes de la C y luego se asienta. Dura unos 3.6 s y se repite. Con **Reducir movimiento** activado, la moneda queda quieta.

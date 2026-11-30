@@ -1,0 +1,59 @@
+# SwiftLint configuration. See docs/en/standards/code-quality.mdx
+included:
+  - CoinFlip
+  - CoinFlipTests
+  - Packages
+excluded:
+  - Packages/*/.build
+  - Packages/*/.swiftpm
+
+# Warnings are not allowed: every violation fails the lint.
+strict: true
+
+opt_in_rules:
+  - force_unwrapping
+  - empty_count
+  - first_where
+  - contains_over_first_not_nil
+  - sorted_first_last
+  - private_over_fileprivate
+  - lower_acl_than_parent
+  - fatal_error_message
+  - closure_spacing
+
+force_try: error
+force_cast: error
+force_unwrapping: error
+
+trailing_comma:
+  mandatory_comma: true   # matches swift-format
+
+line_length:
+  warning: 120
+  ignores_comments: true
+  ignores_urls: true
+
+function_body_length:
+  warning: 40
+
+file_length:
+  warning: 400
+
+type_body_length:
+  warning: 250
+
+identifier_name:
+  excluded: [id, x, y]
+
+custom_rules:
+  no_print:
+    name: "No print"
+    regex: '\bprint\('
+    message: "Use Logger instead of print. Never log sensitive data."
+    severity: error
+  no_double_for_money:
+    name: "No Double for money"
+    regex: '\b(amount|balance|money|price|total|fee)\w*\s*:\s*Double\b'
+    match_kinds: [identifier, typeidentifier]
+    message: "Money is Decimal, never Double."
+    severity: error

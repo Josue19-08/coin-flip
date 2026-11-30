@@ -1,0 +1,26 @@
+---
+title: "ADR-003: Feature flags"
+description: "Cómo se activan y desactivan funciones sin una nueva versión."
+---
+
+- **Estado:** aceptada
+- **Fecha:** 2026-11-29
+
+## Contexto
+RF-09 necesita transferencias programadas detrás de un interruptor que cambie sin recompilar. Las dependencias deben seguir al mínimo.
+
+## Opciones consideradas
+1. **Servicio propio que lee los flags del backend** — sin dependencia, totalmente entendido.
+2. **LaunchDarkly / Firebase Remote Config** — maduros, pero un SDK externo y una cuenta para un solo flag.
+3. **Flags solo en compilación** — requieren una nueva build para cambiar, no cumple RF-09.
+
+## Decisión
+- Un protocolo `FeatureFlags` en `Core` (`isEnabled(.scheduledTransfers)`).
+- Fuente remota: `GET /v1/flags` autenticado, al abrir la app y al volver a primer plano.
+- **Valor seguro por defecto:** si la llamada falla, se usa el último valor conocido; si no hay, el valor incluido en la app (apagado para funciones nuevas).
+- Los flags no son secretos, así que la copia guardada puede ir en `UserDefaults`.
+
+## Consecuencias
+- (+) Sin dependencia; fácil de falsear en pruebas; la UI reacciona cuando cambia un flag.
+- (−) Sin segmentación, porcentajes ni panel: solo encendido/apagado global (suficiente aquí).
+- Un flag que protege algo sensible también lo debe exigir el backend, nunca solo la app.

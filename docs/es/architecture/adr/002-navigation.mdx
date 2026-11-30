@@ -1,0 +1,25 @@
+---
+title: "ADR-002: Navegación"
+description: "Cómo se conectan las pantallas entre sí."
+---
+
+- **Estado:** aceptada
+- **Fecha:** 2026-11-29
+
+## Contexto
+Muchos flujos (login, cuentas, transferencias, tarjetas) y un login que puede llevar a un desbloqueo, a confirmar una transferencia o a bloquear una tarjeta. Las pantallas no deben conocerse entre sí para que las features sigan siendo módulos independientes.
+
+## Opciones consideradas
+1. **`NavigationStack` + un router por flujo** — nativo, pequeño, fácil de probar.
+2. **Vistas que navegan directo (`NavigationLink` en todas partes)** — rápido, pero las pantallas se conocen y no se prueban solas.
+3. **Navegación de TCA** — potente, pero exige todo TCA (descartado en el ADR-001).
+
+## Decisión
+- Cada flujo tiene un **router** (coordinador) `@Observable` que guarda un `NavigationPath` de un enum `Route` tipado.
+- Cada feature expone sus rutas y recibe closures o un protocolo de router; solo el target App une los flujos.
+- Los pasos modales (confirmar con Face ID o PIN) son `sheet`s controlados por el router, no pantallas apiladas.
+
+## Consecuencias
+- (+) Las features siguen independientes; la lógica de navegación se prueba sin UI.
+- (+) Los deep links se convierten en rutas en un solo lugar (validados según la línea base de seguridad).
+- (−) Un router y un enum de rutas por flujo que mantener.

@@ -1,0 +1,29 @@
+---
+title: "ADR-008: Backend mock"
+description: "Shape of the NestJS mock the app talks to."
+---
+
+- **Status:** accepted
+- **Date:** 2026-11-29
+
+## Context
+The app needs a believable API and an OAuth2 + PKCE login page, with fictional data, that anyone can start in one command. It must also implement the API Top 10 controls from the security baseline.
+
+## Options considered
+1. **NestJS with in-memory data and a simulated OAuth2 server** — simple, resettable, matches the developer's backend skills.
+2. **A real database (Postgres)** — more realistic, but setup cost with no benefit for a mock.
+3. **A third-party mock tool (json-server, Prism)** — fast, but cannot do PKCE, rate limiting or per-user authorization.
+
+## Decision
+- **NestJS + TypeScript**, data **in memory**, seeded with fictional users, accounts, cards and transactions.
+- **OAuth2 authorization server:** a login page following the [visual design](/en/standards/visual-design), `/authorize` and `/token` with PKCE verification, short-lived opaque tokens and refresh.
+- **Controls:** per-user ownership checks (BOLA), rate limiting (`@nestjs/throttler`), validation (`class-validator`), scopes per endpoint.
+- **Contract:** `@nestjs/swagger` generates `backend/openapi.yaml` ([contract](/en/standards/api-contract)).
+- **TLS locally** with a script-generated certificate (the one the app pins).
+- Dev-only `POST /v1/dev/reset` restores the seed data.
+
+## Consequences
+- (+) One command starts it; tests are deterministic.
+- (+) Exercises the real flows the app needs (PKCE, idempotency, errors).
+- (−) Data is lost on restart (intended).
+- (−) It is a mock: it never claims production-grade security.

@@ -1,0 +1,25 @@
+---
+title: "ADR-002: Navigation"
+description: "How screens connect to each other."
+---
+
+- **Status:** accepted
+- **Date:** 2026-11-29
+
+## Context
+Many flows (login, accounts, transfers, cards) and a login that can lead to an unlock, a transfer confirmation or a card block. Screens should not know about each other so features stay independent modules.
+
+## Options considered
+1. **`NavigationStack` + one router per flow** — native, small, testable.
+2. **Views navigating directly (`NavigationLink` everywhere)** — fast, but screens know each other and cannot be tested alone.
+3. **TCA navigation** — powerful, but needs the whole TCA (rejected in ADR-001).
+
+## Decision
+- Each flow has an `@Observable` **router** (coordinator) that owns a `NavigationPath` of a typed `Route` enum.
+- A feature exposes its routes and receives closures or a router protocol; only the App target wires flows together.
+- Modal steps (Face ID or PIN confirmation) are `sheet`s driven by the router, not pushes.
+
+## Consequences
+- (+) Features stay independent; navigation logic is unit tested without UI.
+- (+) Deep links map to routes in one place (validated per the security baseline).
+- (−) One router and one route enum per flow to maintain.

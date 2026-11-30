@@ -1,0 +1,26 @@
+---
+title: "ADR-005: Certificate pinning"
+description: "Cómo la app confía solo en el servidor del banco."
+---
+
+- **Estado:** aceptada
+- **Fecha:** 2026-11-29
+
+## Contexto
+MASVS-NETWORK pide TLS y fijar la identidad. Los certificados se renuevan, así que un pin que rompa la app en la renovación es un riesgo. El mock corre en local con su propio certificado y la línea base promete una prueba que rechace un certificado equivocado.
+
+## Opciones consideradas
+1. **`URLSessionDelegate` propio que fija el hash de la clave pública (SPKI SHA-256)** — se puede probar, unas pocas decenas de líneas.
+2. **`NSPinnedDomains` en Info.plist** — declarativo y sin código, pero difícil de probar.
+3. **TrustKit** — maduro, pero es una dependencia.
+
+## Decisión
+- Un delegate de pinning en `Networking` compara el SHA-256 de la clave pública del servidor con una **lista de dos pins**: la clave actual y una **clave de respaldo** guardada fuera de línea.
+- El pinning está activo en todas las builds, también contra el mock local (su certificado lo genera un script).
+- Si la verificación falla, se cancela la conexión y se registra un `fault` sin el contenido del certificado.
+- Plan de rotación: publicar la app con la clave nueva como respaldo antes de que el servidor cambie.
+
+## Consecuencias
+- (+) Fija la clave, no el certificado, así que renovar con la misma clave no rompe la app.
+- (+) Una prueba de integración con un certificado equivocado demuestra que funciona.
+- (−) Perder las dos claves obliga a actualizar la app; hay que proteger la clave de respaldo.

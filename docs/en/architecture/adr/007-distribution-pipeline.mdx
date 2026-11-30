@@ -1,0 +1,26 @@
+---
+title: "ADR-007: Distribution pipeline"
+description: "How builds reach TestFlight."
+---
+
+- **Status:** accepted
+- **Date:** 2026-11-29
+
+## Context
+The app is distributed through internal TestFlight only (phase 0). The process must be repeatable and automatic, and versions come from commits ([versioning](/en/standards/versioning)). Per the dependency policy, any build tool needs an ADR.
+
+## Options considered
+1. **GitHub Actions + fastlane** — most common in industry, scripted, runs in the same CI as the rest.
+2. **Xcode Cloud** — Apple-native and simple, but outside the repo's CI and less transferable.
+3. **Manual archive from Xcode** — no automation; not acceptable for a repeatable process.
+
+## Decision
+- A GitHub Actions workflow on a macOS runner runs a `fastlane beta` lane: build, test, archive, upload to **internal TestFlight**.
+- Trigger: a version tag `v*` created from the semantic version.
+- Authentication with an **App Store Connect API key** stored as GitHub secrets; signing is managed through that key (no certificates in the repo).
+- fastlane is a **build tool**, not an app dependency; it is not linked into the app.
+
+## Consequences
+- (+) One command or tag produces a TestFlight build; the process is documented as code.
+- (−) macOS runners are slow and have usage limits; the pipeline runs on tags, not on every push.
+- (−) Ruby tooling to maintain.

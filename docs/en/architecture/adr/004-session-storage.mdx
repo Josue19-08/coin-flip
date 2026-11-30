@@ -1,0 +1,27 @@
+---
+title: "ADR-004: Session and token storage"
+description: "Where tokens live and how they are accessed."
+---
+
+- **Status:** accepted
+- **Date:** 2026-11-29
+
+## Context
+The security baseline (MASVS-STORAGE and AUTH) requires tokens in the Keychain, a short-lived access token and a refresh token, and wiping data after three failed unlocks.
+
+## Options considered
+1. **Keychain behind a protocol** — system vault, testable with a fake.
+2. **`UserDefaults` or files** — unencrypted; rejected by the baseline.
+3. **Keychain third-party wrapper** — saves a few lines, adds a dependency (against the dependency policy).
+
+## Decision
+- A `TokenStore` protocol in `Security`; the real one uses the Keychain directly (`SecItem*` APIs, small internal wrapper).
+- Accessibility: `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` (needs a device passcode, never synced or backed up).
+- **Refresh token in the Keychain; access token only in memory** (15 min).
+- Sign-out and three failed unlocks delete the Keychain items and in-memory data.
+- How the PIN is verified is decided in the RF-06 issue; it is never stored in plain text.
+
+## Consequences
+- (+) Smallest exposure of long-lived secrets; unit tests use an in-memory fake.
+- (−) After the app is killed, the access token is lost and must be refreshed (one extra call).
+- (−) The Keychain C API is verbose; hidden behind the protocol.

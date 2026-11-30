@@ -1,0 +1,25 @@
+---
+title: "ADR-001: MVVM con capa de dominio"
+description: "Patrón de arquitectura, inyección de dependencias y organización del código."
+---
+
+- **Estado:** aceptada
+- **Fecha:** 2026-11-26
+
+## Contexto
+App bancaria nativa iOS con SwiftUI, iOS 18+, concurrencia estricta de Swift 6, pocas dependencias externas y módulos en SPM. Las reglas de negocio (transferencias, validaciones) deben poder probarse sin UI ni red.
+
+## Opciones consideradas
+1. **MVVM + capa de dominio + repositories** — estándar de SwiftUI, simple, sin dependencias.
+2. **TCA** — estado estricto en un solo sentido, pero dependencia externa grande y curva alta.
+3. **VIPER** — muy ordenado, mucho código repetitivo, pensado para UIKit.
+
+## Decisión
+- **MVVM + capa de dominio + repositories.** Los ViewModels son `@MainActor` y `@Observable`.
+- **Inyección de dependencias por protocolos, hecha a mano**, con un único composition root. Sin librería de DI.
+- **Organización por feature**, cada feature en un módulo SPM; lo compartido en `Core`.
+
+## Consecuencias
+- (+) El dominio y los ViewModels se prueban con falsos; no se añade ninguna dependencia.
+- (+) Cada feature se construye y recompila de forma independiente.
+- (−) Más archivos por feature que un MVVM simple; hace falta disciplina para que las dependencias sigan apuntando hacia adentro.

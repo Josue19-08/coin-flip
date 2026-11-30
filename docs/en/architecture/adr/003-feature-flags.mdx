@@ -1,0 +1,26 @@
+---
+title: "ADR-003: Feature flags"
+description: "How features are switched on and off without a new release."
+---
+
+- **Status:** accepted
+- **Date:** 2026-11-29
+
+## Context
+RF-09 needs scheduled transfers behind a switch that changes without recompiling. Dependencies must stay minimal.
+
+## Options considered
+1. **Own service reading flags from the backend** — no dependency, fully understood.
+2. **LaunchDarkly / Firebase Remote Config** — mature, but a third-party SDK and an account for one flag.
+3. **Compile-time flags only** — needs a new build to change, so it does not meet RF-09.
+
+## Decision
+- A `FeatureFlags` protocol in `Core` (`isEnabled(.scheduledTransfers)`).
+- Remote source: authenticated `GET /v1/flags` on launch and when the app returns to the foreground.
+- **Safe default:** if the call fails, use the last known value, else the value bundled in the app (off for new features).
+- Flags are not secrets, so the cached copy may live in `UserDefaults`.
+
+## Consequences
+- (+) No dependency; easy to fake in tests; the UI reacts when a flag changes.
+- (−) No targeting, percentages or dashboard: only global on/off (enough for the project).
+- A flag guarding sensitive behavior must also be enforced by the backend, never only by the app.

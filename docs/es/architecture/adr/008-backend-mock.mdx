@@ -1,0 +1,29 @@
+---
+title: "ADR-008: Mock de backend"
+description: "Forma del mock NestJS con el que habla la app."
+---
+
+- **Estado:** aceptada
+- **Fecha:** 2026-11-29
+
+## Contexto
+La app necesita una API creíble y una página de login OAuth2 + PKCE, con datos ficticios, que cualquiera pueda iniciar con un comando. También debe implementar los controles del API Top 10 de la línea base de seguridad.
+
+## Opciones consideradas
+1. **NestJS con datos en memoria y un servidor OAuth2 simulado** — simple, reiniciable, coincide con las habilidades de backend de la persona desarrolladora.
+2. **Una base de datos real (Postgres)** — más realista, pero cuesta configurarla y no aporta a un mock.
+3. **Una herramienta de mock externa (json-server, Prism)** — rápida, pero no hace PKCE, límite de peticiones ni autorización por usuario.
+
+## Decisión
+- **NestJS + TypeScript**, datos **en memoria**, con usuarios, cuentas, tarjetas y movimientos ficticios de ejemplo.
+- **Servidor de autorización OAuth2:** una página de login que sigue el [diseño visual](/es/standards/visual-design), `/authorize` y `/token` con verificación PKCE, tokens opacos de vida corta y refresh.
+- **Controles:** verificación de propiedad por usuario (BOLA), límite de peticiones (`@nestjs/throttler`), validación (`class-validator`), scopes por endpoint.
+- **Contrato:** `@nestjs/swagger` genera `backend/openapi.yaml` ([contrato](/es/standards/api-contract)).
+- **TLS en local** con un certificado generado por un script (el que la app fija).
+- `POST /v1/dev/reset`, solo en desarrollo, restaura los datos de ejemplo.
+
+## Consecuencias
+- (+) Se inicia con un comando; las pruebas son deterministas.
+- (+) Ejercita los flujos reales que necesita la app (PKCE, idempotencia, errores).
+- (−) Los datos se pierden al reiniciar (intencional).
+- (−) Es un mock: nunca pretende tener seguridad de producción.

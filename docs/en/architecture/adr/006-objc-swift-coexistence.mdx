@@ -1,0 +1,26 @@
+---
+title: "ADR-006: Objective-C and Swift coexistence"
+description: "How Objective-C code lives next to Swift."
+---
+
+- **Status:** accepted
+- **Date:** 2026-11-29
+
+## Context
+Banking codebases commonly mix Swift and Objective-C. RF-07 needs an Objective-C class used from Swift (masking account and card numbers). SPM targets are single-language.
+
+## Options considered
+1. **Separate SPM target in Objective-C, wrapped by a Swift protocol** — clean boundary, modular.
+2. **Bridging header in the app target** — works, but mixes languages in one target and hides the boundary.
+3. **Rewrite it in Swift** — defeats the goal of keeping legacy Objective-C code working next to Swift (RF-07).
+
+## Decision
+- A small SPM target `LegacyMasking` written in **Objective-C** with a public header.
+- The header uses **nullability annotations** and `NS_SWIFT_NAME` so Swift sees clean types.
+- `Core` defines an `AccountMasker` protocol; a small Swift adapter calls the Objective-C class. Features only know the protocol.
+- Unit tests cover the Objective-C class from Swift.
+
+## Consequences
+- (+) Shows both directions of interop and keeps the boundary visible and replaceable.
+- (+) The rest of the app never imports Objective-C directly.
+- (−) An extra module and an adapter for a small piece of logic (intentional: keeps the legacy boundary explicit).

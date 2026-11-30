@@ -1,0 +1,25 @@
+---
+title: "ADR-001: MVVM with domain layer"
+description: "Architecture pattern, dependency injection and code organization."
+---
+
+- **Status:** accepted
+- **Date:** 2026-11-26
+
+## Context
+Native iOS banking app with SwiftUI, iOS 18+, Swift 6 strict concurrency, few third-party dependencies, modules in SPM. Business rules (transfers, validation) must be testable without UI or network.
+
+## Options considered
+1. **MVVM + domain layer + repositories** — SwiftUI standard, simple, no dependencies.
+2. **TCA** — strict one-way state, but a large third-party dependency and a steep learning curve.
+3. **VIPER** — very ordered, heavy boilerplate, suited to UIKit.
+
+## Decision
+- **MVVM + domain layer + repositories.** ViewModels are `@MainActor` and `@Observable`.
+- **Dependency injection by protocols, written by hand**, with one composition root. No DI library.
+- **Organization by feature**, each feature in an SPM module; shared code in `Core`.
+
+## Consequences
+- (+) Domain and ViewModels are testable with fakes; no dependency added.
+- (+) Features can be built and rebuilt independently.
+- (−) More files per feature than a plain MVVM; discipline needed to keep dependencies pointing inward.

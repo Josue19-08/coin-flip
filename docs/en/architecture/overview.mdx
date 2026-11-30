@@ -1,0 +1,47 @@
+---
+title: "Architecture overview"
+description: "Final architecture: pattern, modules, decisions and how the app talks to the backend."
+---
+
+<Note>Pattern in [ADR-001](/en/architecture/adr/001-mvvm-domain-layer); the other decisions are in the [ADR log](/en/architecture/adr/index).</Note>
+
+```mermaid
+flowchart TD
+  App["App target (composition root)"] --> Login & Accounts & Transfers & Cards & Settings
+  subgraph Features
+    Login
+    Accounts
+    Transfers
+    Cards
+    Settings
+  end
+  Features --> Core
+  Features --> Networking
+  Features --> Security
+  Networking --> Core
+  Security --> Core
+  App --> Masking["LegacyMasking (Objective-C)"]
+  Masking -. "via AccountMasker protocol" .-> Core
+  Networking -- "HTTPS + pinned key" --> Backend["NestJS mock (OAuth2 + PKCE, OpenAPI)"]
+```
+
+## Modules
+
+| Module | What it holds | Decisions |
+|--------|---------------|-----------|
+| **App** | Entry point and composition root; wires flows and modules | [001](/en/architecture/adr/001-mvvm-domain-layer), [002](/en/architecture/adr/002-navigation) |
+| **Features** | Login, Accounts (incl. quick panel), Transfers (incl. beneficiaries), Cards, Settings: Views, ViewModels, routers | 001, 002, [003](/en/architecture/adr/003-feature-flags) |
+| **Core** | Domain models, use cases, repository and service protocols (`FeatureFlags`, `AccountMasker`) | 001 |
+| **Networking** | HTTP client, OAuth2 + PKCE, certificate pinning | [005](/en/architecture/adr/005-certificate-pinning) |
+| **Security** | `TokenStore` (Keychain), biometrics, jailbreak checks | [004](/en/architecture/adr/004-session-storage) |
+| **LegacyMasking** | Objective-C masking class | [006](/en/architecture/adr/006-objc-swift-coexistence) |
+| **Backend** | NestJS mock, OAuth2 server, OpenAPI | [008](/en/architecture/adr/008-backend-mock), [contract](/en/standards/api-contract) |
+
+Delivery pipeline: [007](/en/architecture/adr/007-distribution-pipeline).
+
+## Rules
+
+- Dependencies point inward: Features → Networking / Security → Core. Core depends on nothing.
+- Only the App target knows every module.
+- Features never import each other; they talk through routes and protocols.
+- The module list is the target layout; the folders in [project structure](/en/standards/project-structure) are the starting point and grow with the features.

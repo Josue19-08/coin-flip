@@ -1,0 +1,27 @@
+---
+title: "ADR-004: Almacenamiento de sesión y tokens"
+description: "Dónde viven los tokens y cómo se accede a ellos."
+---
+
+- **Estado:** aceptada
+- **Fecha:** 2026-11-29
+
+## Contexto
+La línea base de seguridad (MASVS-STORAGE y AUTH) exige tokens en el Keychain, un token de acceso de vida corta y un refresh token, y borrar los datos tras tres desbloqueos fallidos.
+
+## Opciones consideradas
+1. **Keychain detrás de un protocolo** — bóveda del sistema, se prueba con un falso.
+2. **`UserDefaults` o archivos** — sin cifrar; descartado por la línea base.
+3. **Wrapper externo del Keychain** — ahorra unas líneas, agrega una dependencia (contra la política de dependencias).
+
+## Decisión
+- Un protocolo `TokenStore` en `Security`; el real usa el Keychain directamente (APIs `SecItem*`, con un wrapper interno pequeño).
+- Accesibilidad: `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` (exige código del dispositivo, nunca se sincroniza ni entra en copias).
+- **Refresh token en el Keychain; token de acceso solo en memoria** (15 min).
+- Cerrar sesión y tres desbloqueos fallidos borran lo del Keychain y los datos en memoria.
+- Cómo se verifica el PIN se decide en el issue de RF-06; nunca se guarda en texto plano.
+
+## Consecuencias
+- (+) Mínima exposición de secretos de larga vida; las pruebas usan un falso en memoria.
+- (−) Si se cierra la app, el token de acceso se pierde y hay que renovarlo (una llamada extra).
+- (−) La API C del Keychain es verbosa; queda oculta tras el protocolo.

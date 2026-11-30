@@ -1,0 +1,26 @@
+---
+title: "ADR-006: Coexistencia de Objective-C y Swift"
+description: "Cómo convive el código Objective-C con Swift."
+---
+
+- **Estado:** aceptada
+- **Fecha:** 2026-11-29
+
+## Contexto
+Los códigos bancarios suelen mezclar Swift y Objective-C. RF-07 necesita una clase Objective-C usada desde Swift (enmascarar números de cuenta y tarjeta). Los targets de SPM son de un solo lenguaje.
+
+## Opciones consideradas
+1. **Target SPM aparte en Objective-C, envuelto por un protocolo Swift** — frontera limpia, modular.
+2. **Bridging header en el target de la app** — funciona, pero mezcla lenguajes en un target y esconde la frontera.
+3. **Reescribirlo en Swift** — va contra el objetivo de mantener código Objective-C heredado funcionando junto a Swift (RF-07).
+
+## Decisión
+- Un target SPM pequeño `LegacyMasking` escrito en **Objective-C** con un header público.
+- El header usa **anotaciones de nullability** y `NS_SWIFT_NAME` para que Swift vea tipos limpios.
+- `Core` define un protocolo `AccountMasker`; un adaptador Swift pequeño llama a la clase Objective-C. Las features solo conocen el protocolo.
+- Pruebas unitarias cubren la clase Objective-C desde Swift.
+
+## Consecuencias
+- (+) Muestra la interoperabilidad en ambos sentidos y deja la frontera visible y reemplazable.
+- (+) El resto de la app nunca importa Objective-C directamente.
+- (−) Un módulo y un adaptador extra para poca lógica (a propósito: mantiene explícita la frontera con el código heredado).

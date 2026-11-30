@@ -66,8 +66,8 @@ Dependencies point inward and features never import each other. Every decision i
 
 ```
 coin-flip/
-├── ios/        # iOS app and local Swift packages (planned)
-├── backend/    # NestJS mock backend (planned)
+├── ios/        # iOS app and local Swift packages
+├── backend/    # NestJS mock backend
 ├── docs/       # Documentation site (Mintlify), English and Spanish
 └── .github/    # Issue and pull request templates
 ```
@@ -92,6 +92,16 @@ cd docs
 mint dev             # http://localhost:3000 (falls back to 3001 if busy)
 mint broken-links    # check links
 ```
+
+## Mock backend
+
+```bash
+cd backend
+npm install
+npm start            # http://localhost:8080/v1/health
+```
+
+See [`backend/README.md`](backend/README.md) for tests and configuration.
 
 ## Project status
 

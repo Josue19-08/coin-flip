@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/brand/coin-flip-icon-light.png" alt="Coin Flip logo" width="112">
+
 # Coin Flip
 
 **A native iOS banking app with a NestJS mock backend.**

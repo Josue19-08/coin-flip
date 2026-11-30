@@ -1,4 +1,5 @@
 import Testing
+
 @testable import CoinFlip
 
 @Test func compositionRootKnowsEveryModule() {

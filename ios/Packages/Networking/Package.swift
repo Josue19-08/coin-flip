@@ -5,10 +5,10 @@ let package = Package(
     name: "Networking",
     platforms: [.iOS(.v18)],
     products: [
-        .library(name: "Networking", targets: ["Networking"]),
+        .library(name: "Networking", targets: ["Networking"])
     ],
     dependencies: [
-        .package(path: "../Core"),
+        .package(path: "../Core")
     ],
     targets: [
         .target(name: "Networking", dependencies: ["Core"]),

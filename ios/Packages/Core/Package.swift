@@ -5,10 +5,9 @@ let package = Package(
     name: "Core",
     platforms: [.iOS(.v18)],
     products: [
-        .library(name: "Core", targets: ["Core"]),
+        .library(name: "Core", targets: ["Core"])
     ],
-    dependencies: [
-    ],
+    dependencies: [],
     targets: [
         .target(name: "Core", dependencies: []),
         .testTarget(name: "CoreTests", dependencies: ["Core"]),

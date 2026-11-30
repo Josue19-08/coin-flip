@@ -19,3 +19,15 @@ Rules we enforce:
 | No unused code or imports | Less noise |
 | Access control as tight as possible | Protects module boundaries |
 | Custom: no `Double` for money (flag `Double` in domain/money code) | Money is `Decimal` |
+
+## How to run it
+
+| Where | How |
+|-------|-----|
+| Locally | `ios/scripts/lint.sh` (add `--fix` to format and auto-fix first) |
+| In Xcode | A **SwiftLint** build phase runs first on every build of the app |
+| In CI | The `lint` job runs the same script (issue #4) |
+
+- **SwiftLint** is installed with Homebrew: `brew install swiftlint`. Config: `ios/.swiftlint.yml`, with `strict: true` so any violation fails.
+- **swift-format** comes with the Xcode toolchain (`swift format`), nothing to install. Config: `ios/.swift-format` (120 columns, 4 spaces).
+- The two tools agree on trailing commas: mandatory in multi-line collections, none on a single line.

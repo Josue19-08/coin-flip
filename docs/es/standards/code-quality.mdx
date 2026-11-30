@@ -19,3 +19,15 @@ Reglas que exigimos:
 | Sin código ni imports sin usar | Menos ruido |
 | Visibilidad lo más cerrada posible | Protege los límites entre módulos |
 | Propia: sin `Double` para dinero (marcar `Double` en código de dominio/dinero) | El dinero es `Decimal` |
+
+## Cómo se ejecuta
+
+| Dónde | Cómo |
+|-------|------|
+| En local | `ios/scripts/lint.sh` (con `--fix` primero formatea y corrige lo automático) |
+| En Xcode | Una fase de compilación **SwiftLint** corre primero en cada build de la app |
+| En CI | El job `lint` corre el mismo script (issue #4) |
+
+- **SwiftLint** se instala con Homebrew: `brew install swiftlint`. Configuración: `ios/.swiftlint.yml`, con `strict: true` para que cualquier violación falle.
+- **swift-format** viene con las herramientas de Xcode (`swift format`), no hay que instalar nada. Configuración: `ios/.swift-format` (120 columnas, 4 espacios).
+- Las dos herramientas coinciden en las comas finales: obligatorias en colecciones de varias líneas y ninguna en una sola línea.

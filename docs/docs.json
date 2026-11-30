@@ -1,0 +1,153 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Coin Flip",
+  "colors": {
+    "primary": "#0B6E4F",
+    "light": "#2FBF8F",
+    "dark": "#064430"
+  },
+  "navigation": {
+    "languages": [
+      {
+        "language": "en",
+        "default": true,
+        "groups": [
+          {
+            "group": "Introduction and scope",
+            "pages": [
+              "en/index",
+              "en/introduction/scope",
+              "en/introduction/working-rules",
+              "en/introduction/phases"
+            ]
+          },
+          {
+            "group": "App requirements",
+            "pages": [
+              "en/app/functional",
+              "en/app/non-functional",
+              "en/app/security",
+              "en/app/quality-and-delivery"
+            ]
+          },
+          {
+            "group": "Standards",
+            "pages": [
+              "en/standards/index",
+              "en/standards/issue-workflow",
+              "en/standards/ci",
+              "en/standards/project-structure",
+              "en/standards/coding-standards",
+              "en/standards/git-workflow",
+              "en/standards/issue-and-pr-templates",
+              "en/standards/code-quality",
+              "en/standards/visual-design",
+              "en/standards/localization",
+              "en/standards/accessibility",
+              "en/standards/logging",
+              "en/standards/api-contract",
+              "en/standards/dependencies",
+              "en/standards/code-review",
+              "en/standards/ai-usage",
+              "en/standards/testing-strategy",
+              "en/standards/versioning",
+              "en/standards/definition-of-done"
+            ]
+          },
+          {
+            "group": "Architecture and decisions (ADR)",
+            "pages": [
+              "en/architecture/overview",
+              "en/architecture/adr/index",
+              "en/architecture/adr/001-mvvm-domain-layer",
+              "en/architecture/adr/002-navigation",
+              "en/architecture/adr/003-feature-flags",
+              "en/architecture/adr/004-session-storage",
+              "en/architecture/adr/005-certificate-pinning",
+              "en/architecture/adr/006-objc-swift-coexistence",
+              "en/architecture/adr/007-distribution-pipeline",
+              "en/architecture/adr/008-backend-mock",
+              "en/architecture/adr/template"
+            ]
+          },
+          {
+            "group": "Backlog",
+            "pages": [
+              "en/backlog/index"
+            ]
+          }
+        ]
+      },
+      {
+        "language": "es",
+        "groups": [
+          {
+            "group": "Introducción y alcance",
+            "pages": [
+              "es/index",
+              "es/introduction/scope",
+              "es/introduction/working-rules",
+              "es/introduction/phases"
+            ]
+          },
+          {
+            "group": "Requerimientos de la app",
+            "pages": [
+              "es/app/functional",
+              "es/app/non-functional",
+              "es/app/security",
+              "es/app/quality-and-delivery"
+            ]
+          },
+          {
+            "group": "Estándares",
+            "pages": [
+              "es/standards/index",
+              "es/standards/issue-workflow",
+              "es/standards/ci",
+              "es/standards/project-structure",
+              "es/standards/coding-standards",
+              "es/standards/git-workflow",
+              "es/standards/issue-and-pr-templates",
+              "es/standards/code-quality",
+              "es/standards/visual-design",
+              "es/standards/localization",
+              "es/standards/accessibility",
+              "es/standards/logging",
+              "es/standards/api-contract",
+              "es/standards/dependencies",
+              "es/standards/code-review",
+              "es/standards/ai-usage",
+              "es/standards/testing-strategy",
+              "es/standards/versioning",
+              "es/standards/definition-of-done"
+            ]
+          },
+          {
+            "group": "Arquitectura y decisiones (ADR)",
+            "pages": [
+              "es/architecture/overview",
+              "es/architecture/adr/index",
+              "es/architecture/adr/001-mvvm-domain-layer",
+              "es/architecture/adr/002-navigation",
+              "es/architecture/adr/003-feature-flags",
+              "es/architecture/adr/004-session-storage",
+              "es/architecture/adr/005-certificate-pinning",
+              "es/architecture/adr/006-objc-swift-coexistence",
+              "es/architecture/adr/007-distribution-pipeline",
+              "es/architecture/adr/008-backend-mock",
+              "es/architecture/adr/template"
+            ]
+          },
+          {
+            "group": "Backlog",
+            "pages": [
+              "es/backlog/index"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

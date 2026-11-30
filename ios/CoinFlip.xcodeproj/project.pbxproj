@@ -1,0 +1,594 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0AB685BAAB6D69D6598F23C0 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 244F8C6E663319B447797D17 /* RootView.swift */; };
+		0CA5E01223CBE7054488C47F /* AccountsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 504FDB04042617E9210A39C6 /* AccountsFeature */; };
+		0DB4D45F1481B9CDE3D272AF /* TransfersFeature in Frameworks */ = {isa = PBXBuildFile; productRef = ECCC374222971F8962102933 /* TransfersFeature */; };
+		0ECB758CF80865F7F5E1C5F9 /* CompositionRootTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E25254BEAA9B5D5FB9AD2C9E /* CompositionRootTests.swift */; };
+		2DACD5C3F7652903D373F843 /* CoinFlipApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E19769C51FB3F35F6E165FA5 /* CoinFlipApp.swift */; };
+		31F53CBAD92191FDFA252055 /* SettingsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 1A7FD408511BB8BB966A1D04 /* SettingsFeature */; };
+		358C3FD4BD42BAC3DD41B0B4 /* CardsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 652AEF31F91B797065637174 /* CardsFeature */; };
+		3C506175FE245FBEAEFFB8C7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5AE54117D5443979F0A28F64 /* Assets.xcassets */; };
+		698E280D91A0E6E50436E29B /* CompositionRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C79BB406E6815B50F75D2F5 /* CompositionRoot.swift */; };
+		8E7B9F77D6F5BFEF20BBF5AE /* LoginFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5D8C3B0EFC62FB1A92407C05 /* LoginFeature */; };
+		96093F71F3A73D69696E12DB /* AppSecurity in Frameworks */ = {isa = PBXBuildFile; productRef = 44AFA07CA20A16F44D9B67DE /* AppSecurity */; };
+		AEAC3675B03ABBB984273CBD /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00577FF8AAA57C1DC5AE47BB /* Foundation.framework */; };
+		B11025CA06C4B427E8001B3A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00577FF8AAA57C1DC5AE47BB /* Foundation.framework */; };
+		C3FD9E8879E652CC2D9EF042 /* Networking in Frameworks */ = {isa = PBXBuildFile; productRef = DAA1ECB0F1DA19FA4AA76307 /* Networking */; };
+		CDC4881D9EA627FEF4E98C4F /* Core in Frameworks */ = {isa = PBXBuildFile; productRef = 83423290063E58268E05854F /* Core */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2BA939326820E50C9868BD98 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A73F580670E44449A782AC9E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 194F7601D7826C824B5628D3;
+			remoteInfo = CoinFlip;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		00577FF8AAA57C1DC5AE47BB /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		05169F39D5DFE9A9BE70111A /* Features */ = {isa = PBXFileReference; includeInIndex = 1; path = Features; sourceTree = "<group>"; };
+		08047376809DFEAEB741B473 /* Networking */ = {isa = PBXFileReference; includeInIndex = 1; path = Networking; sourceTree = "<group>"; };
+		2121171515CA1CC823E63F80 /* AppSecurity */ = {isa = PBXFileReference; includeInIndex = 1; path = AppSecurity; sourceTree = "<group>"; };
+		244F8C6E663319B447797D17 /* RootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		5AE54117D5443979F0A28F64 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		70B20697E71AF2692EA07876 /* CoinFlipTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoinFlipTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8C79BB406E6815B50F75D2F5 /* CompositionRoot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CompositionRoot.swift; sourceTree = "<group>"; };
+		A71AEDD243E4D4C9C811CC7D /* Core */ = {isa = PBXFileReference; includeInIndex = 1; path = Core; sourceTree = "<group>"; };
+		E19769C51FB3F35F6E165FA5 /* CoinFlipApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoinFlipApp.swift; sourceTree = "<group>"; };
+		E25254BEAA9B5D5FB9AD2C9E /* CompositionRootTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CompositionRootTests.swift; sourceTree = "<group>"; };
+		FCCB396A4B9D3D0D33ECE202 /* CoinFlip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CoinFlip.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0EF83C0A7C4C4717B171DCAE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AEAC3675B03ABBB984273CBD /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E616426BDD3FED33FF80A8F7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B11025CA06C4B427E8001B3A /* Foundation.framework in Frameworks */,
+				CDC4881D9EA627FEF4E98C4F /* Core in Frameworks */,
+				C3FD9E8879E652CC2D9EF042 /* Networking in Frameworks */,
+				96093F71F3A73D69696E12DB /* AppSecurity in Frameworks */,
+				8E7B9F77D6F5BFEF20BBF5AE /* LoginFeature in Frameworks */,
+				0CA5E01223CBE7054488C47F /* AccountsFeature in Frameworks */,
+				0DB4D45F1481B9CDE3D272AF /* TransfersFeature in Frameworks */,
+				358C3FD4BD42BAC3DD41B0B4 /* CardsFeature in Frameworks */,
+				31F53CBAD92191FDFA252055 /* SettingsFeature in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3BBCD96392F3E4D4A7041F3C /* CoinFlip */ = {
+			isa = PBXGroup;
+			children = (
+				E19769C51FB3F35F6E165FA5 /* CoinFlipApp.swift */,
+				8C79BB406E6815B50F75D2F5 /* CompositionRoot.swift */,
+				244F8C6E663319B447797D17 /* RootView.swift */,
+				5AE54117D5443979F0A28F64 /* Assets.xcassets */,
+			);
+			name = CoinFlip;
+			path = CoinFlip;
+			sourceTree = "<group>";
+		};
+		4B8677EF1E0B29DC4143C3FF /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				A71AEDD243E4D4C9C811CC7D /* Core */,
+				08047376809DFEAEB741B473 /* Networking */,
+				2121171515CA1CC823E63F80 /* AppSecurity */,
+				05169F39D5DFE9A9BE70111A /* Features */,
+			);
+			name = Packages;
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		6E993C52C643C445A7C5CAF6 = {
+			isa = PBXGroup;
+			children = (
+				C0573855B8F41B01E4A98637 /* Products */,
+				FF4C398E96E032707961C1D3 /* Frameworks */,
+				3BBCD96392F3E4D4A7041F3C /* CoinFlip */,
+				AEE2B7998B982B06793F2137 /* CoinFlipTests */,
+				4B8677EF1E0B29DC4143C3FF /* Packages */,
+			);
+			sourceTree = "<group>";
+		};
+		AEE2B7998B982B06793F2137 /* CoinFlipTests */ = {
+			isa = PBXGroup;
+			children = (
+				E25254BEAA9B5D5FB9AD2C9E /* CompositionRootTests.swift */,
+			);
+			name = CoinFlipTests;
+			path = CoinFlipTests;
+			sourceTree = "<group>";
+		};
+		C0573855B8F41B01E4A98637 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FCCB396A4B9D3D0D33ECE202 /* CoinFlip.app */,
+				70B20697E71AF2692EA07876 /* CoinFlipTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E342A92FC527C00F6AECADE9 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				00577FF8AAA57C1DC5AE47BB /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		FF4C398E96E032707961C1D3 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				E342A92FC527C00F6AECADE9 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		194F7601D7826C824B5628D3 /* CoinFlip */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E9B67C24CCD3D7EEFC54C8F /* Build configuration list for PBXNativeTarget "CoinFlip" */;
+			buildPhases = (
+				38CA4844B82A4A12F62348CB /* Sources */,
+				E616426BDD3FED33FF80A8F7 /* Frameworks */,
+				52CC2B3A7786891EFF9054AB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CoinFlip;
+			packageProductDependencies = (
+				83423290063E58268E05854F /* Core */,
+				DAA1ECB0F1DA19FA4AA76307 /* Networking */,
+				44AFA07CA20A16F44D9B67DE /* AppSecurity */,
+				5D8C3B0EFC62FB1A92407C05 /* LoginFeature */,
+				504FDB04042617E9210A39C6 /* AccountsFeature */,
+				ECCC374222971F8962102933 /* TransfersFeature */,
+				652AEF31F91B797065637174 /* CardsFeature */,
+				1A7FD408511BB8BB966A1D04 /* SettingsFeature */,
+			);
+			productName = CoinFlip;
+			productReference = FCCB396A4B9D3D0D33ECE202 /* CoinFlip.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A474E5319DD0987AB2FECEBF /* CoinFlipTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D45B7E64EA534E002417C41F /* Build configuration list for PBXNativeTarget "CoinFlipTests" */;
+			buildPhases = (
+				CDAD83762136692B770682E6 /* Sources */,
+				0EF83C0A7C4C4717B171DCAE /* Frameworks */,
+				99F7E8F85310BF6313AFBF5F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				73D42C5659B39B4D598F0000 /* PBXTargetDependency */,
+			);
+			name = CoinFlipTests;
+			productName = CoinFlipTests;
+			productReference = 70B20697E71AF2692EA07876 /* CoinFlipTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A73F580670E44449A782AC9E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 2700;
+			};
+			buildConfigurationList = A76439C360ACD29E1DA58D02 /* Build configuration list for PBXProject "CoinFlip" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 6E993C52C643C445A7C5CAF6;
+			minimizedProjectReferenceProxies = 0;
+			packageReferences = (
+				28A644EE11C27BAE2B2121BE /* XCLocalSwiftPackageReference "Core" */,
+				8E5D7DD9EBDBA3CC09F167CE /* XCLocalSwiftPackageReference "Networking" */,
+				CC7973F300B32470FC52F3B0 /* XCLocalSwiftPackageReference "AppSecurity" */,
+				3DFF213FD451D4E034932C18 /* XCLocalSwiftPackageReference "Features" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C0573855B8F41B01E4A98637 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				194F7601D7826C824B5628D3 /* CoinFlip */,
+				A474E5319DD0987AB2FECEBF /* CoinFlipTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		52CC2B3A7786891EFF9054AB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3C506175FE245FBEAEFFB8C7 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		99F7E8F85310BF6313AFBF5F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		38CA4844B82A4A12F62348CB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2DACD5C3F7652903D373F843 /* CoinFlipApp.swift in Sources */,
+				698E280D91A0E6E50436E29B /* CompositionRoot.swift in Sources */,
+				0AB685BAAB6D69D6598F23C0 /* RootView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CDAD83762136692B770682E6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0ECB758CF80865F7F5E1C5F9 /* CompositionRootTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		73D42C5659B39B4D598F0000 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = CoinFlip;
+			target = 194F7601D7826C824B5628D3 /* CoinFlip */;
+			targetProxy = 2BA939326820E50C9868BD98 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0D10A7AA011C98FA5DF5E41F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.coinflip.CoinFlipTests;
+				PRODUCT_NAME = CoinFlipTests;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CoinFlip.app/CoinFlip";
+			};
+			name = Debug;
+		};
+		0D133B5D0A1A40CD567631EB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Coin Flip";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.coinflip.CoinFlip;
+				PRODUCT_NAME = CoinFlip;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		3865E74D98EE213027E91978 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		6BFE1040AE3944CDE5DB67F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Coin Flip";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.coinflip.CoinFlip;
+				PRODUCT_NAME = CoinFlip;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		CC3029B29C7AA04CDB70EF71 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		EC8A3A7F6A49AAF1765E0E23 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.coinflip.CoinFlipTests;
+				PRODUCT_NAME = CoinFlipTests;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CoinFlip.app/CoinFlip";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8E9B67C24CCD3D7EEFC54C8F /* Build configuration list for PBXNativeTarget "CoinFlip" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6BFE1040AE3944CDE5DB67F2 /* Release */,
+				0D133B5D0A1A40CD567631EB /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A76439C360ACD29E1DA58D02 /* Build configuration list for PBXProject "CoinFlip" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CC3029B29C7AA04CDB70EF71 /* Debug */,
+				3865E74D98EE213027E91978 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D45B7E64EA534E002417C41F /* Build configuration list for PBXNativeTarget "CoinFlipTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EC8A3A7F6A49AAF1765E0E23 /* Release */,
+				0D10A7AA011C98FA5DF5E41F /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		28A644EE11C27BAE2B2121BE /* XCLocalSwiftPackageReference "Core" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Core;
+		};
+		3DFF213FD451D4E034932C18 /* XCLocalSwiftPackageReference "Features" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Features;
+		};
+		8E5D7DD9EBDBA3CC09F167CE /* XCLocalSwiftPackageReference "Networking" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Networking;
+		};
+		CC7973F300B32470FC52F3B0 /* XCLocalSwiftPackageReference "AppSecurity" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/AppSecurity;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1A7FD408511BB8BB966A1D04 /* SettingsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SettingsFeature;
+		};
+		44AFA07CA20A16F44D9B67DE /* AppSecurity */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AppSecurity;
+		};
+		504FDB04042617E9210A39C6 /* AccountsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AccountsFeature;
+		};
+		5D8C3B0EFC62FB1A92407C05 /* LoginFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LoginFeature;
+		};
+		652AEF31F91B797065637174 /* CardsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CardsFeature;
+		};
+		83423290063E58268E05854F /* Core */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Core;
+		};
+		DAA1ECB0F1DA19FA4AA76307 /* Networking */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Networking;
+		};
+		ECCC374222971F8962102933 /* TransfersFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TransfersFeature;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A73F580670E44449A782AC9E /* Project object */;
+}

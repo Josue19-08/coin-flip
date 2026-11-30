@@ -1,4 +1,5 @@
 import Testing
+
 @testable import Core
 
 @Test func moduleNameIsCore() {

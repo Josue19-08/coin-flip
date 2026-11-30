@@ -2,5 +2,12 @@
 /private/
 CLAUDE.local.md
 
+# Xcode and Swift
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.build/
+.swiftpm/
+
 # macOS
 .DS_Store

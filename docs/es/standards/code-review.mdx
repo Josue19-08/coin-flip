@@ -1,0 +1,25 @@
+---
+title: "Revisión de código"
+description: "Cómo se revisan los cambios antes del merge."
+---
+
+## Flujo
+
+1. **Autorrevisión:** leer tu propio diff contra la lista de abajo.
+2. **Revisión con IA:** correr `/code-review` en la rama y corregir los hallazgos reales.
+3. Abrir el PR (pequeño, un issue). **El CI debe estar en verde.**
+4. El responsable revisa y hace el merge (rebase-and-merge).
+
+## Lista de chequeo
+
+- [ ] Hace lo que pide el issue, nada más.
+- [ ] Sigue los estándares de código y SwiftLint pasa.
+- [ ] Pruebas agregadas o actualizadas; fallan sin el cambio.
+- [ ] Sin secretos, tokens ni datos sensibles en código o logs.
+- [ ] Textos localizados; revisión de accesibilidad hecha (cambios de UI).
+- [ ] Docs actualizadas en en y es (si cambió el comportamiento o un estándar).
+- [ ] Commits atómicos y con Conventional Commits.
+
+## Tamaño
+
+Apuntar a PR que una persona pueda revisar en 15 minutos. Si es más grande, dividir el issue.

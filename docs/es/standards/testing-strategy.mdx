@@ -1,0 +1,18 @@
+---
+title: "Estrategia de pruebas"
+description: "Niveles de pruebas, cobertura y nombres."
+---
+
+<Note>Aprobado. Herramientas: Swift Testing, XCTest, swift-snapshot-testing.</Note>
+
+| Nivel | Qué prueba | Cómo | Cantidad |
+|-------|------------|------|----------|
+| **Unitarias** | Una pieza sola, con falsos | Swift Testing | Muchas |
+| **Integración** | Varias piezas juntas, red simulada (`URLProtocol`) | Swift Testing / XCTest | Algunas |
+| **Snapshot** | Una "foto" de la pantalla; falla si cambia la UI | swift-snapshot-testing | Pocas, pantallas clave |
+
+- Cobertura mínima **70%** en dominio y ViewModels (RNF-05).
+- Cada PR trae sus pruebas (en el mismo commit atómico que el código).
+- El nombre de la prueba dice qué pasa: `transfer_withInsufficientFunds_throwsError`.
+- Datos falsos hechos a mano; las pruebas nunca usan el servidor real.
+- Backend (NestJS): pruebas unitarias de servicios + pruebas e2e de las reglas de la API (autorización por objeto, límite de tasa, validación).

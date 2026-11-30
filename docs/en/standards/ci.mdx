@@ -1,0 +1,19 @@
+---
+title: "Continuous integration (CI)"
+description: "What runs automatically on every pull request."
+---
+
+<Note>Draft (item 11 of phase 1). The workflow files are created in the first iOS setup issue, when the project exists.</Note>
+
+CI is a robot that, on every PR, runs the checks so nothing broken reaches `main`. It uses **GitHub Actions**; files live in `.github/workflows/`.
+
+| Job | Runs | Blocks merge |
+|-----|------|--------------|
+| **lint** | SwiftLint and `swift-format --lint` | Yes (any error or warning) |
+| **ios** | Build + tests on a simulator; coverage report (≥ 70% domain and ViewModels) | Yes |
+| **backend** | `npm ci`, lint, unit and e2e tests | Yes |
+| **docs** | `mint broken-links` + check that `docs/en` and `docs/es` have the same files | Yes |
+| **pr-title** | PR title follows Conventional Commits | Yes |
+
+- `main` is protected: all jobs required, PR required, no direct pushes.
+- The TestFlight release pipeline is separate (distribution issue).

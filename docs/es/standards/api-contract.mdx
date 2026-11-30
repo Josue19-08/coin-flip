@@ -1,0 +1,23 @@
+---
+title: "Contrato app–backend"
+description: "Cómo se ponen de acuerdo la app iOS y el backend NestJS sobre la API."
+---
+
+## Fuente de verdad
+
+- El backend genera un archivo **OpenAPI** (`@nestjs/swagger`) guardado en `backend/openapi.yaml`.
+- Los modelos de iOS (DTOs) se **escriben a mano** en Swift (decidido; sin generador de código).
+- Una **prueba de contrato en CI** falla si los DTOs y el OpenAPI se desalinean. Un PR que cambia la API actualiza backend, especificación y app juntos (monorepo).
+
+## Convenciones
+
+| Tema | Regla |
+|------|-------|
+| Versionado | Prefijo de URL `/v1` |
+| Errores | `application/problem+json` (RFC 9457) con un campo `code` estable que la app traduce |
+| Dinero | **String** decimal (`"1250.40"`) más código de moneda; se mapea a `Decimal`, nunca `Double` |
+| Fechas | ISO 8601 en UTC |
+| Paginación | Por cursor: `?cursor=` y `?limit=`; la respuesta trae `nextCursor` |
+| Idempotencia | Header `Idempotency-Key` (UUID) obligatorio en transferencias |
+| Trazabilidad | Header `X-Request-Id` (ver logs) |
+| Autenticación | OAuth2 Authorization Code + PKCE; `Authorization: Bearer` en las llamadas |

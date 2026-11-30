@@ -1,0 +1,11 @@
+---
+title: "Versioning and release notes"
+description: "Semantic versioning driven by conventional commits."
+---
+
+<Note>Approved.</Note>
+
+- **Semantic Versioning** `MAJOR.MINOR.PATCH`: patch = bug fix, minor = new feature, major = breaking change.
+- The version comes from the commits: `fix` → patch, `feat` → minor, `!` / `BREAKING CHANGE` → major.
+- **Release notes** are generated from the commit messages, grouped by type.
+- Releases are Git tags `vX.Y.Z` on `main`. The iOS build number increases automatically on every upload.

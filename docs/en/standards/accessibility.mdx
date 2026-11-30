@@ -1,0 +1,19 @@
+---
+title: "Accessibility"
+description: "Minimum accessibility bar for every screen."
+---
+
+## Rules
+
+- Every button, icon and image has an accessibility label (VoiceOver). Decorative images are hidden.
+- Text scales with **Dynamic Type**; layouts must not break at the largest sizes.
+- Minimum touch target: **44 pt**.
+- Contrast: **WCAG AA** (4.5:1 text, 3:1 large text and icons). The lime accent is fill only, with dark text.
+- Respect **Reduce Motion** and **Reduce Transparency**.
+- Information is never conveyed by color alone (errors also have icon and text).
+- Every Face ID step has a PIN alternative.
+- Interactive elements get an `accessibilityIdentifier` for UI tests.
+
+## Check
+
+Before closing a screen's issue: run the **Accessibility Inspector**, test once with VoiceOver and once at the largest Dynamic Type size. Record it in the PR test plan.

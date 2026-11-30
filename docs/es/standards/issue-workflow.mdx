@@ -1,0 +1,34 @@
+---
+title: "Flujo de trabajo por issue"
+description: "La rutina paso a paso que Claude sigue en cada issue y PR."
+---
+
+<Note>Aprobado. Este es el manual que Claude sigue sin que se lo recuerden. `CLAUDE.md` apunta aquí.</Note>
+
+## Autonomía
+
+| Claude hace sin preguntar | Claude nunca hace sin preguntar |
+|---------------------------|---------------------------------|
+| Crear ramas | Hacer merge de un pull request |
+| Hacer commits atómicos en la rama del issue | Hacer push a `main` |
+| Subir esa rama y abrir el PR | Borrar ramas |
+| Actualizar la documentación | Cambiar un estándar o ADR aprobado |
+
+La persona desarrolladora hace el merge. Los commits no se aprueban uno por uno.
+
+## Pasos
+
+1. **Leer el issue.** Comprobar la Definition of Ready: criterios de aceptación claros y comprobables. Si falta algo, se corrige el issue o se pregunta.
+2. **Rama** desde un `main` actualizado, con nombre `<tipo>/<issue>-<descripción>` ([Flujo de Git](/es/standards/git-workflow)).
+3. **Implementar** siguiendo los [estándares de código](/es/standards/coding-standards), el [ADR-001](/es/architecture/adr/001-mvvm-domain-layer) y la [estructura del proyecto](/es/standards/project-structure). Si un estándar no cubre el caso, parar y preguntar, y luego documentar la respuesta.
+4. **Commits atómicos**: un cambio lógico por commit, cada uno compila y pasa las pruebas, con sus pruebas y docs dentro.
+5. **Verificar en local** antes de subir: SwiftLint sin warnings, build, pruebas (cobertura ≥ 70% en dominio y ViewModels) y, en el backend, lint + pruebas. Corregir todo; nunca silenciar una regla para pasar.
+6. **Documentar** en los dos idiomas (`docs/en/` y `docs/es/`): estándares y ADR si se tomó una decisión.
+7. **Abrir el PR** con la plantilla: título en Conventional Commits, `Closes #n`, plan de pruebas y checklist completo. Esperar el CI.
+8. **Reportar** a la persona desarrolladora: qué se hizo y el enlace del PR. Esperar a que haga el merge.
+
+## Cuando algo cambia
+
+- Cambia un requisito: se actualizan los documentos de requisitos y se agrega o reemplaza un ADR; se avisa el impacto en el backlog.
+- Un estándar parece incorrecto: no se rodea; se plantea, se acuerda el cambio y se documenta.
+- Bloqueo o duda: se dice con claridad, con contexto, opciones y una recomendación.

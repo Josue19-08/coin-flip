@@ -1,0 +1,21 @@
+---
+title: "SwiftLint y formato"
+description: "Revisiones automáticas de estilo y calidad."
+---
+
+<Note>Aprobado.</Note>
+
+- **SwiftLint** avisa cuando se rompe una regla; **swift-format** arregla el formato automáticamente.
+- Los dos corren en local y en el CI en cada PR. Un **error bloquea el merge**; no se permiten advertencias (Definition of Done).
+- El archivo `.swiftlint.yml` va en la raíz de `ios/`, y se crea junto con el proyecto de Xcode.
+
+Reglas que exigimos:
+
+| Regla | Por qué |
+|-------|---------|
+| Sin force unwrap `!` ni `try!` | Cierran la app |
+| Sin `print` | Se usa `Logger`, sin datos sensibles en los logs |
+| Función ≤ 40 líneas, archivo ≤ 400 líneas | Piezas pequeñas se prueban más fácil |
+| Sin código ni imports sin usar | Menos ruido |
+| Visibilidad lo más cerrada posible | Protege los límites entre módulos |
+| Propia: sin `Double` para dinero (marcar `Double` en código de dominio/dinero) | El dinero es `Decimal` |

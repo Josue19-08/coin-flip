@@ -1,0 +1,19 @@
+---
+title: "Accesibilidad"
+description: "Nivel mínimo de accesibilidad para cada pantalla."
+---
+
+## Reglas
+
+- Todo botón, ícono e imagen tiene etiqueta de accesibilidad (VoiceOver). Las imágenes decorativas se ocultan.
+- El texto escala con **Dynamic Type**; el diseño no debe romperse en los tamaños más grandes.
+- Área táctil mínima: **44 pt**.
+- Contraste: **WCAG AA** (4.5:1 texto, 3:1 texto grande e íconos). La lima es solo relleno, con texto oscuro.
+- Se respetan **Reducir movimiento** y **Reducir transparencia**.
+- Nunca se comunica algo solo con color (los errores también llevan ícono y texto).
+- Todo paso con Face ID tiene alternativa con PIN.
+- Los elementos interactivos llevan `accessibilityIdentifier` para pruebas de UI.
+
+## Verificación
+
+Antes de cerrar el issue de una pantalla: correr el **Accessibility Inspector**, probar una vez con VoiceOver y una vez con el mayor tamaño de Dynamic Type. Se anota en el plan de pruebas del PR.

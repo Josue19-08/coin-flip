@@ -1,0 +1,21 @@
+---
+title: "SwiftLint and formatting"
+description: "Automatic style and quality checks."
+---
+
+<Note>Approved.</Note>
+
+- **SwiftLint** reports rule violations; **swift-format** fixes formatting automatically.
+- Both run locally and in CI on every PR. An **error blocks the merge**; warnings are not allowed (Definition of Done).
+- Config file `.swiftlint.yml` at the root of `ios/`, created with the Xcode project.
+
+Rules we enforce:
+
+| Rule | Why |
+|------|-----|
+| No force unwrap `!`, no `try!` | They crash the app |
+| No `print` | Use `Logger`, no sensitive data in logs |
+| Function body ≤ 40 lines, file ≤ 400 lines | Small pieces are easier to test |
+| No unused code or imports | Less noise |
+| Access control as tight as possible | Protects module boundaries |
+| Custom: no `Double` for money (flag `Double` in domain/money code) | Money is `Decimal` |

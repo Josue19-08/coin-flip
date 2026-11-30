@@ -1,0 +1,34 @@
+---
+title: "Issue workflow"
+description: "The step-by-step routine Claude follows for every issue and PR."
+---
+
+<Note>Approved. This is the manual Claude follows without being reminded. `CLAUDE.md` points here.</Note>
+
+## Autonomy
+
+| Claude does without asking | Claude never does without asking |
+|----------------------------|----------------------------------|
+| Create branches | Merge a pull request |
+| Make atomic commits on the issue's branch | Push to `main` |
+| Push that branch and open the PR | Delete branches |
+| Update docs | Change an approved standard or ADR |
+
+The developer merges. Commits are not approved one by one.
+
+## Steps
+
+1. **Read the issue.** Check the Definition of Ready: clear, testable acceptance criteria. If something is missing, fix the issue or ask.
+2. **Branch** from an up-to-date `main`, named `<type>/<issue>-<description>` ([Git workflow](/en/standards/git-workflow)).
+3. **Implement** following [coding standards](/en/standards/coding-standards), [ADR-001](/en/architecture/adr/001-mvvm-domain-layer) and [project structure](/en/standards/project-structure). If a standard doesn't cover the case, stop and ask, then document the answer.
+4. **Commit atomically**: one logical change per commit, each one builds and passes tests, with its tests and docs inside it.
+5. **Verify locally** before pushing: SwiftLint with no warnings, build, tests (coverage ≥ 70% in domain and ViewModels), and for the backend lint + tests. Fix everything; never silence a rule to pass.
+6. **Document** in both languages (`docs/en/` and `docs/es/`): standards and ADRs if a decision was made.
+7. **Open the PR** with the template: Conventional Commit title, `Closes #n`, test plan, completed checklist. Wait for CI.
+8. **Report** to the developer: what was done and the PR link. Wait for the developer to merge.
+
+## When something changes
+
+- Requirement changes: update the requirement docs and add or supersede an ADR; tell the developer the impact on the backlog.
+- Standard seems wrong: don't work around it; raise it, agree the change, document it.
+- Blocked or unsure: say so plainly with context, options and a recommendation.

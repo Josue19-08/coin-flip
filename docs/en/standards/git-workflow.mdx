@@ -1,0 +1,62 @@
+---
+title: "Git workflow"
+description: "Branches, atomic conventional commits and pull requests."
+---
+
+<Note>Approved. Everything in English.</Note>
+
+## Flow (GitHub Flow)
+
+- `main` is always working and protected: changes only via pull request with green CI.
+- Every piece of work: a short-lived branch from `main`, one issue, one PR, deleted after merge.
+- Merge method: **rebase and merge** (linear history, keeps atomic commits). Never squash: it would destroy them.
+
+## Branch names
+
+`<type>/<issue-number>-<short-description>` — lowercase, hyphens, English, under ~50 characters.
+
+```
+feat/12-accounts-list
+fix/27-duplicate-transfer-on-retry
+refactor/31-extract-money-type
+docs/5-git-standards
+```
+
+Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`.
+
+## Commits: Conventional Commits
+
+```
+<type>(<scope>): <imperative summary>
+
+<optional body: why, not what>
+
+Refs #12
+```
+
+- Summary: imperative ("add", not "added"), lowercase, no period, ≤ 72 chars.
+- Scopes: `core`, `networking`, `security`, `accounts`, `transfers`, `login`, `settings`, `backend`, `docs`, `ci`.
+- Breaking change: `feat(networking)!: ...` plus a `BREAKING CHANGE:` footer.
+
+## Atomic commits
+
+An atomic commit is **one logical change**. Rules:
+1. It **builds and passes tests on its own**.
+2. It can be **reverted alone** without breaking anything else.
+3. Describing it needs no "and". If it does, split it.
+4. Don't mix refactor + feature, or formatting + logic.
+5. Tests, docs (en + es) and code of the same change go **in the same commit**.
+6. No "wip" or "fix typo" commits: use `git commit --fixup` + `git rebase -i --autosquash` before opening the PR.
+
+Example for one issue:
+```
+refactor(core): extract Money type from Account
+feat(core): add TransferFundsUseCase with amount validation
+feat(networking): send idempotency key on transfer requests
+feat(transfers): add transfer confirmation screen
+```
+
+## Pull requests
+
+- Title in Conventional Commit format. Small PRs (aim for < 400 changed lines).
+- Description: what and why, how it was tested, docs updated (en + es), `Closes #n`.

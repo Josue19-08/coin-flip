@@ -1,0 +1,62 @@
+---
+title: "Flujo de Git"
+description: "Ramas, commits convencionales y atómicos, y pull requests."
+---
+
+<Note>Aprobado. Todo en inglés.</Note>
+
+## Flujo (GitHub Flow)
+
+- `main` siempre funciona y está protegida: solo recibe cambios por pull request con el CI en verde.
+- Cada trabajo: una rama corta desde `main`, un issue, un PR, y se borra al terminar.
+- Método de merge: **rebase and merge** (historial lineal, conserva los commits atómicos). Nunca squash: los destruiría.
+
+## Nombres de ramas
+
+`<tipo>/<número-de-issue>-<descripción-corta>` — minúsculas, guiones, en inglés, menos de ~50 caracteres.
+
+```
+feat/12-accounts-list
+fix/27-duplicate-transfer-on-retry
+refactor/31-extract-money-type
+docs/5-git-standards
+```
+
+Tipos: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`.
+
+## Commits: Conventional Commits
+
+```
+<tipo>(<scope>): <resumen en imperativo>
+
+<cuerpo opcional: el porqué, no el qué>
+
+Refs #12
+```
+
+- Resumen: imperativo ("add", no "added"), minúsculas, sin punto final, ≤ 72 caracteres.
+- Scopes: `core`, `networking`, `security`, `accounts`, `transfers`, `login`, `settings`, `backend`, `docs`, `ci`.
+- Cambio que rompe compatibilidad: `feat(networking)!: ...` más un pie `BREAKING CHANGE:`.
+
+## Commits atómicos
+
+Un commit atómico es **un solo cambio lógico**. Reglas:
+1. **Compila y pasa las pruebas por sí solo.**
+2. Se puede **revertir solo** sin romper nada más.
+3. Describirlo no necesita una "y". Si la necesita, se divide.
+4. No mezclar refactor + funcionalidad, ni formato + lógica.
+5. Las pruebas, la documentación (en + es) y el código del mismo cambio van **en el mismo commit**.
+6. Nada de commits "wip" o "fix typo": se usa `git commit --fixup` + `git rebase -i --autosquash` antes de abrir el PR.
+
+Ejemplo para un issue:
+```
+refactor(core): extract Money type from Account
+feat(core): add TransferFundsUseCase with amount validation
+feat(networking): send idempotency key on transfer requests
+feat(transfers): add transfer confirmation screen
+```
+
+## Pull requests
+
+- Título en formato Conventional Commit. PRs pequeños (meta: menos de 400 líneas cambiadas).
+- Descripción: qué y por qué, cómo se probó, documentación actualizada (en + es) y `Closes #n`.

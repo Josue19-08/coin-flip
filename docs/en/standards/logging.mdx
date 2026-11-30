@@ -1,0 +1,21 @@
+---
+title: "Logging and observability"
+description: "How the app and the backend log, and what must never be logged."
+---
+
+## iOS
+
+- Use `Logger` (`os`). **No `print`** (already enforced by SwiftLint).
+- One subsystem (the bundle id) and **one category per module** (for example `Networking`, `Security`, `Transfers`).
+- Levels: `debug` (development detail), `info` (normal events), `error` (recoverable failures), `fault` (bugs that should never happen).
+- Dynamic values are `.private` by default. Mark `.public` only for safe values (status code, screen name).
+
+## Never log
+
+Tokens, passwords, PINs, full account or card numbers, Face ID results with identity, full request or response bodies.
+
+## Backend (NestJS)
+
+- Use the NestJS `Logger`, structured (JSON) output.
+- Every request gets an id: the app sends `X-Request-Id` (UUID); if missing, the backend creates one. It is included in every log line and returned in the response.
+- Same "never log" list applies.

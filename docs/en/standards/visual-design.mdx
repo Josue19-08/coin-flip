@@ -1,0 +1,55 @@
+---
+title: "Visual design"
+description: "Approved look of the app: Grafito palette, typography, spacing and screen structure."
+---
+
+<Note>Approved direction: layout **D** with the **Grafito** palette. Mockups are kept outside the repository.</Note>
+
+## Principles
+
+- Clear, safe, professional. Almost no color: strong color only for the main action and small highlights.
+- No emojis. Icons only (SF Symbols in the app).
+- No brown or café colors.
+
+## Palette (Grafito)
+
+| Token | Hex | Use |
+|-------|-----|-----|
+| `ink` / `primary` / `hero` | `#16181D` | Text, main action, balance card |
+| `accent` (lime) | `#C6F135` | Small highlights. **Fill only, with dark text** (low contrast on light) |
+| `info` (blue) | `#3B82F6` | Charts and information |
+| `muted` | `#5B6270` | Secondary text |
+| `soft` | `#E9EBEF` | Icon backgrounds |
+| `line` | `#E1E4EA` | Borders and dividers |
+| `background` | `#F4F5F7` | Screen background |
+| `surface` | `#FFFFFF` | Cards and fields |
+| `danger` | `#B42318` on `#FEE4E2` | Errors and alerts |
+
+Proportion: about 70% light, 25% graphite, 5% accents. Colors live in the asset catalog (light/dark) and are used through semantic names, never raw hex in views.
+
+## Typography
+
+- **Display and amounts:** Unbounded (used sparingly: titles, balances).
+- **Text:** Onest.
+- Amounts use tabular numerals so digits align.
+- Text must scale with Dynamic Type; never fixed sizes that block it.
+
+## Spacing and shape
+
+8-pt grid. Large rounded corners (cards 20–24, buttons 14–18). Minimum touch target 44 pt. One screen, one main action.
+
+## Screen structure
+
+| Screen | Structure |
+|--------|-----------|
+| Splash | Logo on graphite background. |
+| Login | Top: logo, language, help. Center: greeting, exchange-rate chip, **Username** + password form, main button. Bottom: **max 4 secondary options**, each justified (Open account, ATMs, Block card, Help). |
+| Dashboard | Balance card, quick actions, recent movements. Draggable **edge tab** (left) opens the quick panel. |
+| Quick panel | USD exchange rate and quick actions. |
+| Transfer confirm | Summary, **Face ID**, fallback "Use PIN instead". |
+
+## Rules
+
+- Secondary options are light (text/icon rows), never competing with the main button.
+- Login uses **username**, not email.
+- Any new color or font must be added to this page first.

@@ -1,0 +1,21 @@
+---
+title: "Dependencies"
+description: "Policy for third-party libraries in the app and the backend."
+---
+
+## Rules
+
+- **Apple frameworks first.** A library is added only when the platform has no reasonable option.
+- The only approved iOS third-party dependency: `swift-snapshot-testing` (**test-time only**).
+- Every new dependency needs an **ADR** (why, alternatives, license, maintenance status).
+- Versions are pinned; `Package.resolved` and `package-lock.json` are committed.
+- Only well-maintained, permissively licensed packages (MIT, Apache-2.0, BSD).
+
+## Automation
+
+- CI runs `npm audit` on the backend.
+- Dependabot opens weekly PRs for npm and GitHub Actions; each goes through the normal PR flow.
+
+## Backend
+
+Use the NestJS ecosystem (official packages) for the mock. Keep it small: it is a mock, not a product.

@@ -1,0 +1,11 @@
+---
+title: "Versionado y notas de versión"
+description: "Versionado semántico guiado por commits convencionales."
+---
+
+<Note>Aprobado.</Note>
+
+- **Versionado semántico** `MAYOR.MENOR.PARCHE`: parche = arreglo de errores, menor = función nueva, mayor = cambio que rompe compatibilidad.
+- La versión sale de los commits: `fix` → parche, `feat` → menor, `!` / `BREAKING CHANGE` → mayor.
+- Las **notas de versión** se generan de los mensajes de los commits, agrupados por tipo.
+- Las versiones son tags de Git `vX.Y.Z` sobre `main`. El número de build de iOS sube solo en cada subida.

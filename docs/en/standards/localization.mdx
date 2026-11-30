@@ -1,0 +1,26 @@
+---
+title: "Texts and localization"
+description: "All user-visible text: String Catalog, key naming and error messages."
+---
+
+## Rules
+
+- Every visible string lives in the **String Catalog** (`Localizable.xcstrings`). No hardcoded text in views.
+- Source language: **English**. Translation: Spanish (es). A missing translation fails CI review.
+- Plurals, dates, numbers and currency use system formatters (`FormatStyle`), never manual string building.
+- The backend returns **error codes**, not sentences. The app maps each code to a localized message.
+
+## Key naming (decided: semantic keys)
+
+Format: `feature.screen.element` in lowercase, dot separated.
+
+| Key | English |
+|-----|---------|
+| `login.username.placeholder` | Username |
+| `login.submit.title` | Sign in |
+| `transfer.confirm.faceid.title` | Confirm with Face ID |
+| `error.network.offline` | You are offline |
+
+- Rewording a text never changes its key.
+- Shared texts go under `common.*`, errors under `error.*`.
+- Every key has a translator comment when the context is not obvious.

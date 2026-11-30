@@ -1,0 +1,88 @@
+---
+title: "Estándares de código"
+description: "Responsabilidades por capa, modelos, errores, mensajes, nombres, SOLID y reglas generales."
+---
+
+<Note>Aprobado. Todo el código, comentarios e identificadores van en inglés.</Note>
+
+## 1. Responsabilidades
+
+| Pieza | Hace | Nunca hace |
+|-------|------|------------|
+| **View** | Solo dibuja | Lógica de negocio, red |
+| **ViewModel** (`@MainActor @Observable`) | Estado de la pantalla, reacciona a los toques | Llamadas de red, leer JSON |
+| **UseCase** | Una acción del banco (`TransferFundsUseCase`), guarda las reglas | UI, tipos de frameworks |
+| **Repository** | Trae/guarda datos, esconde la fuente | Reglas de negocio |
+| **DataSource** | Habla con el servidor o Keychain | Tomar decisiones |
+
+SwiftUI no tiene "hooks": `@State` ≈ `useState`, `.task {}` ≈ `useEffect`, `@Environment` ≈ `useContext`. Para reutilizar UI: vistas pequeñas o `ViewModifier`s.
+
+## 2. Tres modelos
+
+| Modelo | Para qué | Dónde vive | Ejemplo |
+|--------|----------|------------|---------|
+| **DTO** | Copia exacta del JSON del servidor | Solo capa de datos | `AccountDTO` |
+| **Modelo de dominio** | Dato limpio con las reglas del banco | Core | `Account` |
+| **Modelo de UI** | Listo para mostrar (texto formateado) | Feature | `AccountRowModel` |
+
+Un **mapper** convierte DTO → dominio → UI. Los modelos de dominio son structs `Sendable`.
+
+## 3. Manejo de errores
+
+Un solo camino, siempre igual:
+1. La capa de datos lanza un error técnico (`NetworkError`).
+2. El Repository lo convierte en error del banco (`TransferError.insufficientFunds`).
+3. El ViewModel lo convierte en un **mensaje para la persona, traducido**.
+4. La View solo muestra ese mensaje.
+
+```swift
+enum TransferError: Error { case insufficientFunds, sessionExpired, network }
+
+enum ViewState<Value> { case idle, loading, loaded(Value), empty, failed(FeedbackMessage) }
+```
+
+- Nunca se muestra un error técnico crudo. Los errores son tipos (`enum`), no textos sueltos.
+- Toda pantalla usa `ViewState`; todo `failed` ofrece **reintentar**.
+- Los errores no llevan datos sensibles (RNF-06).
+
+## 4. Mensajes de éxito, error e información
+
+- **Un solo componente** para toda la app, con un modelo `FeedbackMessage` de tipo (éxito, error, info).
+- Cosas pequeñas: aviso que desaparece solo ("Ajuste guardado"). Cosas importantes: **pantalla de comprobante** (transferencias).
+- El texto viene del String Catalog (es/en), nunca escrito directo.
+- VoiceOver lee el mensaje en voz alta.
+
+## 5. Nombres (Swift API Design Guidelines)
+
+| Cosa | Regla | Ejemplo |
+|------|-------|---------|
+| Tipos, protocolos | `MayúsculaInicial` | `AccountsRepository` |
+| Variables, funciones | `minúsculaInicial` | `fetchAccounts()` |
+| Booleanos | Se leen como pregunta | `isLoading`, `hasError` |
+| Pantallas | `…View` / `…ViewModel` | `AccountsView` |
+| Acciones del banco | `…UseCase` | `TransferFundsUseCase` |
+| Implementación real | Dice lo que es | `RemoteAccountsRepository` |
+| Datos del servidor | `…DTO` | `AccountDTO` |
+| Pruebas | `…Tests` | `TransferFundsUseCaseTests` |
+
+Sin abreviaturas (`account`, no `acc`). Un archivo por tipo principal, con su mismo nombre.
+
+## 6. SOLID (como guía, no como dogma)
+
+- **S** — una sola razón para cambiar: la View nunca guarda una regla del banco.
+- **O** — se extiende agregando tipos, no reescribiendo los existentes.
+- **L** — un repository falso funciona donde funciona el real.
+- **I** — protocolos pequeños, uno por tarea.
+- **D** — depender de protocolos, no de clases concretas (ADR-001).
+
+## 7. Reglas generales
+
+- **El dinero es `Decimal`, nunca `Double`.**
+- Fechas: UTC + ISO 8601 en la red; se formatean según el idioma solo al mostrarlas.
+- Sin `!` (force unwrap) ni `try!`.
+- Sin `print`: se usa `Logger`, sin datos sensibles.
+- Sin textos fijos en pantalla: String Catalog (es/en).
+- `let` y `struct` por defecto; `class` solo si hace falta.
+- Visibilidad mínima: `private`/`internal` salvo que otro módulo lo necesite.
+- SwiftLint + swift-format; el CI rechaza el código que no cumple.
+- Los comentarios explican el *porqué*. La API pública lleva docs `///`.

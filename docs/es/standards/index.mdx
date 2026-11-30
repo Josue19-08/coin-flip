@@ -1,0 +1,44 @@
+---
+title: "Estándares del proyecto"
+description: "Índice de estándares que se definen en la fase 1."
+---
+
+<Note>Se definen en la fase 1. Cada estándar aprobado se escribe aquí en el momento.</Note>
+
+## Decisiones tomadas
+
+| Tema | Decisión |
+|------|----------|
+| iOS mínimo | iOS 18 |
+| Concurrencia | Modo de lenguaje Swift 6, concurrencia estricta |
+| Organización del proyecto | `.xcodeproj` simple para la app + paquetes SPM locales para los módulos (sin Tuist/XcodeGen) |
+| Pruebas | Swift Testing para lógica, XCTest donde haga falta, `swift-snapshot-testing` para snapshots (única dependencia externa, solo de pruebas) |
+| Gestor de paquetes del backend | npm con `package-lock.json` |
+| Arquitectura | MVVM + capa de dominio + repositories; DI manual por protocolos; módulos SPM por feature ([ADR-001](/es/architecture/adr/001-mvvm-domain-layer)) |
+
+## Índice
+
+| Estándar | Estado |
+|----------|--------|
+| [Flujo de trabajo por issue](/es/standards/issue-workflow) | Aprobado |
+| [Integración continua (CI)](/es/standards/ci) | Borrador |
+| [Convenciones de código y nombres](/es/standards/coding-standards) | Aprobado |
+| [Estructura de carpetas y módulos](/es/standards/project-structure) | Aprobado |
+| [Flujo de Git y ramas](/es/standards/git-workflow) | Aprobado |
+| [Formato de commits y pull requests](/es/standards/git-workflow) | Aprobado |
+| [Plantillas de issues y PR](/es/standards/issue-and-pr-templates) | Aprobado |
+| [SwiftLint](/es/standards/code-quality) | Aprobado |
+| [Diseño visual](/es/standards/visual-design) | Aprobado |
+| [Estrategia de pruebas](/es/standards/testing-strategy) | Aprobado |
+| [Textos y localización](/es/standards/localization) | Aprobado |
+| [Accesibilidad](/es/standards/accessibility) | Aprobado |
+| [Logs y observabilidad](/es/standards/logging) | Aprobado |
+| [Contrato app–backend](/es/standards/api-contract) | Aprobado |
+| [Dependencias](/es/standards/dependencies) | Aprobado |
+| [Revisión de código](/es/standards/code-review) | Aprobado |
+| [Uso de IA en el flujo](/es/standards/ai-usage) | Aprobado |
+| [Línea base de seguridad](/es/app/security) | Aprobado (fase 2) |
+| [Versionado](/es/standards/versioning) | Aprobado |
+| [Definition of Ready](/es/standards/issue-and-pr-templates) | Aprobado |
+| [Definition of Done](/es/standards/definition-of-done) | Aprobado |
+| [Formato de ADR](/es/architecture/adr/template) | Aprobado |

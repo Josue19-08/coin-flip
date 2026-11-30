@@ -1,0 +1,21 @@
+---
+title: "Dependencias"
+description: "Política para librerías de terceros en la app y el backend."
+---
+
+## Reglas
+
+- **Primero los frameworks de Apple.** Se agrega una librería solo si la plataforma no tiene una opción razonable.
+- La única dependencia externa aprobada en iOS: `swift-snapshot-testing` (**solo para pruebas**).
+- Toda dependencia nueva necesita un **ADR** (por qué, alternativas, licencia, estado de mantenimiento).
+- Las versiones se fijan; `Package.resolved` y `package-lock.json` se suben al repo.
+- Solo paquetes bien mantenidos y con licencia permisiva (MIT, Apache-2.0, BSD).
+
+## Automatización
+
+- El CI corre `npm audit` en el backend.
+- Dependabot abre PR semanales para npm y GitHub Actions; cada uno sigue el flujo normal de PR.
+
+## Backend
+
+Usar el ecosistema NestJS (paquetes oficiales) para el mock. Mantenerlo pequeño: es un mock, no un producto.

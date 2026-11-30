@@ -1,0 +1,19 @@
+---
+title: "Integración continua (CI)"
+description: "Qué corre automáticamente en cada pull request."
+---
+
+<Note>Borrador (punto 11 de la fase 1). Los archivos del workflow se crean en el primer issue de configuración de iOS, cuando exista el proyecto.</Note>
+
+El CI es un robot que, en cada PR, ejecuta las revisiones para que nada roto llegue a `main`. Usa **GitHub Actions**; los archivos viven en `.github/workflows/`.
+
+| Job | Qué ejecuta | Bloquea el merge |
+|-----|-------------|------------------|
+| **lint** | SwiftLint y `swift-format --lint` | Sí (cualquier error o advertencia) |
+| **ios** | Compilar + pruebas en simulador; reporte de cobertura (≥ 70% en dominio y ViewModels) | Sí |
+| **backend** | `npm ci`, lint, pruebas unitarias y e2e | Sí |
+| **docs** | `mint broken-links` + comprobar que `docs/en` y `docs/es` tienen los mismos archivos | Sí |
+| **pr-title** | El título del PR sigue Conventional Commits | Sí |
+
+- `main` está protegida: todos los jobs obligatorios, PR obligatorio, sin push directo.
+- El pipeline de publicación a TestFlight es aparte (issue de distribución).

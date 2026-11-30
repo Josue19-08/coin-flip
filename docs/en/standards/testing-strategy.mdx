@@ -1,0 +1,18 @@
+---
+title: "Testing strategy"
+description: "Test levels, coverage and naming."
+---
+
+<Note>Approved. Tools: Swift Testing, XCTest, swift-snapshot-testing.</Note>
+
+| Level | Tests | How | Amount |
+|-------|-------|-----|--------|
+| **Unit** | One piece alone, with fakes | Swift Testing | Many |
+| **Integration** | Several pieces together, simulated network (`URLProtocol`) | Swift Testing / XCTest | Some |
+| **Snapshot** | A "photo" of a screen; fails if the UI changes | swift-snapshot-testing | Few, key screens |
+
+- Minimum coverage **70%** in domain and ViewModels (RNF-05).
+- Every PR brings its own tests (same atomic commit as the code).
+- Test name says what happens: `transfer_withInsufficientFunds_throwsError`.
+- Fake data written by hand; tests never use the real server.
+- Backend (NestJS): unit tests for services + e2e tests for the API rules (object-level authorization, rate limiting, validation).

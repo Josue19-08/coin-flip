@@ -1,0 +1,55 @@
+---
+title: "Diseño visual"
+description: "Aspecto aprobado de la app: paleta Grafito, tipografía, espacios y estructura de pantallas."
+---
+
+<Note>Dirección aprobada: diseño **D** con la paleta **Grafito**. Los mockups se guardan fuera del repositorio.</Note>
+
+## Principios
+
+- Claro, seguro, profesional. Casi sin color: el color fuerte solo para la acción principal y pequeños destellos.
+- Sin emojis. Solo íconos (SF Symbols en la app).
+- Sin colores cafés.
+
+## Paleta (Grafito)
+
+| Token | Hex | Uso |
+|-------|-----|-----|
+| `ink` / `primary` / `hero` | `#16181D` | Texto, acción principal, tarjeta de saldo |
+| `accent` (lima) | `#C6F135` | Destellos pequeños. **Solo como relleno con texto oscuro** (poco contraste sobre fondo claro) |
+| `info` (azul) | `#3B82F6` | Gráficas e información |
+| `muted` | `#5B6270` | Texto secundario |
+| `soft` | `#E9EBEF` | Fondos de íconos |
+| `line` | `#E1E4EA` | Bordes y divisores |
+| `background` | `#F4F5F7` | Fondo de pantalla |
+| `surface` | `#FFFFFF` | Tarjetas y campos |
+| `danger` | `#B42318` sobre `#FEE4E2` | Errores y alertas |
+
+Proporción: cerca de 70% claro, 25% grafito, 5% acentos. Los colores viven en el asset catalog (claro/oscuro) y se usan por nombre semántico, nunca con hex directo en las vistas.
+
+## Tipografía
+
+- **Display y montos:** Unbounded (con moderación: títulos, saldos).
+- **Texto:** Onest.
+- Los montos usan números tabulares para que los dígitos se alineen.
+- El texto debe escalar con Dynamic Type; nunca tamaños fijos que lo bloqueen.
+
+## Espacios y forma
+
+Cuadrícula de 8 pt. Esquinas muy redondeadas (tarjetas 20–24, botones 14–18). Área táctil mínima de 44 pt. Una pantalla, una acción principal.
+
+## Estructura de pantallas
+
+| Pantalla | Estructura |
+|----------|------------|
+| Inicio (splash) | Logo sobre fondo grafito. |
+| Login | Arriba: logo, idioma, ayuda. Centro: saludo, chip del tipo de cambio, formulario **Usuario** + contraseña, botón principal. Abajo: **máx. 4 opciones secundarias**, cada una justificada (Abrir cuenta, Cajeros, Bloquear tarjeta, Ayuda). |
+| Dashboard | Tarjeta de saldo, acciones rápidas, movimientos recientes. **Pestaña lateral** arrastrable (izquierda) que abre el panel rápido. |
+| Panel rápido | Tipo de cambio del dólar y acciones rápidas. |
+| Confirmar transferencia | Resumen, **Face ID**, alternativa "Usar PIN en su lugar". |
+
+## Reglas
+
+- Las opciones secundarias son ligeras (filas de texto/ícono), nunca compiten con el botón principal.
+- El login usa **usuario**, no correo.
+- Cualquier color o fuente nueva se agrega primero a esta página.

@@ -1,0 +1,25 @@
+---
+title: "Code review"
+description: "How changes are reviewed before merge."
+---
+
+## Flow
+
+1. **Self-review:** read your own diff against the checklist below.
+2. **AI review:** run `/code-review` on the branch and fix real findings.
+3. Open the PR (small, one issue). **CI must be green.**
+4. The maintainer reviews and merges (rebase-and-merge).
+
+## Checklist
+
+- [ ] Does what the issue asks, nothing more.
+- [ ] Follows coding standards and SwiftLint passes.
+- [ ] Tests added or updated; they fail without the change.
+- [ ] No secrets, tokens or sensitive data in code or logs.
+- [ ] Texts localized; accessibility check done (UI changes).
+- [ ] Docs updated in en and es (if behavior or standards changed).
+- [ ] Commits are atomic and follow Conventional Commits.
+
+## Size
+
+Aim for PRs a person can review in 15 minutes. If it is bigger, split the issue.

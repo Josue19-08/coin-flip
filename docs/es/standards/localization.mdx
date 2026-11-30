@@ -1,0 +1,26 @@
+---
+title: "Textos y localización"
+description: "Todo texto visible: String Catalog, nombres de claves y mensajes de error."
+---
+
+## Reglas
+
+- Todo texto visible vive en el **String Catalog** (`Localizable.xcstrings`). Nada de texto escrito directo en las vistas.
+- Idioma base: **inglés**. Traducción: español (es). Una traducción faltante se rechaza en la revisión.
+- Plurales, fechas, números y moneda usan los formateadores del sistema (`FormatStyle`), nunca texto armado a mano.
+- El backend devuelve **códigos de error**, no frases. La app traduce cada código a un mensaje localizado.
+
+## Nombres de claves (decidido: claves con significado)
+
+Formato: `feature.screen.element` en minúsculas, separado por puntos.
+
+| Clave | Inglés |
+|-------|--------|
+| `login.username.placeholder` | Username |
+| `login.submit.title` | Sign in |
+| `transfer.confirm.faceid.title` | Confirm with Face ID |
+| `error.network.offline` | You are offline |
+
+- Cambiar la redacción de un texto nunca cambia su clave.
+- Los textos compartidos van en `common.*`, los errores en `error.*`.
+- Toda clave lleva comentario para el traductor cuando el contexto no es obvio.

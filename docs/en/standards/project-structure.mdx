@@ -1,0 +1,27 @@
+---
+title: "Project structure"
+description: "Repository and module layout (draft derived from ADR-001)."
+---
+
+<Note>Approved. Derived from [ADR-001](/en/architecture/adr/001-mvvm-domain-layer). </Note>
+
+```
+coin-flip/
+├── ios/
+│   ├── CoinFlip.xcodeproj
+│   ├── CoinFlip/                 # App target: entry point + composition root
+│   └── Packages/
+│       ├── Core/                 # Domain models, use cases, repository protocols
+│       ├── Networking/           # HTTP client, OAuth
+│       ├── Security/             # Keychain, biometrics, jailbreak checks
+│       └── Features/
+│           ├── Accounts/         # View, ViewModel per screen
+│           ├── Transfers/
+│           └── Login/
+├── backend/                      # NestJS mock
+└── docs/
+```
+
+**Dependency rule:** Features → Networking / Security → Core. Core depends on nothing. The App target is the only place that knows all modules (composition root).
+
+**Inside a feature:** `Views/`, `ViewModels/`, `Tests/`.

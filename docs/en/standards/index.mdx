@@ -1,0 +1,44 @@
+---
+title: "Project standards"
+description: "Index of standards defined in phase 1."
+---
+
+<Note>Defined in phase 1. Each approved standard is written here at that moment.</Note>
+
+## Decisions so far
+
+| Topic | Decision |
+|-------|----------|
+| Minimum iOS | iOS 18 |
+| Concurrency | Swift 6 language mode, strict concurrency |
+| Project layout | Plain `.xcodeproj` for the app + local SPM packages for modules (no Tuist/XcodeGen) |
+| Testing | Swift Testing for logic, XCTest where needed, `swift-snapshot-testing` for snapshots (only test-time third-party dependency) |
+| Backend package manager | npm with `package-lock.json` |
+| Architecture | MVVM + domain layer + repositories; manual protocol-based DI; by-feature SPM modules ([ADR-001](/en/architecture/adr/001-mvvm-domain-layer)) |
+
+## Index
+
+| Standard | Status |
+|----------|--------|
+| [Issue workflow](/en/standards/issue-workflow) | Approved |
+| [Continuous integration (CI)](/en/standards/ci) | Draft |
+| [Code and naming conventions](/en/standards/coding-standards) | Approved |
+| [Folder and module structure](/en/standards/project-structure) | Approved |
+| [Git and branch flow](/en/standards/git-workflow) | Approved |
+| [Commit and pull request format](/en/standards/git-workflow) | Approved |
+| [Issue and PR templates](/en/standards/issue-and-pr-templates) | Approved |
+| [SwiftLint](/en/standards/code-quality) | Approved |
+| [Visual design](/en/standards/visual-design) | Approved |
+| [Testing strategy](/en/standards/testing-strategy) | Approved |
+| [Texts and localization](/en/standards/localization) | Approved |
+| [Accessibility](/en/standards/accessibility) | Approved |
+| [Logging and observability](/en/standards/logging) | Approved |
+| [App–backend contract](/en/standards/api-contract) | Approved |
+| [Dependencies](/en/standards/dependencies) | Approved |
+| [Code review](/en/standards/code-review) | Approved |
+| [AI usage in the workflow](/en/standards/ai-usage) | Approved |
+| [Security baseline](/en/app/security) | Approved (phase 2) |
+| [Versioning](/en/standards/versioning) | Approved |
+| [Definition of Ready](/en/standards/issue-and-pr-templates) | Approved |
+| [Definition of Done](/en/standards/definition-of-done) | Approved |
+| [ADR format](/en/architecture/adr/template) | Approved |

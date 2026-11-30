@@ -1,0 +1,88 @@
+---
+title: "Coding standards"
+description: "Responsibilities per layer, models, errors, feedback messages, naming, SOLID and general rules."
+---
+
+<Note>Approved. All code, comments and identifiers are in English.</Note>
+
+## 1. Responsibilities
+
+| Piece | Does | Never does |
+|-------|------|------------|
+| **View** | Draws only | Business logic, network |
+| **ViewModel** (`@MainActor @Observable`) | Screen state, reacts to user actions | Network calls, parsing JSON |
+| **UseCase** | One bank action (`TransferFundsUseCase`), holds the rules | UI, framework types |
+| **Repository** | Gets/saves data, hides the source | Business rules |
+| **DataSource** | Talks to the server or Keychain | Decisions |
+
+SwiftUI has no "hooks": `@State` ≈ `useState`, `.task {}` ≈ `useEffect`, `@Environment` ≈ `useContext`. Reusable UI = small views or `ViewModifier`s.
+
+## 2. Three models
+
+| Model | Purpose | Lives in | Example |
+|-------|---------|----------|---------|
+| **DTO** | Exact copy of the server JSON | Data layer only | `AccountDTO` |
+| **Domain model** | Clean data with the bank's rules | Core | `Account` |
+| **UI model** | Ready to display (formatted text) | Feature | `AccountRowModel` |
+
+A **mapper** converts DTO → domain → UI. Domain models are `Sendable` structs.
+
+## 3. Error handling
+
+One path, always the same:
+1. Data layer throws a technical error (`NetworkError`).
+2. Repository maps it to a domain error (`TransferError.insufficientFunds`).
+3. ViewModel maps it to a **localized user message**.
+4. View only shows that message.
+
+```swift
+enum TransferError: Error { case insufficientFunds, sessionExpired, network }
+
+enum ViewState<Value> { case idle, loading, loaded(Value), empty, failed(FeedbackMessage) }
+```
+
+- Never show raw technical errors. Errors are typed (`enum`), never loose strings.
+- Every screen uses `ViewState`; every `failed` offers **retry**.
+- Errors never contain sensitive data (RNF-06).
+
+## 4. Feedback messages (success / error / info)
+
+- **One shared component** for the whole app, one `FeedbackMessage` model with `kind` (success, error, info).
+- Small things: auto-dismissing banner ("Setting saved"). Important things: a **receipt screen** (transfers).
+- Text comes from the String Catalog (es/en), never hardcoded.
+- VoiceOver announces the message.
+
+## 5. Naming (Swift API Design Guidelines)
+
+| Thing | Rule | Example |
+|-------|------|---------|
+| Types, protocols | `UpperCamelCase` | `AccountsRepository` |
+| Variables, functions | `lowerCamelCase` | `fetchAccounts()` |
+| Booleans | Read as a question | `isLoading`, `hasError` |
+| Screens | `…View` / `…ViewModel` | `AccountsView` |
+| Bank actions | `…UseCase` | `TransferFundsUseCase` |
+| Real implementation | Says what it is | `RemoteAccountsRepository` |
+| Server data | `…DTO` | `AccountDTO` |
+| Tests | `…Tests` | `TransferFundsUseCaseTests` |
+
+No abbreviations (`account`, not `acc`). One file per main type, named like it.
+
+## 6. SOLID (as a guide, not dogma)
+
+- **S** — one reason to change: the View never holds a bank rule.
+- **O** — extend by adding types, not by rewriting existing ones.
+- **L** — a fake repository works wherever the real one does.
+- **I** — small protocols, one per job.
+- **D** — depend on protocols, not concrete classes (ADR-001).
+
+## 7. General rules
+
+- **Money is `Decimal`, never `Double`.**
+- Dates: UTC + ISO 8601 on the wire; formatted for the locale only when displayed.
+- No `!` (force unwrap) and no `try!`.
+- No `print`: use `Logger`, without sensitive data.
+- No hardcoded UI strings: String Catalog (es/en).
+- `let` and `struct` by default; `class` only when needed.
+- Minimum visibility: `private`/`internal` unless another module needs it.
+- SwiftLint + swift-format; CI rejects code that doesn't comply.
+- Comments explain the *why*. Public API gets `///` docs.

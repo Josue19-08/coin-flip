@@ -1,0 +1,38 @@
+---
+title: "Build times"
+description: "Baseline of clean and incremental build times per module, and how to measure them again."
+---
+
+Measured with `ios/scripts/measure-build.sh` (median of 3 runs, in seconds). Covers [RNF-02](/en/app/non-functional): modules exist to keep builds fast, so the numbers are recorded from the start.
+
+**Machine:** Apple M4, 16 GB, Xcode 27.0, iOS Simulator SDK, Debug configuration. SwiftLint runs as the first build phase of the app.
+
+## Baseline (2026-12-01, skeleton of the app)
+
+| Build | Median (s) |
+|-------|-----------:|
+| Clean: Core package | 1.3 |
+| Clean: Networking package | 1.4 |
+| Clean: AppSecurity package | 1.5 |
+| Clean: DesignSystem package | 7.1 |
+| Clean: Features package (all 5 features + dependencies) | 6.6 |
+| Clean: whole app | 10.7 |
+| Incremental: no change | 1.2 |
+| Incremental: change in Core | 1.6 |
+| Incremental: change in DesignSystem | 2.1 |
+| Incremental: change in a feature (LoginFeature) | 1.6 |
+| Incremental: change in the app target | 1.6 |
+
+## How to read it
+
+- The packages are almost empty today, so most of the clean time is fixed cost: the Swift compiler start-up, the SDK module cache, and the asset catalog, fonts and String Catalog compiled by `DesignSystem` (the only package with resources).
+- The incremental probe appends a comment, so no public interface changes. It shows the best case; a change to a public API in `Core` rebuilds every dependent module and will be slower.
+- The numbers are a **reference to compare against**, not a target. They are measured again at the end of each iteration, and a sudden jump is investigated.
+
+## Measure again
+
+```bash
+ios/scripts/measure-build.sh        # 3 runs per row; pass a number to change it
+```
+
+The script builds into a temporary folder, so it never touches your normal DerivedData, and restores every file it probes.

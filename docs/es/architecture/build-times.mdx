@@ -1,0 +1,38 @@
+---
+title: "Tiempos de compilación"
+description: "Línea base de tiempos de compilación limpia e incremental por módulo, y cómo volver a medirlos."
+---
+
+Medido con `ios/scripts/measure-build.sh` (mediana de 3 corridas, en segundos). Cubre [RNF-02](/es/app/non-functional): los módulos existen para mantener las compilaciones rápidas, así que los números se registran desde el inicio.
+
+**Máquina:** Apple M4, 16 GB, Xcode 27.0, SDK del simulador de iOS, configuración Debug. SwiftLint corre como primera fase de compilación de la app.
+
+## Línea base (2026-12-01, esqueleto de la app)
+
+| Compilación | Mediana (s) |
+|-------------|------------:|
+| Limpia: paquete Core | 1.3 |
+| Limpia: paquete Networking | 1.4 |
+| Limpia: paquete AppSecurity | 1.5 |
+| Limpia: paquete DesignSystem | 7.1 |
+| Limpia: paquete Features (los 5 features + dependencias) | 6.6 |
+| Limpia: app completa | 10.7 |
+| Incremental: sin cambios | 1.2 |
+| Incremental: cambio en Core | 1.6 |
+| Incremental: cambio en DesignSystem | 2.1 |
+| Incremental: cambio en un feature (LoginFeature) | 1.6 |
+| Incremental: cambio en el target de la app | 1.6 |
+
+## Cómo leerlo
+
+- Los paquetes están casi vacíos hoy, así que la mayor parte del tiempo limpio es costo fijo: el arranque del compilador de Swift, la caché de módulos del SDK y el asset catalog, las fuentes y el String Catalog que compila `DesignSystem` (el único paquete con recursos).
+- La prueba incremental agrega un comentario, así que no cambia ninguna interfaz pública. Muestra el mejor caso; un cambio en una API pública de `Core` recompila todos los módulos que dependen de él y será más lento.
+- Los números son una **referencia para comparar**, no una meta. Se miden de nuevo al final de cada iteración, y un salto repentino se investiga.
+
+## Volver a medir
+
+```bash
+ios/scripts/measure-build.sh        # 3 corridas por fila; pasa un número para cambiarlo
+```
+
+El script compila en una carpeta temporal, así que no toca tu DerivedData habitual, y restaura cada archivo que modifica para la prueba.

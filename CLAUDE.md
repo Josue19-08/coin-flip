@@ -11,6 +11,7 @@ Native iOS banking app (Swift) with a NestJS mock backend, in a monorepo (`ios/`
 - **Do without asking:** create branches, make atomic commits on the issue's branch, push that branch, open the PR and **merge it** (rebase-and-merge, never squash) once CI is green and the checklist is complete.
 - **Never do without asking:** push to `main`, delete branches, change an approved standard or ADR, force-push anything but your own feature branch (`--force-with-lease`).
 - Claude merges its own PRs. Do not ask for approval of each commit or each merge.
+- Consecutive independent issues may be grouped into one branch and one PR (one `Closes #n` each) to cut CI wait time. See `docs/en/standards/issue-workflow.mdx`.
 
 ## Language rules
 

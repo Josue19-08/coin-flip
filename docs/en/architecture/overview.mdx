@@ -18,6 +18,7 @@ flowchart TD
   Features --> Core
   Features --> Networking
   Features --> AppSecurity
+  Features --> DesignSystem
   Networking --> Core
   AppSecurity --> Core
   App --> Masking["LegacyMasking (Objective-C)"]
@@ -34,6 +35,7 @@ flowchart TD
 | **Core** | Domain models, use cases, repository and service protocols (`FeatureFlags`, `AccountMasker`) | 001 |
 | **Networking** | HTTP client, OAuth2 + PKCE, certificate pinning | [005](/en/architecture/adr/005-certificate-pinning) |
 | **AppSecurity** | `TokenStore` (Keychain), biometrics, jailbreak checks | [004](/en/architecture/adr/004-session-storage) |
+| **DesignSystem** | Color, font and spacing tokens, base components (buttons, field, card), common strings | [visual design](/en/standards/visual-design) |
 | **LegacyMasking** | Objective-C masking class | [006](/en/architecture/adr/006-objc-swift-coexistence) |
 | **Backend** | NestJS mock, OAuth2 server, OpenAPI | [008](/en/architecture/adr/008-backend-mock), [contract](/en/standards/api-contract) |
 
@@ -41,7 +43,7 @@ Delivery pipeline: [007](/en/architecture/adr/007-distribution-pipeline).
 
 ## Rules
 
-- Dependencies point inward: Features → Networking / AppSecurity → Core. Core depends on nothing.
+- Dependencies point inward: Features → Networking / AppSecurity → Core, and Features → DesignSystem. Core and DesignSystem depend on nothing.
 - Only the App target knows every module.
 - Features never import each other; they talk through routes and protocols.
 - The module list is the target layout; the folders in [project structure](/en/standards/project-structure) are the starting point and grow with the features.

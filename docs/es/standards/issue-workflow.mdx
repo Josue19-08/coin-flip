@@ -28,6 +28,10 @@ Claude fusiona sus propios pull requests. Ni los commits ni las fusiones se apru
 7. **Abrir el PR** con la plantilla: título en Conventional Commits, `Closes #n`, plan de pruebas y checklist completo. Esperar el CI.
 8. **Reportar** a la persona desarrolladora: qué se hizo y el enlace del PR. Cuando el CI está en verde y el checklist completo, fusionar con rebase and merge y actualizar `main` en local.
 
+## Agrupar issues
+
+Para reducir la espera del CI, Claude puede trabajar **issues consecutivos e independientes en una sola rama y un solo PR**: un grupo de commits atómicos por issue, una línea `Closes #n` por issue en el cuerpo del PR y el checklist completo de cada uno. El PR sigue siendo revisable commit por commit. Se deja de agrupar cuando un issue necesita una decisión del desarrollador o cuando el siguiente no es independiente.
+
 ## Cuando algo cambia
 
 - Cambia un requisito: se actualizan los documentos de requisitos y se agrega o reemplaza un ADR; se avisa el impacto en el backlog.

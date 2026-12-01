@@ -9,6 +9,13 @@ description: "How the iOS app and the NestJS backend agree on the API."
 - iOS models (DTOs) are **handwritten** in Swift (decided; no code generator).
 - A **contract test in CI** fails if the DTOs and the OpenAPI file drift apart. A PR that changes the API updates backend, spec and app together (monorepo).
 
+## Generating and checking the spec
+
+- Controllers and DTOs carry `@nestjs/swagger` decorators (`@ApiProperty`, `@ApiOkResponse`...). The spec is **generated from code**, never edited by hand.
+- After changing the API run `npm run openapi:generate` in `backend/` and commit the updated `openapi.yaml` in the same PR.
+- `src/openapi.contract.spec.ts` regenerates the spec in memory and compares it with the committed file. It runs in the backend CI job (`npm test`), so a PR that changes a controller or DTO without regenerating the spec fails.
+- The Swift side of the check (iOS DTOs decoded against the spec's examples) is added together with the first Swift DTOs.
+
 ## Conventions
 
 | Topic | Rule |

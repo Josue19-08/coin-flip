@@ -7,6 +7,7 @@ npm install
 npm start            # http://localhost:8080/v1/health
 npm run start:dev    # watch mode
 npm run lint
+npm run openapi:generate  # regenerate openapi.yaml after API changes
 npm test             # unit tests
 npm run test:e2e     # end-to-end tests
 ```

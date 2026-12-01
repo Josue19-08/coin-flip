@@ -1,9 +1,14 @@
 import { Controller, Get } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { HealthResponse } from './health.response';
 
+@ApiTags('health')
 @Controller('health')
 export class HealthController {
   @Get()
-  check(): { status: 'ok' } {
+  @ApiOperation({ summary: 'Liveness check' })
+  @ApiOkResponse({ type: HealthResponse })
+  check(): HealthResponse {
     return { status: 'ok' };
   }
 }

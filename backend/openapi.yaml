@@ -1,0 +1,40 @@
+openapi: 3.0.0
+paths:
+  /v1/health:
+    get:
+      operationId: HealthController_check
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+      summary: Liveness check
+      tags:
+        - health
+info:
+  title: Coin Flip API
+  description: Mock banking API for the Coin Flip iOS app (fictional data).
+  version: 1.0.0
+  contact: {}
+tags: []
+servers: []
+components:
+  securitySchemes:
+    bearer:
+      scheme: bearer
+      bearerFormat: JWT
+      type: http
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+          example: ok
+      required:
+        - status

@@ -28,6 +28,10 @@ Claude merges its own pull requests. Neither commits nor merges are approved one
 7. **Open the PR** with the template: Conventional Commit title, `Closes #n`, test plan, completed checklist. Wait for CI.
 8. **Report** to the developer: what was done and the PR link. When CI is green and the checklist is complete, merge with rebase and merge, then sync local `main`.
 
+## Grouping issues
+
+To cut CI wait time, Claude may work **consecutive, independent issues in one branch and one PR**: one atomic commit group per issue, one `Closes #n` line per issue in the PR body, and the checklist completed for each. The PR is still small enough to review per commit. Grouping stops when an issue needs a decision from the developer or when the next issue is not independent.
+
 ## When something changes
 
 - Requirement changes: update the requirement docs and add or supersede an ADR; tell the developer the impact on the backlog.

@@ -18,6 +18,7 @@ flowchart TD
   Features --> Core
   Features --> Networking
   Features --> AppSecurity
+  Features --> DesignSystem
   Networking --> Core
   AppSecurity --> Core
   App --> Masking["LegacyMasking (Objective-C)"]
@@ -34,6 +35,7 @@ flowchart TD
 | **Core** | Modelos de dominio, casos de uso, protocolos de repositorios y servicios (`FeatureFlags`, `AccountMasker`) | 001 |
 | **Networking** | Cliente HTTP, OAuth2 + PKCE, certificate pinning | [005](/es/architecture/adr/005-certificate-pinning) |
 | **AppSecurity** | `TokenStore` (Keychain), biometría, chequeos de jailbreak | [004](/es/architecture/adr/004-session-storage) |
+| **DesignSystem** | Tokens de color, fuente y espacio, componentes base (botones, campo, tarjeta), textos comunes | [diseño visual](/es/standards/visual-design) |
 | **LegacyMasking** | Clase Objective-C de enmascarado | [006](/es/architecture/adr/006-objc-swift-coexistence) |
 | **Backend** | Mock NestJS, servidor OAuth2, OpenAPI | [008](/es/architecture/adr/008-backend-mock), [contrato](/es/standards/api-contract) |
 
@@ -41,7 +43,7 @@ Pipeline de distribución: [007](/es/architecture/adr/007-distribution-pipeline)
 
 ## Reglas
 
-- Las dependencias apuntan hacia adentro: Features → Networking / AppSecurity → Core. Core no depende de nada.
+- Las dependencias apuntan hacia adentro: Features → Networking / AppSecurity → Core, y Features → DesignSystem. Core y DesignSystem no dependen de nada.
 - Solo el target App conoce todos los módulos.
 - Las features nunca se importan entre sí; hablan mediante rutas y protocolos.
 - La lista de módulos es el diseño objetivo; las carpetas de [estructura del proyecto](/es/standards/project-structure) son el punto de partida y crecen con las features.

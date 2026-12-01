@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SwiftLint
+        run: command -v swiftlint >/dev/null || brew install swiftlint
+      - name: SwiftLint and swift-format
+        run: ios/scripts/lint.sh
+
+  ios:
+    name: ios
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode
+        run: xcodebuild -version
+      - name: Pick an iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          devices = json.load(sys.stdin)['devices']
+          for runtime in sorted((k for k in devices if 'iOS' in k), reverse=True):
+              phones = [d for d in devices[runtime] if d['name'].startswith('iPhone')]
+              if phones:
+                  print(phones[0]['udid']); break
+          ")
+          echo "Using simulator $UDID"
+          echo "SIMULATOR_ID=$UDID" >> "$GITHUB_ENV"
+      - name: App build and tests
+        run: >
+          xcodebuild -quiet -project ios/CoinFlip.xcodeproj -scheme CoinFlip
+          -destination "id=$SIMULATOR_ID" CODE_SIGNING_ALLOWED=NO test
+      - name: Package tests
+        run: |
+          set -e
+          for pkg in Core Networking AppSecurity; do
+            (cd "ios/Packages/$pkg" && xcodebuild -quiet -scheme "$pkg" -destination "id=$SIMULATOR_ID" CODE_SIGNING_ALLOWED=NO test)
+          done
+          (cd ios/Packages/Features && xcodebuild -quiet -scheme Features-Package -destination "id=$SIMULATOR_ID" CODE_SIGNING_ALLOWED=NO test)
+
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npx eslint "{src,test}/**/*.ts"
+      - run: npm run build
+      - name: Unit tests
+        run: npm test
+      - name: End-to-end tests
+        run: npm run test:e2e
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Mintlify CLI
+        run: npm install -g mint
+      - name: Broken links
+        working-directory: docs
+        run: mint broken-links
+      - name: English and Spanish have the same pages
+        run: diff <(cd docs/en && find . -name '*.mdx' | sort) <(cd docs/es && find . -name '*.mdx' | sort)
+
+  pr-title:
+    name: pr-title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Title follows Conventional Commits
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "Title: $TITLE"
+          echo "$TITLE" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: .+' \
+            || { echo "::error::PR title must follow Conventional Commits, for example 'feat(login): add PKCE'"; exit 1; }

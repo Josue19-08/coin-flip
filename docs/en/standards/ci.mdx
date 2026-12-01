@@ -3,17 +3,18 @@ title: "Continuous integration (CI)"
 description: "What runs automatically on every pull request."
 ---
 
-<Note>Draft (item 11 of phase 1). The workflow files are created in the first iOS setup issue, when the project exists.</Note>
+<Note>Approved. Workflow: `.github/workflows/ci.yml` (GitHub Actions).</Note>
 
-CI is a robot that, on every PR, runs the checks so nothing broken reaches `main`. It uses **GitHub Actions**; files live in `.github/workflows/`.
+CI runs on every pull request to `main` and on every push to `main`. The five jobs run in parallel and are **required checks**: a red job blocks the merge.
 
-| Job | Runs | Blocks merge |
-|-----|------|--------------|
-| **lint** | SwiftLint and `swift-format --lint` | Yes (any error or warning) |
-| **ios** | Build + tests on a simulator; coverage report (≥ 70% domain and ViewModels) | Yes |
-| **backend** | `npm ci`, lint, unit and e2e tests | Yes |
-| **docs** | `mint broken-links` + check that `docs/en` and `docs/es` have the same files | Yes |
-| **pr-title** | PR title follows Conventional Commits | Yes |
+| Job | Runner | Runs |
+|-----|--------|------|
+| **lint** | macOS | `ios/scripts/lint.sh`: SwiftLint (strict) and `swift format lint` |
+| **ios** | macOS | App build and tests, then the tests of every local package, on an iPhone simulator |
+| **backend** | Linux | `npm ci`, ESLint, build, unit and e2e tests, `npm audit --omit=dev` |
+| **docs** | Linux | `mint broken-links` and a check that `docs/en` and `docs/es` have the same pages |
+| **pr-title** | Linux | The PR title follows Conventional Commits |
 
-- `main` is protected: all jobs required, PR required, no direct pushes.
-- The TestFlight release pipeline is separate (distribution issue).
+- The coverage gate (70% in domain and ViewModels) is added in issue E7-04, when there is code to measure.
+- Dependabot (`.github/dependabot.yml`) opens weekly PRs for npm and GitHub Actions; they go through the same CI.
+- The TestFlight release pipeline is a separate workflow (issue E7-06).

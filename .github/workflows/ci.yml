@@ -50,7 +50,7 @@ jobs:
       - name: Package tests
         run: |
           set -e
-          for pkg in Core Networking AppSecurity; do
+          for pkg in Core Networking AppSecurity DesignSystem; do
             (cd "ios/Packages/$pkg" && xcodebuild -quiet -scheme "$pkg" -destination "id=$SIMULATOR_ID" CODE_SIGNING_ALLOWED=NO test)
           done
           (cd ios/Packages/Features && xcodebuild -quiet -scheme Features-Package -destination "id=$SIMULATOR_ID" CODE_SIGNING_ALLOWED=NO test)

@@ -11,6 +11,7 @@
 		0CA5E01223CBE7054488C47F /* AccountsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 504FDB04042617E9210A39C6 /* AccountsFeature */; };
 		0DB4D45F1481B9CDE3D272AF /* TransfersFeature in Frameworks */ = {isa = PBXBuildFile; productRef = ECCC374222971F8962102933 /* TransfersFeature */; };
 		0ECB758CF80865F7F5E1C5F9 /* CompositionRootTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E25254BEAA9B5D5FB9AD2C9E /* CompositionRootTests.swift */; };
+		28EEB48A44198B6E1AF331C0 /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 17065EB03226DD2E46848AED /* DesignSystem */; };
 		2DACD5C3F7652903D373F843 /* CoinFlipApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E19769C51FB3F35F6E165FA5 /* CoinFlipApp.swift */; };
 		31F53CBAD92191FDFA252055 /* SettingsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 1A7FD408511BB8BB966A1D04 /* SettingsFeature */; };
 		358C3FD4BD42BAC3DD41B0B4 /* CardsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 652AEF31F91B797065637174 /* CardsFeature */; };
@@ -71,6 +72,7 @@
 				0DB4D45F1481B9CDE3D272AF /* TransfersFeature in Frameworks */,
 				358C3FD4BD42BAC3DD41B0B4 /* CardsFeature in Frameworks */,
 				31F53CBAD92191FDFA252055 /* SettingsFeature in Frameworks */,
+				28EEB48A44198B6E1AF331C0 /* DesignSystem in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -172,6 +174,7 @@
 				ECCC374222971F8962102933 /* TransfersFeature */,
 				652AEF31F91B797065637174 /* CardsFeature */,
 				1A7FD408511BB8BB966A1D04 /* SettingsFeature */,
+				17065EB03226DD2E46848AED /* DesignSystem */,
 			);
 			productName = CoinFlip;
 			productReference = FCCB396A4B9D3D0D33ECE202 /* CoinFlip.app */;
@@ -219,6 +222,7 @@
 				8E5D7DD9EBDBA3CC09F167CE /* XCLocalSwiftPackageReference "Networking" */,
 				CC7973F300B32470FC52F3B0 /* XCLocalSwiftPackageReference "AppSecurity" */,
 				3DFF213FD451D4E034932C18 /* XCLocalSwiftPackageReference "Features" */,
+				6C185C71E0217778C53EBD1D /* XCLocalSwiftPackageReference "DesignSystem" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C0573855B8F41B01E4A98637 /* Products */;
@@ -570,6 +574,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/Features;
 		};
+		6C185C71E0217778C53EBD1D /* XCLocalSwiftPackageReference "DesignSystem" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/DesignSystem;
+		};
 		8E5D7DD9EBDBA3CC09F167CE /* XCLocalSwiftPackageReference "Networking" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/Networking;
@@ -581,6 +589,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		17065EB03226DD2E46848AED /* DesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DesignSystem;
+		};
 		1A7FD408511BB8BB966A1D04 /* SettingsFeature */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SettingsFeature;

@@ -2,6 +2,7 @@ import AccountsFeature
 import AppSecurity
 import CardsFeature
 import Core
+import DesignSystem
 import LoginFeature
 import Networking
 import SettingsFeature
@@ -14,6 +15,7 @@ struct CompositionRoot: Sendable {
         CoreInfo.moduleName,
         NetworkingInfo.moduleName,
         AppSecurityInfo.moduleName,
+        DesignSystemInfo.moduleName,
         LoginFeatureInfo.moduleName,
         AccountsFeatureInfo.moduleName,
         TransfersFeatureInfo.moduleName,

@@ -13,17 +13,21 @@ description: "Approved look of the app: Grafito palette, typography, spacing and
 
 ## Palette (Grafito)
 
-| Token | Hex | Use |
-|-------|-----|-----|
-| `ink` / `primary` / `hero` | `#16181D` | Text, main action, balance card |
-| `accent` (lime) | `#C6F135` | Small highlights. **Fill only, with dark text** (low contrast on light) |
-| `info` (blue) | `#3B82F6` | Charts and information |
-| `muted` | `#5B6270` | Secondary text |
-| `soft` | `#E9EBEF` | Icon backgrounds |
-| `line` | `#E1E4EA` | Borders and dividers |
-| `background` | `#F4F5F7` | Screen background |
-| `surface` | `#FFFFFF` | Cards and fields |
-| `danger` | `#B42318` on `#FEE4E2` | Errors and alerts |
+Tokens are the names of the color sets in `DesignSystem` (`Colors.xcassets`); views use them as `Color.ink`, never a raw hex.
+
+| Token | Light | Dark | Use |
+|-------|-------|------|-----|
+| `ink` | `#16181D` | `#F4F5F7` | Text and icons |
+| `action` / `onAction` | `#16181D` / `#F4F5F7` | `#F4F5F7` / `#16181D` | Main action fill and its text |
+| `hero` / `onHero` | `#16181D` / `#F4F5F7` | `#1F232B` / `#F4F5F7` | Balance card and its text |
+| `accent` / `onAccent` | `#C6F135` / `#16181D` | same | Small highlights. **Fill only, with dark text** (low contrast on light) |
+| `info` | `#3B82F6` | `#60A5FA` | Charts and information |
+| `muted` | `#5B6270` | `#A3A9B5` | Secondary text |
+| `soft` | `#E9EBEF` | `#232730` | Icon backgrounds, secondary button |
+| `line` | `#E1E4EA` | `#2A2E36` | Borders and dividers |
+| `background` | `#F4F5F7` | `#101216` | Screen background |
+| `surface` | `#FFFFFF` | `#1A1D23` | Cards and fields |
+| `danger` / `dangerSurface` | `#B42318` / `#FEE4E2` | `#FDA29B` / `#3A1512` | Errors and alerts |
 
 Proportion: about 70% light, 25% graphite, 5% accents. Colors live in the asset catalog (light/dark) and are used through semantic names, never raw hex in views.
 
@@ -33,10 +37,26 @@ Proportion: about 70% light, 25% graphite, 5% accents. Colors live in the asset 
 - **Text:** Onest.
 - Amounts use tabular numerals so digits align.
 - Text must scale with Dynamic Type; never fixed sizes that block it.
+- Fonts are bundled in `DesignSystem` as static files (Onest Regular, Medium, SemiBold, Bold; Unbounded Medium, SemiBold), cut from the variable fonts of Google Fonts. Both are under the SIL Open Font License; the license texts ship next to the files.
+- Use `Font.display(_:)` and `Font.text(_:weight:)`: they follow Dynamic Type (`relativeTo:`). The fonts are registered once at launch with `DesignSystem.registerFonts()`.
 
 ## Spacing and shape
 
 8-pt grid. Large rounded corners (cards 20–24, buttons 14–18). Minimum touch target 44 pt. One screen, one main action.
+
+## Base components
+
+All live in `DesignSystem`. Sizes come from the approved mockups: controls are 54 pt high (minimum touch target 44 pt), buttons use radius 16, fields 14, cards 24.
+
+| Component | Use |
+|-----------|-----|
+| `PrimaryButtonStyle` | Main action, one per screen (graphite fill) |
+| `SecondaryButtonStyle` | Secondary action (soft fill) |
+| `DestructiveButtonStyle` | Block card, sign out (red text on light red) |
+| `CoinFlipTextField` | Labeled field, optional icon; `isSecure` adds the show/hide password button |
+| `CoinFlipCard` | Container: `.surface` (bordered) or `.hero` (balance card) |
+
+Spacing, radii and touch targets come from `Spacing`, `Radius` and `TouchTarget`; no raw numbers in views.
 
 ## Screen structure
 

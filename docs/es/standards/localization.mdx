@@ -24,3 +24,10 @@ Formato: `feature.screen.element` en minúsculas, separado por puntos.
 - Cambiar la redacción de un texto nunca cambia su clave.
 - Los textos compartidos van en `common.*`, los errores en `error.*`.
 - Toda clave lleva comentario para el traductor cuando el contexto no es obvio.
+
+## Catálogos y bundles
+
+- Cada módulo que muestra texto tiene su propio `Localizable.xcstrings`. Los textos compartidos (`common.*`) viven en `DesignSystem`; cada feature es dueño de sus claves.
+- En un paquete Swift, los textos y colores se cargan del bundle del propio paquete: escribe `Text("login.submit.title", bundle: .module)`. Sin `bundle: .module` SwiftUI busca en el bundle de la app y muestra la clave cruda.
+- Los componentes de `DesignSystem` que reciben un título usan `LocalizedStringResource`, así el bundle de quien llama viaja con la clave.
+- Una prueba por módulo comprueba que cada clave tiene valores `en` y `es`.

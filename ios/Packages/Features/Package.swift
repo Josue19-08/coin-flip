@@ -15,17 +15,18 @@ let package = Package(
         .package(path: "../Core"),
         .package(path: "../Networking"),
         .package(path: "../AppSecurity"),
+        .package(path: "../DesignSystem"),
     ],
     targets: [
-        .target(name: "LoginFeature", dependencies: ["Core", "Networking", "AppSecurity"]),
+        .target(name: "LoginFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
         .testTarget(name: "LoginFeatureTests", dependencies: ["LoginFeature"]),
-        .target(name: "AccountsFeature", dependencies: ["Core", "Networking", "AppSecurity"]),
+        .target(name: "AccountsFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
         .testTarget(name: "AccountsFeatureTests", dependencies: ["AccountsFeature"]),
-        .target(name: "TransfersFeature", dependencies: ["Core", "Networking", "AppSecurity"]),
+        .target(name: "TransfersFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
         .testTarget(name: "TransfersFeatureTests", dependencies: ["TransfersFeature"]),
-        .target(name: "CardsFeature", dependencies: ["Core", "Networking", "AppSecurity"]),
+        .target(name: "CardsFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
         .testTarget(name: "CardsFeatureTests", dependencies: ["CardsFeature"]),
-        .target(name: "SettingsFeature", dependencies: ["Core", "Networking", "AppSecurity"]),
+        .target(name: "SettingsFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
         .testTarget(name: "SettingsFeatureTests", dependencies: ["SettingsFeature"]),
     ]
 )

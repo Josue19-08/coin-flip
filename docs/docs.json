@@ -59,6 +59,7 @@
             "group": "Architecture and decisions (ADR)",
             "pages": [
               "en/architecture/overview",
+              "en/architecture/build-times",
               "en/architecture/adr/index",
               "en/architecture/adr/001-mvvm-domain-layer",
               "en/architecture/adr/002-navigation",
@@ -135,6 +136,7 @@
             "group": "Arquitectura y decisiones (ADR)",
             "pages": [
               "es/architecture/overview",
+              "es/architecture/build-times",
               "es/architecture/adr/index",
               "es/architecture/adr/001-mvvm-domain-layer",
               "es/architecture/adr/002-navigation",

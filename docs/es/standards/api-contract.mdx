@@ -9,6 +9,13 @@ description: "Cómo se ponen de acuerdo la app iOS y el backend NestJS sobre la 
 - Los modelos de iOS (DTOs) se **escriben a mano** en Swift (decidido; sin generador de código).
 - Una **prueba de contrato en CI** falla si los DTOs y el OpenAPI se desalinean. Un PR que cambia la API actualiza backend, especificación y app juntos (monorepo).
 
+## Generar y comprobar la especificación
+
+- Los controladores y DTOs llevan decoradores de `@nestjs/swagger` (`@ApiProperty`, `@ApiOkResponse`...). La especificación se **genera desde el código**, nunca se edita a mano.
+- Tras cambiar la API, ejecuta `npm run openapi:generate` en `backend/` y sube el `openapi.yaml` actualizado en el mismo PR.
+- `src/openapi.contract.spec.ts` regenera la especificación en memoria y la compara con el archivo guardado. Corre en el job de backend del CI (`npm test`), así que un PR que cambia un controlador o DTO sin regenerar la especificación falla.
+- La parte Swift de la comprobación (DTOs de iOS decodificados contra los ejemplos de la especificación) se añade junto con los primeros DTOs en Swift.
+
 ## Convenciones
 
 | Tema | Regla |

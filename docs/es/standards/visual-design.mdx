@@ -13,17 +13,21 @@ description: "Aspecto aprobado de la app: paleta Grafito, tipografía, espacios 
 
 ## Paleta (Grafito)
 
-| Token | Hex | Uso |
-|-------|-----|-----|
-| `ink` / `primary` / `hero` | `#16181D` | Texto, acción principal, tarjeta de saldo |
-| `accent` (lima) | `#C6F135` | Destellos pequeños. **Solo como relleno con texto oscuro** (poco contraste sobre fondo claro) |
-| `info` (azul) | `#3B82F6` | Gráficas e información |
-| `muted` | `#5B6270` | Texto secundario |
-| `soft` | `#E9EBEF` | Fondos de íconos |
-| `line` | `#E1E4EA` | Bordes y divisores |
-| `background` | `#F4F5F7` | Fondo de pantalla |
-| `surface` | `#FFFFFF` | Tarjetas y campos |
-| `danger` | `#B42318` sobre `#FEE4E2` | Errores y alertas |
+Los tokens son los nombres de los color sets de `DesignSystem` (`Colors.xcassets`); las vistas los usan como `Color.ink`, nunca un hex directo.
+
+| Token | Claro | Oscuro | Uso |
+|-------|-------|--------|-----|
+| `ink` | `#16181D` | `#F4F5F7` | Texto e íconos |
+| `action` / `onAction` | `#16181D` / `#F4F5F7` | `#F4F5F7` / `#16181D` | Relleno de la acción principal y su texto |
+| `hero` / `onHero` | `#16181D` / `#F4F5F7` | `#1F232B` / `#F4F5F7` | Tarjeta de saldo y su texto |
+| `accent` / `onAccent` | `#C6F135` / `#16181D` | igual | Destellos pequeños. **Solo como relleno con texto oscuro** (poco contraste sobre fondo claro) |
+| `info` | `#3B82F6` | `#60A5FA` | Gráficas e información |
+| `muted` | `#5B6270` | `#A3A9B5` | Texto secundario |
+| `soft` | `#E9EBEF` | `#232730` | Fondos de íconos, botón secundario |
+| `line` | `#E1E4EA` | `#2A2E36` | Bordes y divisores |
+| `background` | `#F4F5F7` | `#101216` | Fondo de pantalla |
+| `surface` | `#FFFFFF` | `#1A1D23` | Tarjetas y campos |
+| `danger` / `dangerSurface` | `#B42318` / `#FEE4E2` | `#FDA29B` / `#3A1512` | Errores y alertas |
 
 Proporción: cerca de 70% claro, 25% grafito, 5% acentos. Los colores viven en el asset catalog (claro/oscuro) y se usan por nombre semántico, nunca con hex directo en las vistas.
 
@@ -33,10 +37,26 @@ Proporción: cerca de 70% claro, 25% grafito, 5% acentos. Los colores viven en e
 - **Texto:** Onest.
 - Los montos usan números tabulares para que los dígitos se alineen.
 - El texto debe escalar con Dynamic Type; nunca tamaños fijos que lo bloqueen.
+- Las fuentes viajan en `DesignSystem` como archivos estáticos (Onest Regular, Medium, SemiBold, Bold; Unbounded Medium, SemiBold), cortados de las fuentes variables de Google Fonts. Ambas usan la licencia SIL Open Font License; los textos de licencia van junto a los archivos.
+- Usa `Font.display(_:)` y `Font.text(_:weight:)`: siguen Dynamic Type (`relativeTo:`). Las fuentes se registran una vez al arrancar con `DesignSystem.registerFonts()`.
 
 ## Espacios y forma
 
 Cuadrícula de 8 pt. Esquinas muy redondeadas (tarjetas 20–24, botones 14–18). Área táctil mínima de 44 pt. Una pantalla, una acción principal.
+
+## Componentes base
+
+Todos viven en `DesignSystem`. Las medidas salen de los mockups aprobados: los controles miden 54 pt de alto (área táctil mínima 44 pt), los botones usan radio 16, los campos 14 y las tarjetas 24.
+
+| Componente | Uso |
+|------------|-----|
+| `PrimaryButtonStyle` | Acción principal, una por pantalla (relleno grafito) |
+| `SecondaryButtonStyle` | Acción secundaria (relleno suave) |
+| `DestructiveButtonStyle` | Bloquear tarjeta, cerrar sesión (texto rojo sobre rojo claro) |
+| `CoinFlipTextField` | Campo con etiqueta e ícono opcional; `isSecure` agrega el botón mostrar/ocultar contraseña |
+| `CoinFlipCard` | Contenedor: `.surface` (con borde) o `.hero` (tarjeta de saldo) |
+
+El espaciado, los radios y las áreas táctiles salen de `Spacing`, `Radius` y `TouchTarget`; sin números sueltos en las vistas.
 
 ## Estructura de pantallas
 

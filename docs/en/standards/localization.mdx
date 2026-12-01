@@ -24,3 +24,10 @@ Format: `feature.screen.element` in lowercase, dot separated.
 - Rewording a text never changes its key.
 - Shared texts go under `common.*`, errors under `error.*`.
 - Every key has a translator comment when the context is not obvious.
+
+## Catalogs and bundles
+
+- Each module that shows text owns its own `Localizable.xcstrings`. Shared texts (`common.*`) live in `DesignSystem`; each feature owns its keys.
+- In a Swift package, texts and colors are loaded from the package's own bundle: write `Text("login.submit.title", bundle: .module)`. Without `bundle: .module` SwiftUI searches the app bundle and shows the raw key.
+- Components in `DesignSystem` that receive a title take a `LocalizedStringResource`, so the caller's bundle travels with the key.
+- A test per module checks that every key has `en` and `es` values.

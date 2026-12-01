@@ -15,6 +15,7 @@ coin-flip/
 │       ├── Core/                 # Modelos de dominio, casos de uso, protocolos de repository
 │       ├── Networking/           # Cliente HTTP, OAuth
 │       ├── AppSecurity/          # Keychain, biometría, detección de jailbreak
+│       ├── DesignSystem/         # Tokens de color/fuente/espacio, componentes base, textos comunes
 │       └── Features/             # Una librería por feature
 │           └── Sources/
 │               ├── LoginFeature/
@@ -28,6 +29,6 @@ coin-flip/
 
 **Los nombres de módulo evitan los de frameworks de Apple.** Apple ya trae frameworks llamados `Security` (Keychain) y `Accounts`, y un módulo con el mismo nombre choca con ellos. Por eso el módulo de seguridad es `AppSecurity` y cada módulo de feature lleva el sufijo `Feature` (`AccountsFeature`). El módulo con el código del Keychain importa el framework `Security` de Apple.
 
-**Regla de dependencias:** Features → Networking / AppSecurity → Core. Core no depende de nada. El target de la app es el único que conoce todos los módulos (composition root).
+**Regla de dependencias:** Features → Networking / AppSecurity → Core, y Features → DesignSystem. Core y DesignSystem no dependen de nada (Core no tiene UI; DesignSystem no tiene dominio). Solo los Features y el target de la app importan DesignSystem. El target de la app es el único que conoce todos los módulos (composition root).
 
 **Dentro de una feature:** `Views/`, `ViewModels/`, `Tests/`.

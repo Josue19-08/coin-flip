@@ -27,4 +27,4 @@ description: "How the iOS app and the NestJS backend agree on the API."
 | Pagination | Cursor based: `?cursor=` and `?limit=`; response has `nextCursor` |
 | Idempotency | `Idempotency-Key` header (UUID) required on transfers |
 | Tracing | `X-Request-Id` header (see logging) |
-| Auth | OAuth2 Authorization Code + PKCE; `Authorization: Bearer` on API calls |
+| Auth | Token sign-in ([ADR-009](/en/architecture/adr/009-native-sign-in)); `Authorization: Bearer` on API calls |

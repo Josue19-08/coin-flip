@@ -1,0 +1,27 @@
+---
+title: "ADR-009: Native sign-in with tokens"
+description: "The app draws the sign-in screen and receives tokens directly."
+---
+
+- **Status:** accepted (replaces the sign-in part of [ADR-008](/en/architecture/adr/008-backend-mock))
+- **Date:** 2026-12-03
+
+## Context
+Sign-in was planned as an OAuth2 + PKCE page inside a system web session. Coin Flip is the bank's own app, a browser over the sign-in does not look like a bank app, and without a browser PKCE adds complexity and very little protection.
+
+## Options considered
+1. **System web session with OAuth2 + PKCE** — the OAuth recommendation for native apps (RFC 8252); the app never touches the password, but the screen carries browser chrome.
+2. **Native screen, then authorization code + PKCE** — keeps the design; two calls that protect little without a redirect.
+3. **Native screen, one call that returns tokens** — simple; the app handles the password for one request.
+
+## Decision
+Option 3, only valid because app and server belong to the same owner.
+- `POST /v1/auth/login` receives username and password and returns an access token and a refresh token.
+- `POST /v1/auth/refresh` exchanges a refresh token for a new access token.
+- The server stores salted password hashes, never passwords.
+- The password lives only in the sign-in screen state: never stored, logged or cached, and sent only over TLS with pinning.
+
+## Consequences
+- (+) Sign-in matches the visual design and the flow is easy to follow and test.
+- (−) The app sees the password, so the rules above are mandatory and reviewed.
+- (−) It is not OAuth2 and must not be offered to third-party apps (it resembles the discouraged password grant).

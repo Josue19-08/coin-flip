@@ -19,3 +19,5 @@ npm run test:e2e     # end-to-end tests
 ## Demo data
 
 Data lives in memory and is rebuilt from `src/store/seed.ts` on every start. Demo users: `alex.demo` and `sam.demo`, password `coinflip-demo` (fictional, local mock only).
+
+Restore the seed without restarting: `curl -X POST http://localhost:8080/v1/dev/reset`. The route answers 404 when `NODE_ENV=production`.

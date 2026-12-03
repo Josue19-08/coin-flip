@@ -14,6 +14,16 @@ paths:
       summary: Liveness check
       tags:
         - health
+  /v1/dev/reset:
+    post:
+      operationId: DevController_reset
+      parameters: []
+      responses:
+        "204":
+          description: ""
+      summary: Restore the seed data (not available in production)
+      tags:
+        - dev
 info:
   title: Coin Flip API
   description: Mock banking API for the Coin Flip iOS app (fictional data).

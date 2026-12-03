@@ -26,11 +26,11 @@ description: "9 épicas y 61 historias con dependencias y criterios de aceptaci�
 | ID | Parte | Historia | Depende de | Listo cuando | Cubre |
 | --- | --- | --- | --- | --- | --- |
 | E1-01 | Backend | Almacén en memoria con datos ficticios de ejemplo y endpoint de reinicio solo para desarrollo | E0-05 | El reinicio restaura los datos; sin datos reales | — |
-| E1-02 | Backend | Servidor OAuth2: `/authorize`, `/token` con PKCE, refresh y caducidad | E1-01 | Pruebas e2e: verificador incorrecto rechazado; token caducado rechazado | RF-01 |
+| E1-02 | Backend | Login con tokens: `/auth/login` y `/auth/refresh` con caducidad | E1-01 | Pruebas e2e: contraseña incorrecta rechazada; token caducado rechazado | RF-01 |
 | E1-03 | Backend | Límite de peticiones, validación, scopes, cabeceras de seguridad y script del certificado TLS local | E1-02 | Pruebas e2e de límite y validación; HTTPS funciona en local | RNF-09 |
 | E1-04 | iOS | Cliente de red: wrapper async/await, errores tipados, id de petición, mapeo de DTO a dominio | E0-09 | Pruebas de integración con `URLProtocol` cubren éxito y errores | — |
 | E1-05 | iOS | `TokenStore` en Keychain (ADR-004) con pruebas | E0-02 | Refresh token guardado solo en el dispositivo; token de acceso solo en memoria | RF-01 |
-| E1-06 | iOS | Generador PKCE y flujo de login nativo | E1-02, E1-04, E1-05 | El login funciona contra el mock; la contraseña nunca se guarda ni se registra | RF-01 |
+| E1-06 | iOS | Flujo de login nativo | E1-02, E1-04, E1-05 | El login funciona contra el mock; la contraseña nunca se guarda ni se registra | RF-01 |
 | E1-07 | iOS | Delegate de certificate pinning (ADR-005) con prueba de certificado equivocado | E1-03, E1-04 | El certificado equivocado se rechaza; hay dos pins configurados | — |
 | E1-08 | iOS | Pantalla de login, restauración de sesión al reabrir y cierre de sesión | E1-06, E0-07 | Coincide con el diseño; cerrar sesión borra tokens y memoria | RF-01, RF-10 |
 | E1-09 | iOS | Renovación y caducidad de token en un actor seguro para concurrencia | E1-06 | Peticiones concurrentes disparan una sola renovación; las pruebas lo demuestran | RNF-03 |

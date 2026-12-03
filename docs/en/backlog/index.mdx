@@ -26,11 +26,11 @@ description: "9 epics and 61 stories with dependencies and acceptance criteria."
 | ID | Part | Story | Depends on | Done when | Covers |
 | --- | --- | --- | --- | --- | --- |
 | E1-01 | Backend | In-memory store with fictional seed data and dev-only reset endpoint | E0-05 | Reset restores the seed; no real data | — |
-| E1-02 | Backend | OAuth2 server: `/authorize`, `/token` with PKCE, refresh and expiry | E1-01 | e2e tests: wrong verifier rejected; expired token rejected | RF-01 |
+| E1-02 | Backend | Token sign-in: `/auth/login` and `/auth/refresh` with expiry | E1-01 | e2e tests: wrong password rejected; expired token rejected | RF-01 |
 | E1-03 | Backend | Rate limiting, validation, scopes, security headers and local TLS certificate script | E1-02 | e2e tests for rate limit and validation; HTTPS works locally | RNF-09 |
 | E1-04 | iOS | Networking client: async/await wrapper, typed errors, request id, DTO to domain mapping | E0-09 | Integration tests with `URLProtocol` cover success and error cases | — |
 | E1-05 | iOS | `TokenStore` in Keychain (ADR-004) with tests | E0-02 | Refresh token stored device-only; access token only in memory | RF-01 |
-| E1-06 | iOS | PKCE generator and native sign-in flow | E1-02, E1-04, E1-05 | Login works against the mock; password is never stored or logged | RF-01 |
+| E1-06 | iOS | Native sign-in flow | E1-02, E1-04, E1-05 | Login works against the mock; password is never stored or logged | RF-01 |
 | E1-07 | iOS | Certificate pinning delegate (ADR-005) with wrong-certificate test | E1-03, E1-04 | Wrong certificate is rejected; two pins configured | — |
 | E1-08 | iOS | Login screen, session restore on reopen and sign-out | E1-06, E0-07 | Matches the design; sign-out wipes tokens and memory | RF-01, RF-10 |
 | E1-09 | iOS | Token refresh and expiry handling in a concurrency-safe actor | E1-06 | Concurrent requests trigger a single refresh; tests prove it | RNF-03 |

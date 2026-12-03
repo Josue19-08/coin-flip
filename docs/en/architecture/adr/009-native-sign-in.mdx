@@ -1,0 +1,26 @@
+---
+title: "ADR-009: Native sign-in screen"
+description: "The app draws the sign-in screen and keeps PKCE and tokens."
+---
+
+- **Status:** accepted (replaces the server login page of [ADR-008](/en/architecture/adr/008-backend-mock))
+- **Date:** 2026-12-03
+
+## Context
+Sign-in was planned as a page served by the mock inside a system web session. Coin Flip is the bank's own app, and a browser bar over the sign-in does not look or feel like a bank app.
+
+## Options considered
+1. **System web session** (`ASWebAuthenticationSession`) — the OAuth recommendation for native apps (RFC 8252); the app never touches the password, but the screen carries browser chrome.
+2. **Native SwiftUI screen, then code + PKCE** — full control of the design; the app handles the password for one request.
+3. **Password grant** — one call, but discouraged by OAuth and without a code or PKCE step.
+
+## Decision
+Option 2, only valid because app and server belong to the same owner (the idea behind the IETF draft *OAuth 2.0 for First-Party Applications*).
+- `POST /v1/oauth/authorize` receives username, password and `code_challenge`, and returns a single-use code.
+- `POST /v1/oauth/token` exchanges code and `code_verifier` for tokens; it also refreshes them.
+- The password lives only in the sign-in screen state: never stored, logged or cached, and sent only over TLS with pinning.
+
+## Consequences
+- (+) Sign-in matches the visual design; no browser, no redirect, no URL scheme.
+- (−) The app sees the password, so the rules above are mandatory and reviewed.
+- (−) It is not the standard flow for third-party apps and must not be reused for them.

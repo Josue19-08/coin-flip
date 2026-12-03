@@ -15,3 +15,7 @@ npm run test:e2e     # end-to-end tests
 - Configuration comes from environment variables (see `.env.example`). `PORT` defaults to 8080.
 - Every request gets an `X-Request-Id` (the app's, if valid, or a new UUID). It is returned in the response and included in every log line, written as one JSON object per line.
 - Never log tokens, passwords, PINs or full account numbers. See `docs/en/standards/logging.mdx`.
+
+## Demo data
+
+Data lives in memory and is rebuilt from `src/store/seed.ts` on every start. Demo users: `alex.demo` and `sam.demo`, password `coinflip-demo` (fictional, local mock only).

@@ -9,7 +9,7 @@ description: "Refined requirements RF-01 to RF-17 (phase 2). IDs keep the Spanis
 
 | ID | Priority | Requirement |
 | ---- | ---------- | ------------- |
-| RF-01 | High | Login with **username** and password through OAuth2 Authorization Code + PKCE. The app draws the sign-in screen following the [visual design](/en/standards/visual-design); no browser ([ADR-009](/en/architecture/adr/009-native-sign-in)). Tokens in Keychain; the session is restored on reopen. |
+| RF-01 | High | Login with **username** and password against the mock, which returns an access and a refresh token. The app draws the sign-in screen following the [visual design](/en/standards/visual-design); no browser ([ADR-009](/en/architecture/adr/009-native-sign-in)). Tokens in Keychain; the session is restored on reopen. |
 | RF-02 | High | Face ID unlock when returning to the app, and lock after inactivity. If it fails, a PIN is offered; if that fails too, back to login. |
 | RF-06 | Medium | PIN keypad in UIKit embedded in SwiftUI, used in unlock and in transfer confirmation. |
 | RF-10 | Low | Settings: sign out (clears tokens and in-memory data), language and security. |

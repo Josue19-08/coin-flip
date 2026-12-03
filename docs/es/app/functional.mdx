@@ -9,7 +9,7 @@ description: "Requerimientos afinados RF-01 a RF-17 (fase 2). Los IDs conservan 
 
 | ID | Prioridad | Requerimiento |
 | ---- | ----------- | --------------- |
-| RF-01 | Alta | Login con **usuario** y contraseña mediante OAuth2 Authorization Code + PKCE. La página de login la muestra el servidor de autenticación del mock dentro de una sesión web segura del sistema y sigue el [diseño visual](/es/standards/visual-design). Tokens en Keychain; la sesión se restaura al reabrir. |
+| RF-01 | Alta | Login con **usuario** y contraseña mediante OAuth2 Authorization Code + PKCE. La app dibuja la pantalla de login siguiendo el [diseño visual](/es/standards/visual-design); sin navegador ([ADR-009](/es/architecture/adr/009-native-sign-in)). Tokens en Keychain; la sesión se restaura al reabrir. |
 | RF-02 | Alta | Desbloqueo con Face ID al volver a la app y bloqueo por inactividad. Si falla, se ofrece PIN; si también falla, vuelve al login. |
 | RF-06 | Media | Teclado PIN en UIKit dentro de SwiftUI, usado en el desbloqueo y en la confirmación de transferencias. |
 | RF-10 | Baja | Ajustes: cerrar sesión (borra tokens y datos en memoria), idioma y seguridad. |

@@ -1,0 +1,26 @@
+---
+title: "ADR-009: Pantalla de inicio de sesión nativa"
+description: "La app dibuja el inicio de sesión y mantiene PKCE y tokens."
+---
+
+- **Estado:** aceptada (reemplaza la página de login del servidor de [ADR-008](/es/architecture/adr/008-backend-mock))
+- **Fecha:** 2026-12-03
+
+## Contexto
+El login estaba previsto como una página servida por el mock dentro de una sesión web del sistema. Coin Flip es la app del propio banco, y una barra de navegador sobre el login no se ve ni se siente como una app bancaria.
+
+## Opciones consideradas
+1. **Sesión web del sistema** (`ASWebAuthenticationSession`) — la recomendación de OAuth para apps nativas (RFC 8252); la app nunca toca la contraseña, pero la pantalla lleva elementos de navegador.
+2. **Pantalla nativa en SwiftUI y luego code + PKCE** — control total del diseño; la app maneja la contraseña durante una petición.
+3. **Password grant** — una sola llamada, pero desaconsejada por OAuth y sin paso de code ni PKCE.
+
+## Decisión
+La opción 2, válida solo porque la app y el servidor son del mismo dueño (la idea del borrador del IETF *OAuth 2.0 for First-Party Applications*).
+- `POST /v1/oauth/authorize` recibe usuario, contraseña y `code_challenge`, y devuelve un code de un solo uso.
+- `POST /v1/oauth/token` canjea code y `code_verifier` por tokens; también los renueva.
+- La contraseña vive solo en el estado de la pantalla de login: no se guarda, registra ni cachea, y viaja solo por TLS con pinning.
+
+## Consecuencias
+- (+) El login sigue el diseño visual; sin navegador, redirección ni URL scheme.
+- (−) La app ve la contraseña, así que las reglas anteriores son obligatorias y se revisan.
+- (−) No es el flujo estándar para apps de terceros y no debe reutilizarse para ellas.

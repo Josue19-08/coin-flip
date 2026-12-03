@@ -32,7 +32,7 @@ flowchart TD
 |--------|---------------|-----------|
 | **App** | Entry point and composition root; wires flows and modules | [001](/en/architecture/adr/001-mvvm-domain-layer), [002](/en/architecture/adr/002-navigation) |
 | **Features** | Login, Accounts (incl. quick panel), Transfers (incl. beneficiaries), Cards, Settings: Views, ViewModels, routers | 001, 002, [003](/en/architecture/adr/003-feature-flags) |
-| **Core** | Domain models, use cases, repository and service protocols (`FeatureFlags`, `AccountMasker`) | 001 |
+| **Core** | Domain models, use cases, repository and service protocols (`FeatureFlags`, `AccountMasker`); `ViewState`, `FeedbackMessage` and `AppError` with its `error.*` texts | 001 |
 | **Networking** | HTTP client, OAuth2 + PKCE, certificate pinning | [005](/en/architecture/adr/005-certificate-pinning) |
 | **AppSecurity** | `TokenStore` (Keychain), biometrics, jailbreak checks | [004](/en/architecture/adr/004-session-storage) |
 | **DesignSystem** | Color, font and spacing tokens, base components (buttons, field, card), common strings | [visual design](/en/standards/visual-design) |

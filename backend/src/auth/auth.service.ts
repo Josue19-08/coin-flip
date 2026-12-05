@@ -5,6 +5,7 @@ import { InMemoryStore } from '../store/in-memory.store';
 import type { Session, User } from '../store/models';
 import { hashPassword, verifyPassword } from '../store/password';
 import type { AccessTokenResponse, TokenResponse } from './auth.dto';
+import { SCOPES } from './scopes';
 
 export const ACCESS_TOKEN_SECONDS = 15 * 60;
 export const REFRESH_TOKEN_SECONDS = 7 * 24 * 60 * 60;
@@ -73,6 +74,7 @@ export class AuthService {
     this.store.data.sessions.push({
       userId,
       kind,
+      scopes: [...SCOPES],
       tokenHash: hashToken(token),
       expiresAt: Date.now() + seconds * 1000,
     });

@@ -1,15 +1,25 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class LoginRequest {
   @ApiProperty({ example: 'alex.demo' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
   username!: string;
 
   @ApiProperty({ example: 'coinflip-demo' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
   password!: string;
 }
 
 export class RefreshRequest {
   @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
   refreshToken!: string;
 }
 

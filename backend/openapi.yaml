@@ -43,6 +43,8 @@ paths:
                 $ref: "#/components/schemas/TokenResponse"
         "401":
           description: invalid_credentials
+        "429":
+          description: too_many_requests
       summary: Sign in with username and password
       tags: &a1
         - auth

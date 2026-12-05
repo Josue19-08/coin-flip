@@ -36,3 +36,10 @@ Errors are `application/problem+json` with a stable `code`: `invalid_credentials
 curl -X POST http://localhost:8080/v1/auth/login -H 'Content-Type: application/json' \
   -d '{"username":"alex.demo","password":"coinflip-demo"}'
 ```
+
+## Security controls
+
+- **Rate limits** per minute: 100 per IP and route; login 5 and refresh 10; signed-in routes are also counted per user. Over the limit: 429 `too_many_requests`.
+- **Validation:** only declared fields are accepted, otherwise 400 `validation_failed`.
+- **Scopes:** tokens carry `accounts:read`, `transfer:write`, `cards:write`; a missing one answers 403 `insufficient_scope`.
+- Security headers with `helmet`; CORS stays disabled.

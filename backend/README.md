@@ -43,3 +43,11 @@ curl -X POST http://localhost:8080/v1/auth/login -H 'Content-Type: application/j
 - **Validation:** only declared fields are accepted, otherwise 400 `validation_failed`.
 - **Scopes:** tokens carry `accounts:read`, `transfer:write`, `cards:write`; a missing one answers 403 `insufficient_scope`.
 - Security headers with `helmet`; CORS stays disabled.
+
+## HTTPS
+
+```bash
+./scripts/generate-cert.sh
+TLS_CERT_PATH=certs/localhost.pem TLS_KEY_PATH=certs/localhost-key.pem npm start
+curl --cacert certs/localhost.pem https://localhost:8080/v1/health
+```

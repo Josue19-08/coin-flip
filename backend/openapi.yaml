@@ -24,6 +24,66 @@ paths:
       summary: Restore the seed data (not available in production)
       tags:
         - dev
+  /v1/auth/login:
+    post:
+      operationId: AuthController_login
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+        "401":
+          description: invalid_credentials
+      summary: Sign in with username and password
+      tags: &a1
+        - auth
+  /v1/auth/refresh:
+    post:
+      operationId: AuthController_refresh
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessTokenResponse"
+        "401":
+          description: invalid_token, token_expired
+      summary: Get a new access token
+      tags: *a1
+  /v1/auth/me:
+    get:
+      operationId: AuthController_me
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileResponse"
+        "401":
+          description: invalid_token, token_expired
+      security:
+        - bearer: []
+      summary: Who is signed in
+      tags: *a1
 info:
   title: Coin Flip API
   description: Mock banking API for the Coin Flip iOS app (fictional data).
@@ -48,3 +108,59 @@ components:
           example: ok
       required:
         - status
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          example: alex.demo
+        password:
+          type: string
+          example: coinflip-demo
+      required:
+        - username
+        - password
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: number
+          description: Seconds until the access token expires
+        refreshToken:
+          type: string
+      required:
+        - accessToken
+        - expiresIn
+        - refreshToken
+    RefreshRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+      required:
+        - refreshToken
+    AccessTokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: number
+          description: Seconds until the access token expires
+      required:
+        - accessToken
+        - expiresIn
+    ProfileResponse:
+      type: object
+      properties:
+        username:
+          type: string
+          example: alex.demo
+        displayName:
+          type: string
+          example: Alex Demo
+      required:
+        - username
+        - displayName

@@ -44,6 +44,7 @@ export interface Beneficiary {
 export interface Session {
   userId: string;
   kind: 'access' | 'refresh';
+  scopes: string[];
   /** SHA-256 of the token: the token itself is never kept. */
   tokenHash: string;
   /** Milliseconds since the epoch. */

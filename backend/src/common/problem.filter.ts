@@ -12,6 +12,7 @@ import { Problem } from './problem';
 
 const CODES: Record<number, string> = {
   [HttpStatus.BAD_REQUEST]: 'bad_request',
+  [HttpStatus.FORBIDDEN]: 'forbidden',
   [HttpStatus.NOT_FOUND]: 'not_found',
   [HttpStatus.TOO_MANY_REQUESTS]: 'too_many_requests',
 };

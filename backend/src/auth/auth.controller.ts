@@ -14,7 +14,10 @@ import {
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
+  ApiTooManyRequestsResponse,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import { UserThrottlerGuard } from '../common/user-throttler.guard';
 import { AccessTokenGuard } from './access-token.guard';
 import type { AuthenticatedRequest } from './access-token.guard';
 import {
@@ -25,6 +28,7 @@ import {
   TokenResponse,
 } from './auth.dto';
 import { AuthService } from './auth.service';
+import { RequireScopes } from './scopes';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -32,6 +36,8 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('login')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiTooManyRequestsResponse({ description: 'too_many_requests' })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Sign in with username and password' })
   @ApiOkResponse({ type: TokenResponse })
@@ -41,6 +47,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Get a new access token' })
   @ApiOkResponse({ type: AccessTokenResponse })
@@ -50,7 +57,8 @@ export class AuthController {
   }
 
   @Get('me')
-  @UseGuards(AccessTokenGuard)
+  @UseGuards(AccessTokenGuard, UserThrottlerGuard)
+  @RequireScopes('accounts:read')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Who is signed in' })
   @ApiOkResponse({ type: ProfileResponse })

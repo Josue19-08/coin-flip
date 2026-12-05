@@ -21,3 +21,18 @@ npm run test:e2e     # end-to-end tests
 Data lives in memory and is rebuilt from `src/store/seed.ts` on every start. Demo users: `alex.demo` and `sam.demo`, password `coinflip-demo` (fictional, local mock only).
 
 Restore the seed without restarting: `curl -X POST http://localhost:8080/v1/dev/reset`. The route answers 404 when `NODE_ENV=production`.
+
+## Sign-in
+
+| Route | Body or header | Answer |
+|---|---|---|
+| `POST /v1/auth/login` | `username`, `password` | `accessToken` (15 min), `refreshToken` (7 days), `expiresIn` |
+| `POST /v1/auth/refresh` | `refreshToken` | new `accessToken`, `expiresIn` |
+| `GET /v1/auth/me` | `Authorization: Bearer <accessToken>` | `username`, `displayName` |
+
+Errors are `application/problem+json` with a stable `code`: `invalid_credentials`, `invalid_token`, `token_expired`.
+
+```bash
+curl -X POST http://localhost:8080/v1/auth/login -H 'Content-Type: application/json' \
+  -d '{"username":"alex.demo","password":"coinflip-demo"}'
+```

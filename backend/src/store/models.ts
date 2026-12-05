@@ -41,10 +41,20 @@ export interface Beneficiary {
   accountNumber: string;
 }
 
+export interface Session {
+  userId: string;
+  kind: 'access' | 'refresh';
+  /** SHA-256 of the token: the token itself is never kept. */
+  tokenHash: string;
+  /** Milliseconds since the epoch. */
+  expiresAt: number;
+}
+
 export interface Data {
   users: User[];
   accounts: Account[];
   cards: Card[];
   transactions: Transaction[];
   beneficiaries: Beneficiary[];
+  sessions: Session[];
 }

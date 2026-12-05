@@ -95,6 +95,7 @@ export function createSeed(): Data {
       ...history('acc-alex-savings', 5),
       ...history('acc-sam-main', 10),
     ],
+    sessions: [],
     beneficiaries: [
       {
         id: 'ben-alex-1',

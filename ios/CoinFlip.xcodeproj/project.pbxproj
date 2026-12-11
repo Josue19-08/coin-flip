@@ -18,6 +18,7 @@
 		3C506175FE245FBEAEFFB8C7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5AE54117D5443979F0A28F64 /* Assets.xcassets */; };
 		698E280D91A0E6E50436E29B /* CompositionRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C79BB406E6815B50F75D2F5 /* CompositionRoot.swift */; };
 		8E7B9F77D6F5BFEF20BBF5AE /* LoginFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5D8C3B0EFC62FB1A92407C05 /* LoginFeature */; };
+		8F806F9A461DB545718819A4 /* KeychainSecretStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD5E8C373D20ECC7EF4DC562 /* KeychainSecretStoreTests.swift */; };
 		96093F71F3A73D69696E12DB /* AppSecurity in Frameworks */ = {isa = PBXBuildFile; productRef = 44AFA07CA20A16F44D9B67DE /* AppSecurity */; };
 		AEAC3675B03ABBB984273CBD /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00577FF8AAA57C1DC5AE47BB /* Foundation.framework */; };
 		B11025CA06C4B427E8001B3A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00577FF8AAA57C1DC5AE47BB /* Foundation.framework */; };
@@ -48,6 +49,7 @@
 		E19769C51FB3F35F6E165FA5 /* CoinFlipApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoinFlipApp.swift; sourceTree = "<group>"; };
 		E25254BEAA9B5D5FB9AD2C9E /* CompositionRootTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CompositionRootTests.swift; sourceTree = "<group>"; };
 		FCCB396A4B9D3D0D33ECE202 /* CoinFlip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CoinFlip.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FD5E8C373D20ECC7EF4DC562 /* KeychainSecretStoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeychainSecretStoreTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -118,6 +120,7 @@
 			isa = PBXGroup;
 			children = (
 				E25254BEAA9B5D5FB9AD2C9E /* CompositionRootTests.swift */,
+				FD5E8C373D20ECC7EF4DC562 /* KeychainSecretStoreTests.swift */,
 			);
 			name = CoinFlipTests;
 			path = CoinFlipTests;
@@ -291,6 +294,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0ECB758CF80865F7F5E1C5F9 /* CompositionRootTests.swift in Sources */,
+				8F806F9A461DB545718819A4 /* KeychainSecretStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

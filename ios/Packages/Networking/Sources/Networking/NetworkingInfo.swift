@@ -1,4 +1,4 @@
-/// HTTP client, OAuth2 + PKCE and certificate pinning. Depends on Core.
+/// HTTP client, sign-in call and certificate pinning. Depends on Core.
 public enum NetworkingInfo {
     public static let moduleName = "Networking"
 }

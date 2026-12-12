@@ -41,3 +41,6 @@ public actor SessionTokenStore: TokenStore {
         try secrets.remove(Self.refreshTokenKey)
     }
 }
+
+/// Lets the sign-in use case keep the session without knowing about the Keychain.
+extension SessionTokenStore: SessionStore {}

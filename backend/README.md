@@ -51,3 +51,12 @@ curl -X POST http://localhost:8080/v1/auth/login -H 'Content-Type: application/j
 TLS_CERT_PATH=certs/localhost.pem TLS_KEY_PATH=certs/localhost-key.pem npm start
 curl --cacert certs/localhost.pem https://localhost:8080/v1/health
 ```
+
+### Certificate pins for the iOS app
+
+The app only trusts a server whose public key is in its list of two pins (ADR-005). Print a pin with:
+
+```bash
+./scripts/print-pin.sh certs/localhost.pem      # current key
+./scripts/print-pin.sh backup-key.pem           # backup key kept offline
+```

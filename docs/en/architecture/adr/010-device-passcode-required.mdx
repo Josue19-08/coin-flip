@@ -1,0 +1,28 @@
+---
+title: "ADR-010: Device passcode required"
+description: "What the app does on an iPhone that has no passcode."
+---
+
+- **Status:** accepted (completes [ADR-004](/en/architecture/adr/004-session-storage))
+- **Date:** 2026-12-11
+
+## Context
+ADR-004 stores the refresh token in the Keychain with `WhenPasscodeSet`: the item exists only if the device has a passcode, and iOS deletes it if the passcode is removed. A device passcode is optional on iPhone, so some users have none.
+
+## Options considered
+1. **Refuse to keep a session without a passcode** and ask the user to set one — keeps the baseline; the user must change a setting.
+2. **Fall back to a weaker accessibility level** — the app works everywhere, but the token is protected by nothing on that device.
+3. **Keep the token only in memory on those devices** — no stored secret, but the user signs in on every launch.
+
+## Decision
+Option 1.
+- Before showing the sign-in form, the app checks that the device has a passcode (`LocalAuthentication`, policy `.deviceOwnerAuthentication`; without a passcode it fails with `passcodeNotSet`).
+- Without one, the user sees a message (es/en) that explains why and points to Settings. If saving the session still fails, the same message is shown.
+- No fallback: the token never goes to `UserDefaults`, files or a weaker accessibility level.
+- If the user removes the passcode later, iOS deletes the refresh token and the app asks to sign in again, and then shows the same message.
+- The message is a typed error with its own localized text, following the error rules in [coding standards](/en/standards/coding-standards). The sign-in screen (E1-08) implements it.
+
+## Consequences
+- (+) The security baseline holds on every device the app runs on.
+- (−) A user without a passcode cannot use the app until they set one.
+- (−) The Simulator has no passcode and does not enforce the rule, so the check is covered by a fake in tests and confirmed on a real device.

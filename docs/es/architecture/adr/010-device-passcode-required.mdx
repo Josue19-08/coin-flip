@@ -1,0 +1,28 @@
+---
+title: "ADR-010: Código de desbloqueo obligatorio"
+description: "Qué hace la app en un iPhone sin código de desbloqueo."
+---
+
+- **Estado:** aceptada (completa [ADR-004](/es/architecture/adr/004-session-storage))
+- **Fecha:** 2026-12-11
+
+## Contexto
+ADR-004 guarda el token de refresh en el Keychain con `WhenPasscodeSet`: el elemento solo existe si el dispositivo tiene código de desbloqueo, e iOS lo borra si se quita el código. En iPhone el código es opcional, así que hay usuarios sin él.
+
+## Opciones consideradas
+1. **Negarse a guardar la sesión sin código** y pedir al usuario que lo configure — mantiene la línea base; el usuario debe cambiar un ajuste.
+2. **Usar un nivel de accesibilidad más débil** — la app funciona en todas partes, pero en ese dispositivo el token no está protegido por nada.
+3. **Guardar el token solo en memoria en esos dispositivos** — no hay secreto guardado, pero el usuario inicia sesión en cada apertura.
+
+## Decisión
+La opción 1.
+- Antes de mostrar el formulario de login, la app comprueba que el dispositivo tenga código (`LocalAuthentication`, política `.deviceOwnerAuthentication`; sin código falla con `passcodeNotSet`).
+- Sin código, el usuario ve un mensaje (es/en) que explica el motivo y apunta a Ajustes. Si aun así falla guardar la sesión, se muestra el mismo mensaje.
+- Sin alternativa: el token nunca va a `UserDefaults`, a archivos ni a un nivel de accesibilidad más débil.
+- Si el usuario quita el código después, iOS borra el token de refresh y la app pide iniciar sesión de nuevo, y luego muestra el mismo mensaje.
+- El mensaje es un error tipado con su propio texto localizado, según las reglas de error de los [estándares de código](/es/standards/coding-standards). La pantalla de login (E1-08) lo implementa.
+
+## Consecuencias
+- (+) La línea base de seguridad se cumple en todos los dispositivos donde corre la app.
+- (−) Un usuario sin código no puede usar la app hasta configurarlo.
+- (−) El simulador no tiene código y no hace cumplir la regla, así que la comprobación se cubre con un doble en las pruebas y se confirma en un dispositivo real.

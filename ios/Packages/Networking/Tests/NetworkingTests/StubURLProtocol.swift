@@ -1,4 +1,9 @@
 import Foundation
+import Testing
+
+/// Every test that uses `StubURLProtocol` goes inside this suite: they share one fake server,
+/// so they must run one after another.
+@Suite(.serialized) enum StubbedNetwork {}
 
 /// A fake server: answers every request from memory, so tests never touch the network.
 final class StubURLProtocol: URLProtocol {

@@ -70,6 +70,7 @@
               "en/architecture/adr/007-distribution-pipeline",
               "en/architecture/adr/008-backend-mock",
               "en/architecture/adr/009-native-sign-in",
+              "en/architecture/adr/010-device-passcode-required",
               "en/architecture/adr/template"
             ]
           },
@@ -148,6 +149,7 @@
               "es/architecture/adr/007-distribution-pipeline",
               "es/architecture/adr/008-backend-mock",
               "es/architecture/adr/009-native-sign-in",
+              "es/architecture/adr/010-device-passcode-required",
               "es/architecture/adr/template"
             ]
           },

@@ -72,6 +72,24 @@
           }
         }
       }
+    },
+    "error.signin.invalid-credentials": {
+      "comment": "Shown when the username or the password is wrong.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incorrect username or password"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuario o contraseña incorrectos"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

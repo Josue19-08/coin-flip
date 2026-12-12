@@ -13,12 +13,11 @@ public enum AppError: Error, Equatable, Sendable, CaseIterable {
     }
 
     private var text: LocalizedStringResource {
-        let bundle = LocalizedStringResource.BundleDescription.atURL(Bundle.module.bundleURL)
-        return switch self {
-        case .offline: LocalizedStringResource("error.network.offline", bundle: bundle)
-        case .sessionExpired: LocalizedStringResource("error.session.expired", bundle: bundle)
-        case .serverUnavailable: LocalizedStringResource("error.server.unavailable", bundle: bundle)
-        case .unexpected: LocalizedStringResource("error.generic.unexpected", bundle: bundle)
+        switch self {
+        case .offline: .core("error.network.offline")
+        case .sessionExpired: .core("error.session.expired")
+        case .serverUnavailable: .core("error.server.unavailable")
+        case .unexpected: .core("error.generic.unexpected")
         }
     }
 }

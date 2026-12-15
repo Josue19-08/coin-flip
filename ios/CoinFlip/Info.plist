@@ -9,6 +9,8 @@
 		<string>en</string>
 		<string>es</string>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Coin Flip uses Face ID to unlock your session.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Coin Flip connects to the demo server on your local network.</string>
 </dict>

@@ -35,7 +35,8 @@ struct CompositionRoot {
             refresher: SessionRefresher(store: store, remote: RemoteAccessTokenRefresher(client: client)),
             launchGuard: FirstLaunchGuard(store: store),
             signIn: SignInUseCase(auth: RemoteAuthRepository(client: client), session: store),
-            device: LocalDeviceSecurity()
+            device: LocalDeviceSecurity(),
+            biometrics: LocalBiometrics()
         )
     }
 }

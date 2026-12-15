@@ -24,6 +24,25 @@ actor FakeAuth: AuthRepository {
     }
 }
 
+/// Answers every prompt with a fixed outcome and counts the prompts.
+actor FakeBiometrics: BiometricAuthenticating {
+    let kind: BiometricKind
+    let outcome: BiometricOutcome
+    private(set) var prompts = 0
+
+    init(kind: BiometricKind = .faceID, outcome: BiometricOutcome = .success) {
+        self.kind = kind
+        self.outcome = outcome
+    }
+
+    nonisolated func availableKind() -> BiometricKind { kind }
+
+    func authenticate(reason: String, fallbackTitle: String?) async -> BiometricOutcome {
+        prompts += 1
+        return outcome
+    }
+}
+
 struct FakeRefresh: AccessTokenRefreshing {
     var result: Result<AuthTokens, AppError> = .success(.sample)
     func refreshTokens(using refreshToken: String) async throws -> AuthTokens { try result.get() }
@@ -44,6 +63,7 @@ struct FlowHarness {
         auth: FakeAuth = FakeAuth(),
         refresh: FakeRefresh = FakeRefresh(),
         device: FakeDevice = FakeDevice(),
+        biometrics: FakeBiometrics = FakeBiometrics(),
         launchedBefore: Bool = true
     ) {
         if launchedBefore {
@@ -54,7 +74,8 @@ struct FlowHarness {
             refresher: SessionRefresher(store: store, remote: refresh),
             launchGuard: FirstLaunchGuard(store: store, suiteName: suite),
             signIn: SignInUseCase(auth: auth, session: store),
-            device: device
+            device: device,
+            biometrics: biometrics
         )
     }
 }

@@ -69,6 +69,54 @@ struct SessionFlowTests {
         #expect(harness.flow.unlockError == AppError.offline.feedback)
     }
 
+    @Test func unlock_asksForFaceIDFirst() async throws {
+        let biometrics = FakeBiometrics()
+        let harness = FlowHarness(biometrics: biometrics)
+        try await harness.store.save(.sample)
+        await harness.flow.start()
+
+        await harness.flow.unlock()
+
+        #expect(await biometrics.prompts == 1)
+        #expect(harness.flow.biometricKind == .faceID)
+        #expect(harness.flow.route == .ready)
+    }
+
+    @Test(arguments: [BiometricOutcome.cancelled, .fallback])
+    func unlock_whenFaceIDIsClosed_staysLockedQuietly(outcome: BiometricOutcome) async throws {
+        let harness = FlowHarness(biometrics: FakeBiometrics(outcome: outcome))
+        try await harness.store.save(.sample)
+        await harness.flow.start()
+
+        await harness.flow.unlock()
+
+        #expect(harness.flow.route == .locked)
+        #expect(harness.flow.unlockError == nil)
+    }
+
+    @Test func unlock_whenFaceIDFails_staysLockedAndSaysWhy() async throws {
+        let harness = FlowHarness(biometrics: FakeBiometrics(outcome: .failed))
+        try await harness.store.save(.sample)
+        await harness.flow.start()
+
+        await harness.flow.unlock()
+
+        #expect(harness.flow.route == .locked)
+        #expect(harness.flow.unlockError?.kind == .error)
+    }
+
+    @Test func unlock_withoutBiometrics_resumesWithoutAPrompt() async throws {
+        let biometrics = FakeBiometrics(kind: .none, outcome: .failed)
+        let harness = FlowHarness(biometrics: biometrics)
+        try await harness.store.save(.sample)
+        await harness.flow.start()
+
+        await harness.flow.unlock()
+
+        #expect(await biometrics.prompts == 0)
+        #expect(harness.flow.route == .ready)
+    }
+
     @Test func signingIn_showsTheApp() async throws {
         let harness = FlowHarness()
         await harness.flow.start()

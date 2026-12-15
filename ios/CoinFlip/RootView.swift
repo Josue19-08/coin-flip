@@ -12,8 +12,6 @@ struct RootView: View {
                 SplashView(flow: flow)
             case .loggedOut:
                 LoggedOutView(flow: flow)
-            case .locked:
-                LockedView(flow: flow)
             case .ready:
                 SignedInPlaceholderView(flow: flow)
             }

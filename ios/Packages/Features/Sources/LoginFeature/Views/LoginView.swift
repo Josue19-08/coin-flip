@@ -1,3 +1,4 @@
+import AppSecurity
 import Core
 import DesignSystem
 import SwiftUI
@@ -60,12 +61,20 @@ struct LoginView: View {
                 CircleIconButton(systemImage: "chevron.left", label: .login("common.back")) { dismiss() }
                 CoinFlipLogo(height: 30)
             }
-            Text(LocalizedStringResource.login("login.title"))
+            Text(title)
                 .font(.display(40, relativeTo: .largeTitle))
                 .foregroundStyle(Color.ink)
                 .padding(.top, Spacing.extraLarge * 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var title: LocalizedStringResource {
+        if let name = model.greetingName {
+            .login("login.title.named \(name)")
+        } else {
+            .login("login.title")
+        }
     }
 
     // MARK: Card
@@ -90,6 +99,8 @@ struct LoginView: View {
                 showsTitle: false
             )
             .textContentType(.password)
+            .submitLabel(.go)
+            .onSubmit { Task { await model.submit() } }
             HStack {
                 Button(LocalizedStringResource.login("login.forgot-username")) {}
                 Spacer()
@@ -102,7 +113,9 @@ struct LoginView: View {
             }
             HStack(spacing: Spacing.small + 4) {
                 submitButton
-                faceIDButton
+                if model.biometricKind != .none {
+                    faceIDButton
+                }
             }
         }
         .padding(Spacing.medium + 2)
@@ -117,25 +130,15 @@ struct LoginView: View {
         Button {
             Task { await model.submit() }
         } label: {
-            HStack {
-                Text(LocalizedStringResource.login("login.submit"))
-                    .font(.text(17, weight: .bold))
-                Spacer()
-                Group {
-                    if model.isSubmitting {
-                        ProgressView().tint(Color.onAccent)
-                    } else {
-                        Image(systemName: "arrow.right").font(.system(size: 16, weight: .bold))
-                    }
+            Group {
+                if model.isSubmitting {
+                    ProgressView().tint(Color.onAction)
+                } else {
+                    Text(LocalizedStringResource.login("login.submit"))
+                        .font(.text(17, weight: .bold))
                 }
-                .foregroundStyle(Color.onAccent)
-                .frame(width: 42, height: 42)
-                .background(Color.accent, in: RoundedRectangle(cornerRadius: 12))
-                .accessibilityHidden(true)
             }
             .foregroundStyle(Color.onAction)
-            .padding(.leading, Spacing.large - 4)
-            .padding(.trailing, 6)
             .frame(maxWidth: .infinity, minHeight: TouchTarget.control)
             .background(Color.action, in: RoundedRectangle(cornerRadius: Radius.button + 2))
             .opacity(model.canSubmit || model.isSubmitting ? 1 : 0.4)
@@ -143,16 +146,18 @@ struct LoginView: View {
         .disabled(!model.canSubmit)
     }
 
-    /// Face ID sign-in arrives with the biometrics story; shown as in the design.
+    /// Shown only when a session is saved: opens the Face ID unlock screen.
     private var faceIDButton: some View {
         Button {
+            model.useBiometrics()
         } label: {
-            Image(systemName: "faceid")
+            Image(systemName: model.biometricKind == .touchID ? "touchid" : "faceid")
                 .font(.system(size: 22, weight: .medium))
                 .foregroundStyle(Color.ink)
                 .frame(width: TouchTarget.control, height: TouchTarget.control)
                 .background(Color.soft, in: RoundedRectangle(cornerRadius: Radius.button))
         }
+        .disabled(model.isSubmitting)
         .accessibilityLabel(Text(LocalizedStringResource.login("login.face-id")))
     }
 

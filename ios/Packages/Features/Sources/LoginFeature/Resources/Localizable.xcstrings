@@ -181,42 +181,6 @@
         }
       }
     },
-    "locked.unlock": {
-      "comment": "Button that resumes the saved session.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlock"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desbloquear"
-          }
-        }
-      }
-    },
-    "locked.sign-out": {
-      "comment": "Button on the locked screen that signs out.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use another account"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar otra cuenta"
-          }
-        }
-      }
-    },
     "session.signed-in": {
       "comment": "Placeholder home until the accounts screen exists.",
       "extractionState": "manual",
@@ -559,42 +523,6 @@
         }
       }
     },
-    "locked.unlock-face-id": {
-      "comment": "Button that asks for Face ID to resume the session.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use Face ID"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar Face ID"
-          }
-        }
-      }
-    },
-    "locked.unlock-touch-id": {
-      "comment": "Button that asks for Touch ID to resume the session.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use Touch ID"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar Touch ID"
-          }
-        }
-      }
-    },
     "locked.biometrics-failed": {
       "comment": "Face ID or Touch ID did not recognise the user.",
       "extractionState": "manual",
@@ -645,6 +573,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mira tu iPhone para desbloquear"
+          }
+        }
+      }
+    },
+    "login.title.named %@": {
+      "comment": "Sign-in title when a session is saved, with the user's first name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome back, %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hola de nuevo, %@."
           }
         }
       }

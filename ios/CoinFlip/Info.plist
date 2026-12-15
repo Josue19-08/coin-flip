@@ -4,6 +4,11 @@
 <dict>
 	<key>CoinFlipAPIHost</key>
 	<string>$(COINFLIP_API_HOST)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>es</string>
+	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Coin Flip connects to the demo server on your local network.</string>
 </dict>

@@ -1,0 +1,32 @@
+import Core
+import Foundation
+import Testing
+
+@testable import AppSecurity
+
+struct FirstLaunchGuardTests {
+    private let tokens = AuthTokens(accessToken: "access-1", refreshToken: "refresh-1", accessTokenLifetime: 900)
+
+    /// A new `UserDefaults` suite per test, like a new install.
+    private let suite = "FirstLaunchGuardTests.\(UUID().uuidString)"
+
+    @Test func firstLaunch_removesATokenLeftByAnEarlierInstall() async throws {
+        let store = SessionTokenStore(secrets: InMemorySecretStore())
+        try await store.save(tokens)
+
+        try await FirstLaunchGuard(store: store, suiteName: suite).clearLeftoversIfFirstLaunch()
+
+        #expect(try await store.refreshToken() == nil)
+    }
+
+    @Test func laterLaunches_keepTheSession() async throws {
+        let store = SessionTokenStore(secrets: InMemorySecretStore())
+        let launchGuard = FirstLaunchGuard(store: store, suiteName: suite)
+        try await launchGuard.clearLeftoversIfFirstLaunch()
+        try await store.save(tokens)
+
+        try await launchGuard.clearLeftoversIfFirstLaunch()
+
+        #expect(try await store.refreshToken() == "refresh-1")
+    }
+}

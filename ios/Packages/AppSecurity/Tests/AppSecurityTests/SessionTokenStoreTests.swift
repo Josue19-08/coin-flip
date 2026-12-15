@@ -59,6 +59,18 @@ struct SessionTokenStoreTests {
         #expect(secrets.keys.isEmpty)
     }
 
+    @Test func theProfileSurvivesARelaunchAndIsClearedWithTheSession() async throws {
+        let secrets = InMemorySecretStore()
+        try await SessionTokenStore(secrets: secrets).saveProfile(UserProfile(displayName: "Alex Demo"))
+
+        let relaunched = SessionTokenStore(secrets: secrets)
+        #expect(try await relaunched.profile() == UserProfile(displayName: "Alex Demo"))
+
+        try await relaunched.clear()
+        #expect(try await relaunched.profile() == nil)
+        #expect(secrets.keys.isEmpty)
+    }
+
     @Test func emptyStore_hasNoTokens() async throws {
         let store = SessionTokenStore(secrets: InMemorySecretStore())
 

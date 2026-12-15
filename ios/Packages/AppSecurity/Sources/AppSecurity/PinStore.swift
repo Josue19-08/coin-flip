@@ -83,7 +83,8 @@ public actor PinStore {
 
     // MARK: Rules and crypto
 
-    static func validate(_ pin: String) throws {
+    /// Throws `PinError.invalidFormat` or `.tooSimple`; lets a screen check before saving.
+    public static func validate(_ pin: String) throws {
         let digits = pin.compactMap(\.wholeNumberValue)
         guard pin.count == length, digits.count == length, pin.allSatisfy(\.isASCII) else {
             throw PinError.invalidFormat

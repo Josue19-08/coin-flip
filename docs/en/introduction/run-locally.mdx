@@ -1,0 +1,32 @@
+---
+title: "Run the app locally"
+description: "Start the mock server and run Coin Flip on the simulator or on a physical iPhone."
+---
+
+## 1. Start the mock server (HTTPS)
+
+```bash
+cd backend
+./scripts/generate-cert.sh        # once; reuses the key, so the app's pin stays valid
+TLS_CERT_PATH=certs/localhost.pem TLS_KEY_PATH=certs/localhost-key.pem npm start
+```
+
+Demo user: `alex.demo` / `coinflip-demo`.
+
+## 2. Simulator
+
+Open `ios/CoinFlip.xcodeproj`, pick an iPhone simulator and press ⌘R. The app talks to `https://localhost:8080/v1`.
+
+## 3. Physical iPhone
+
+1. Copy `ios/Config/Local.xcconfig.example` to `ios/Config/Local.xcconfig` (Git ignores it) and set:
+   - `DEVELOPMENT_TEAM`: your Apple Developer team ID.
+   - `COINFLIP_API_HOST`: the Mac's name on the network, `scutil --get LocalHostName` followed by `.local`.
+2. In Xcode, add your Apple ID under **Settings › Accounts** and accept any pending agreement at developer.apple.com.
+3. Connect the iPhone, enable **Developer Mode**, pick it as the destination and press ⌘R.
+4. On first launch allow **Wi-Fi/cellular data** and **local network**: the phone reaches the Mac over the same Wi-Fi.
+
+## Notes
+
+- **Pinning:** the app trusts only the two pinned keys (ADR-005). A new certificate made from a **new** key needs its pin added in `CompositionRoot.swift`.
+- **Language:** the language button opens the app's own setting in iOS (Settings › Coin Flip › Language). iOS shows it only when the device has more than one preferred language.

@@ -11,6 +11,7 @@
 		0CA5E01223CBE7054488C47F /* AccountsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 504FDB04042617E9210A39C6 /* AccountsFeature */; };
 		0DB4D45F1481B9CDE3D272AF /* TransfersFeature in Frameworks */ = {isa = PBXBuildFile; productRef = ECCC374222971F8962102933 /* TransfersFeature */; };
 		0ECB758CF80865F7F5E1C5F9 /* CompositionRootTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E25254BEAA9B5D5FB9AD2C9E /* CompositionRootTests.swift */; };
+		230B4E68DF94550E1E9AC97F /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 82DDC0F29461F81A25CE0776 /* InfoPlist.xcstrings */; };
 		28EEB48A44198B6E1AF331C0 /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 17065EB03226DD2E46848AED /* DesignSystem */; };
 		2DACD5C3F7652903D373F843 /* CoinFlipApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E19769C51FB3F35F6E165FA5 /* CoinFlipApp.swift */; };
 		31F53CBAD92191FDFA252055 /* SettingsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 1A7FD408511BB8BB966A1D04 /* SettingsFeature */; };
@@ -44,6 +45,7 @@
 		244F8C6E663319B447797D17 /* RootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		5AE54117D5443979F0A28F64 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		70B20697E71AF2692EA07876 /* CoinFlipTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoinFlipTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		82DDC0F29461F81A25CE0776 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		8C79BB406E6815B50F75D2F5 /* CompositionRoot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CompositionRoot.swift; sourceTree = "<group>"; };
 		A71AEDD243E4D4C9C811CC7D /* Core */ = {isa = PBXFileReference; includeInIndex = 1; path = Core; sourceTree = "<group>"; };
 		D667DA23FA6409777C736D8E /* Shared.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
@@ -89,6 +91,7 @@
 				8C79BB406E6815B50F75D2F5 /* CompositionRoot.swift */,
 				244F8C6E663319B447797D17 /* RootView.swift */,
 				5AE54117D5443979F0A28F64 /* Assets.xcassets */,
+				82DDC0F29461F81A25CE0776 /* InfoPlist.xcstrings */,
 			);
 			name = CoinFlip;
 			path = CoinFlip;
@@ -256,6 +259,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3C506175FE245FBEAEFFB8C7 /* Assets.xcassets in Resources */,
+				230B4E68DF94550E1E9AC97F /* InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

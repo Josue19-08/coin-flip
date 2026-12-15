@@ -8,13 +8,17 @@ public protocol TokenStore: Sendable {
     /// The access token, or `nil` after a relaunch or sign-out.
     func accessToken() async -> String?
     func refreshToken() async throws -> String?
-    /// Forgets both tokens (sign-out).
+    /// Keeps who is signed in, so the locked screen can greet them without asking the server.
+    func saveProfile(_ profile: UserProfile) async throws
+    func profile() async throws -> UserProfile?
+    /// Forgets both tokens and the profile (sign-out).
     func clear() async throws
 }
 
 /// The app's `TokenStore`: refresh token in a `SecretStore` (the Keychain), access token in memory.
 public actor SessionTokenStore: TokenStore {
     static let refreshTokenKey = "refreshToken"
+    static let displayNameKey = "profile.displayName"
 
     private let secrets: any SecretStore
     private var currentAccessToken: String?
@@ -39,6 +43,17 @@ public actor SessionTokenStore: TokenStore {
     public func clear() throws {
         currentAccessToken = nil
         try secrets.remove(Self.refreshTokenKey)
+        try secrets.remove(Self.displayNameKey)
+    }
+
+    public func saveProfile(_ profile: UserProfile) throws {
+        try secrets.set(Data(profile.displayName.utf8), for: Self.displayNameKey)
+    }
+
+    public func profile() throws -> UserProfile? {
+        try secrets.value(for: Self.displayNameKey)
+            .flatMap { String(bytes: $0, encoding: .utf8) }
+            .map(UserProfile.init(displayName:))
     }
 }
 

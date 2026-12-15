@@ -55,7 +55,7 @@ curl --cacert certs/localhost.pem https://localhost:8080/v1/health
 
 ### Certificate pins for the iOS app
 
-The app only trusts a server whose public key is in its list of two pins (ADR-005). Print a pin with:
+The app only trusts a server whose public key is in its list of two pins (ADR-005). `generate-cert.sh` reuses the existing key, so renewing the certificate keeps the pin, and prints both pins. Print a pin with:
 
 ```bash
 ./scripts/print-pin.sh certs/localhost.pem      # current key

@@ -17,6 +17,8 @@ public struct LoggedOutView: View {
                         if let login = flow.login {
                             LoginView(model: login)
                         }
+                    case .unlock:
+                        UnlockView(flow: flow)
                     }
                 }
         }

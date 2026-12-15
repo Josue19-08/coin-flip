@@ -13,14 +13,29 @@ public final class LoginViewModel {
     public private(set) var error: FeedbackMessage?
     /// `true` when the device has no passcode: signing in is blocked (ADR-010).
     public private(set) var passcodeMissing = false
+    /// The first name for "Welcome back, Alex." when a session is saved; `nil` otherwise.
+    public let greetingName: String?
+    /// The sensor that can open the saved session; `.none` hides the Face ID button.
+    public let biometricKind: BiometricKind
 
     private let signIn: SignInUseCase
     private let device: any DeviceSecurity
+    private let onUseBiometrics: @MainActor () -> Void
     private let onSignedIn: @MainActor () -> Void
 
-    public init(signIn: SignInUseCase, device: any DeviceSecurity, onSignedIn: @escaping @MainActor () -> Void) {
+    public init(
+        signIn: SignInUseCase,
+        device: any DeviceSecurity,
+        greetingName: String? = nil,
+        biometricKind: BiometricKind = .none,
+        onUseBiometrics: @escaping @MainActor () -> Void = {},
+        onSignedIn: @escaping @MainActor () -> Void
+    ) {
         self.signIn = signIn
         self.device = device
+        self.greetingName = greetingName
+        self.biometricKind = biometricKind
+        self.onUseBiometrics = onUseBiometrics
         self.onSignedIn = onSignedIn
         checkDevice()
     }
@@ -51,6 +66,12 @@ public final class LoginViewModel {
         } catch {
             // Cancelled: the screen went away, nothing to show.
         }
+    }
+
+    /// The Face ID button: opens the unlock screen for the saved session.
+    public func useBiometrics() {
+        guard biometricKind != .none, !isSubmitting else { return }
+        onUseBiometrics()
     }
 
     private var trimmedUsername: String {

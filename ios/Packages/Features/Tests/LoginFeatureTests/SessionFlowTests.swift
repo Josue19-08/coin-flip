@@ -6,25 +6,49 @@ import Testing
 
 @MainActor
 struct SessionFlowTests {
+    /// A flow started with a saved session (and a saved name, unless told otherwise).
+    private func savedSession(
+        _ harness: FlowHarness = FlowHarness(),
+        name: String? = "Alex Demo"
+    ) async throws -> FlowHarness {
+        try await harness.store.save(.sample)
+        if let name { try await harness.store.saveProfile(UserProfile(displayName: name)) }
+        await harness.flow.start()
+        return harness
+    }
+
+    // MARK: Launch
+
     @Test func startsOnTheSplash() {
         #expect(FlowHarness().flow.route == .launching)
     }
 
-    @Test func withoutASavedSession_showsTheLoggedOutScreens() async {
+    @Test func withoutASavedSession_showsTheWelcomeScreen() async {
         let harness = FlowHarness()
 
         await harness.flow.start()
 
         #expect(harness.flow.route == .loggedOut)
+        #expect(harness.flow.loggedOutPath.isEmpty)
     }
 
-    @Test func withASavedSession_showsTheLockedScreen() async throws {
-        let harness = FlowHarness()
-        try await harness.store.save(.sample)
+    @Test func withASavedSession_opensOnTheSignInScreenWithFaceIDAndTheName() async throws {
+        let harness = try await savedSession()
 
+        #expect(harness.flow.route == .loggedOut)
+        #expect(harness.flow.loggedOutPath == [.signIn])
+        #expect(harness.flow.login?.biometricKind == .faceID)
+        #expect(harness.flow.login?.greetingName == "Alex")
+    }
+
+    @Test func withoutASavedSession_theSignInScreenHasNoFaceID() async {
+        let harness = FlowHarness()
         await harness.flow.start()
 
-        #expect(harness.flow.route == .locked)
+        harness.flow.showSignIn()
+
+        #expect(harness.flow.login?.biometricKind == BiometricKind.none)
+        #expect(harness.flow.login?.greetingName == nil)
     }
 
     @Test func firstLaunchAfterInstall_ignoresAndRemovesAnOldSession() async throws {
@@ -33,99 +57,93 @@ struct SessionFlowTests {
 
         await harness.flow.start()
 
-        #expect(harness.flow.route == .loggedOut)
+        #expect(harness.flow.loggedOutPath.isEmpty)
         #expect(try await harness.store.refreshToken() == nil)
     }
 
-    @Test func unlock_withAValidSession_showsTheApp() async throws {
-        let harness = FlowHarness()
-        try await harness.store.save(.sample)
-        await harness.flow.start()
+    // MARK: Face ID
 
-        await harness.flow.unlock()
+    @Test func theFaceIDButton_opensTheUnlockScreen() async throws {
+        let harness = try await savedSession()
 
-        #expect(harness.flow.route == .ready)
+        harness.flow.login?.useBiometrics()
+
+        #expect(harness.flow.loggedOutPath == [.signIn, .unlock])
     }
 
-    @Test func unlock_whenTheSessionExpired_goesBackToSignIn() async throws {
-        let harness = FlowHarness(refresh: FakeRefresh(result: .failure(.sessionExpired)))
-        try await harness.store.save(.sample)
-        await harness.flow.start()
-
-        await harness.flow.unlock()
-
-        #expect(harness.flow.route == .loggedOut)
-        #expect(try await harness.store.refreshToken() == nil)
-    }
-
-    @Test func unlock_whenOffline_staysLockedAndSaysWhy() async throws {
-        let harness = FlowHarness(refresh: FakeRefresh(result: .failure(.offline)))
-        try await harness.store.save(.sample)
-        await harness.flow.start()
-
-        await harness.flow.unlock()
-
-        #expect(harness.flow.route == .locked)
-        #expect(harness.flow.unlockError == AppError.offline.feedback)
-    }
-
-    @Test func unlock_asksForFaceIDFirst() async throws {
+    @Test func faceIDThatPasses_entersTheApp() async throws {
         let biometrics = FakeBiometrics()
-        let harness = FlowHarness(biometrics: biometrics)
-        try await harness.store.save(.sample)
-        await harness.flow.start()
+        let harness = try await savedSession(FlowHarness(biometrics: biometrics))
+        harness.flow.login?.useBiometrics()
 
         await harness.flow.unlock()
 
         #expect(await biometrics.prompts == 1)
-        #expect(harness.flow.biometricKind == .faceID)
         #expect(harness.flow.route == .ready)
+        #expect(harness.flow.login == nil)
     }
 
     @Test(arguments: [BiometricOutcome.cancelled, .fallback])
-    func unlock_whenFaceIDIsClosed_staysLockedQuietly(outcome: BiometricOutcome) async throws {
-        let harness = FlowHarness(biometrics: FakeBiometrics(outcome: outcome))
-        try await harness.store.save(.sample)
-        await harness.flow.start()
+    func faceIDThatIsClosed_staysWithAWayBackAndNoError(outcome: BiometricOutcome) async throws {
+        let harness = try await savedSession(FlowHarness(biometrics: FakeBiometrics(outcome: outcome)))
+        harness.flow.login?.useBiometrics()
 
         await harness.flow.unlock()
 
-        #expect(harness.flow.route == .locked)
+        #expect(harness.flow.loggedOutPath == [.signIn, .unlock])
+        #expect(harness.flow.unlockAttemptFailed)
         #expect(harness.flow.unlockError == nil)
     }
 
-    @Test func unlock_whenFaceIDFails_staysLockedAndSaysWhy() async throws {
-        let harness = FlowHarness(biometrics: FakeBiometrics(outcome: .failed))
-        try await harness.store.save(.sample)
-        await harness.flow.start()
+    @Test func faceIDThatFails_saysWhy() async throws {
+        let harness = try await savedSession(FlowHarness(biometrics: FakeBiometrics(outcome: .failed)))
+        harness.flow.login?.useBiometrics()
 
         await harness.flow.unlock()
 
-        #expect(harness.flow.route == .locked)
+        #expect(harness.flow.route == .loggedOut)
+        #expect(harness.flow.unlockAttemptFailed)
         #expect(harness.flow.unlockError?.kind == .error)
     }
 
-    @Test func unlock_withoutBiometrics_resumesWithoutAPrompt() async throws {
-        let biometrics = FakeBiometrics(kind: .none, outcome: .failed)
-        let harness = FlowHarness(biometrics: biometrics)
-        try await harness.store.save(.sample)
-        await harness.flow.start()
+    @Test func back_returnsToTheSignInScreen() async throws {
+        let harness = try await savedSession(FlowHarness(biometrics: FakeBiometrics(outcome: .cancelled)))
+        harness.flow.login?.useBiometrics()
+        await harness.flow.unlock()
+
+        harness.flow.leaveUnlock()
+
+        #expect(harness.flow.loggedOutPath == [.signIn])
+    }
+
+    @Test func whenTheSessionExpired_faceIDGoesBackToTheWelcomeScreen() async throws {
+        let harness = try await savedSession(FlowHarness(refresh: FakeRefresh(result: .failure(.sessionExpired))))
+        harness.flow.login?.useBiometrics()
 
         await harness.flow.unlock()
 
-        #expect(await biometrics.prompts == 0)
-        #expect(harness.flow.route == .ready)
+        #expect(harness.flow.loggedOutPath.isEmpty)
+        #expect(!harness.flow.hasSavedSession)
+        #expect(try await harness.store.refreshToken() == nil)
     }
 
-    @Test func theLockedScreen_greetsWithTheSavedName() async throws {
-        let harness = FlowHarness()
-        try await harness.store.save(.sample)
-        try await harness.store.saveProfile(UserProfile(displayName: "Alex Demo"))
+    @Test func whenOffline_faceIDStaysAndSaysWhy() async throws {
+        let harness = try await savedSession(FlowHarness(refresh: FakeRefresh(result: .failure(.offline))))
+        harness.flow.login?.useBiometrics()
 
-        await harness.flow.start()
+        await harness.flow.unlock()
 
-        #expect(harness.flow.profile?.firstName == "Alex")
+        #expect(harness.flow.route == .loggedOut)
+        #expect(harness.flow.unlockError == AppError.offline.feedback)
     }
+
+    @Test func withoutBiometricsOnTheDevice_theSignInScreenHasNoFaceID() async throws {
+        let harness = try await savedSession(FlowHarness(biometrics: FakeBiometrics(kind: .none)))
+
+        #expect(harness.flow.login?.biometricKind == BiometricKind.none)
+    }
+
+    // MARK: Profile
 
     @Test func afterSigningIn_theProfileIsFetchedAndKept() async throws {
         let harness = FlowHarness()
@@ -146,6 +164,8 @@ struct SessionFlowTests {
         #expect(harness.flow.profile == nil)
     }
 
+    // MARK: Password and sign-out
+
     @Test func signingIn_showsTheApp() async throws {
         let harness = FlowHarness()
         await harness.flow.start()
@@ -161,18 +181,18 @@ struct SessionFlowTests {
         #expect(try await harness.store.refreshToken() == "refresh-1")
     }
 
-    @Test func signOut_wipesTheTokensAndWhatWasTyped() async throws {
-        let harness = FlowHarness()
-        await harness.flow.start()
-        harness.flow.showSignIn()
+    @Test func signOut_wipesTheSessionSoFaceIDIsNoLongerOffered() async throws {
+        let harness = try await savedSession()
         harness.flow.login?.username = "alex.demo"
-        try await harness.store.save(.sample)
 
         await harness.flow.signOut()
+        harness.flow.showSignIn()
 
         #expect(harness.flow.route == .loggedOut)
-        #expect(harness.flow.login == nil)
+        #expect(harness.flow.login?.username == "")
+        #expect(harness.flow.login?.biometricKind == BiometricKind.none)
         #expect(await harness.store.accessToken() == nil)
         #expect(try await harness.store.refreshToken() == nil)
+        #expect(try await harness.store.profile() == nil)
     }
 }

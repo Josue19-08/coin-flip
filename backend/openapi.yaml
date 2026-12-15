@@ -64,10 +64,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AccessTokenResponse"
+                $ref: "#/components/schemas/TokenResponse"
         "401":
           description: invalid_token, token_expired
-      summary: Get a new access token
+      summary: Get new tokens; the refresh token sent stops working (rotation)
       tags: *a1
   /v1/auth/me:
     get:
@@ -143,17 +143,6 @@ components:
           type: string
       required:
         - refreshToken
-    AccessTokenResponse:
-      type: object
-      properties:
-        accessToken:
-          type: string
-        expiresIn:
-          type: number
-          description: Seconds until the access token expires
-      required:
-        - accessToken
-        - expiresIn
     ProfileResponse:
       type: object
       properties:

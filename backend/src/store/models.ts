@@ -49,6 +49,8 @@ export interface Session {
   tokenHash: string;
   /** Milliseconds since the epoch. */
   expiresAt: number;
+  /** Set when a refresh token is exchanged. A second use means it was copied. */
+  usedAt?: number;
 }
 
 export interface Data {

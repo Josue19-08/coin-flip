@@ -23,6 +23,7 @@ description: "Línea base de seguridad aprobada: cada categoría MASVS asociada 
 - Token de acceso: vida corta (15 min). Refresh token en Keychain.
 - Bloqueo tras **30 s en segundo plano** o **5 min sin interacción**; desbloqueo con Face ID y luego PIN.
 - Tres desbloqueos fallidos: cerrar sesión y borrar datos locales.
+- PIN de la app: 6 dígitos, creado justo después del primer inicio de sesión, guardado como hash PBKDF2 con salt en el Keychain ([ADR-011](/es/architecture/adr/011-local-unlock-pin)).
 
 ## Mock de backend: OWASP API Security Top 10 (2023)
 

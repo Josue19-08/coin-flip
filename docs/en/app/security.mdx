@@ -23,6 +23,7 @@ description: "Approved security baseline: each MASVS category mapped to controls
 - Access token: short lifetime (15 min). Refresh token in Keychain.
 - Lock after **30 s in background** or **5 min without interaction**; unlock with Face ID, then PIN.
 - Three failed unlocks: sign out and clear local data.
+- App PIN: 6 digits, created right after the first sign-in, stored as a salted PBKDF2 hash in the Keychain ([ADR-011](/en/architecture/adr/011-local-unlock-pin)).
 
 ## Backend mock: OWASP API Security Top 10 (2023)
 

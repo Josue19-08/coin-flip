@@ -19,6 +19,16 @@ struct FirstLaunchGuardTests {
         #expect(try await store.refreshToken() == nil)
     }
 
+    @Test func firstLaunch_removesAPinLeftByAnEarlierInstall() async throws {
+        let store = SessionTokenStore(secrets: InMemorySecretStore())
+        let pins = PinStore(secrets: InMemorySecretStore(), iterations: 1_000)
+        try await pins.create("408215")
+
+        try await FirstLaunchGuard(store: store, pins: pins, suiteName: suite).clearLeftoversIfFirstLaunch()
+
+        #expect(try await !pins.hasPin())
+    }
+
     @Test func laterLaunches_keepTheSession() async throws {
         let store = SessionTokenStore(secrets: InMemorySecretStore())
         let launchGuard = FirstLaunchGuard(store: store, suiteName: suite)

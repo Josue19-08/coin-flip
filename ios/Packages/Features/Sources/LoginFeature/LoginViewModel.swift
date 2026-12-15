@@ -68,6 +68,11 @@ public final class LoginViewModel {
         }
     }
 
+    /// Shows a message that came from elsewhere, such as "too many wrong PINs".
+    func show(_ notice: FeedbackMessage?) {
+        error = notice
+    }
+
     /// The Face ID button: opens the unlock screen for the saved session.
     public func useBiometrics() {
         guard biometricKind != .none, !isSubmitting else { return }

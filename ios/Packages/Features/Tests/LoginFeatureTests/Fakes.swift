@@ -48,6 +48,13 @@ struct FakeProfiles: ProfileRepository {
     func profile(accessToken: String) async throws -> UserProfile { try result.get() }
 }
 
+/// A clock the test moves by hand.
+final class FakeTime: TimeSource, @unchecked Sendable {
+    var current = Date(timeIntervalSince1970: 1_800_000_000)
+    func now() -> Date { current }
+    func advance(_ seconds: TimeInterval) { current += seconds }
+}
+
 struct FakeRefresh: AccessTokenRefreshing {
     var result: Result<AuthTokens, AppError> = .success(.sample)
     func refreshTokens(using refreshToken: String) async throws -> AuthTokens { try result.get() }
@@ -63,6 +70,8 @@ struct FlowHarness {
     /// A new `UserDefaults` suite per test, like a new install.
     let suite = "LoginFeatureTests.\(UUID().uuidString)"
     let flow: SessionFlow
+    let pins: PinStore
+    let time: FakeTime
 
     init(
         auth: FakeAuth = FakeAuth(),
@@ -70,19 +79,39 @@ struct FlowHarness {
         device: FakeDevice = FakeDevice(),
         biometrics: FakeBiometrics = FakeBiometrics(),
         profiles: FakeProfiles = FakeProfiles(),
+        pins: PinStore = PinStore(secrets: InMemorySecretStore(), iterations: 1_000),
+        time: FakeTime = FakeTime(),
         launchedBefore: Bool = true
     ) {
         if launchedBefore {
             UserDefaults(suiteName: suite)?.set(true, forKey: "app.coinflip.hasLaunchedBefore")
         }
+        self.pins = pins
+        self.time = time
         flow = SessionFlow(
             store: store,
             refresher: SessionRefresher(store: store, remote: refresh),
-            launchGuard: FirstLaunchGuard(store: store, suiteName: suite),
+            launchGuard: FirstLaunchGuard(store: store, pins: pins, suiteName: suite),
             signIn: SignInUseCase(auth: auth, session: store),
             device: device,
             biometrics: biometrics,
-            profiles: profiles
+            profiles: profiles,
+            pins: pins,
+            time: time
         )
     }
+}
+
+/// A flow started with a saved session, a saved name and a PIN (unless told otherwise).
+@MainActor
+func savedSession(
+    _ harness: FlowHarness = FlowHarness(),
+    name: String? = "Alex Demo",
+    pin: String? = "408215"
+) async throws -> FlowHarness {
+    try await harness.store.save(.sample)
+    if let name { try await harness.store.saveProfile(UserProfile(displayName: name)) }
+    if let pin { try await harness.pins.create(pin) }
+    await harness.flow.start()
+    return harness
 }

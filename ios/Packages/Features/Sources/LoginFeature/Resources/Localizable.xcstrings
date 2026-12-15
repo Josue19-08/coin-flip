@@ -906,6 +906,78 @@
           }
         }
       }
+    },
+    "integrity.title": {
+      "comment": "Title of the warning shown on a jailbroken or debugged device.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device may not be safe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo podría no ser seguro"
+          }
+        }
+      }
+    },
+    "integrity.jailbreak": {
+      "comment": "Warning body when the device looks jailbroken.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone looks modified (jailbroken). Coin Flip keeps working, but your data is less protected on it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este iPhone parece modificado (jailbreak). Coin Flip sigue funcionando, pero tus datos están menos protegidos en él."
+          }
+        }
+      }
+    },
+    "integrity.debugger": {
+      "comment": "Warning body when a debugger is attached to the app.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A debugging tool is connected to Coin Flip. If you did not connect it, close the app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una herramienta de depuración conectada a Coin Flip. Si no la conectaste tú, cierra la app."
+          }
+        }
+      }
+    },
+    "integrity.ok": {
+      "comment": "Button that dismisses the device warning.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entendido"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

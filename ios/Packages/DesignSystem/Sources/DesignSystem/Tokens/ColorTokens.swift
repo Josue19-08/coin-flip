@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Every color of the Grafito palette. Each case is the name of a color set in
 /// `Colors.xcassets`, which holds the light and the dark value.
@@ -22,6 +23,11 @@ public enum ColorToken: String, CaseIterable, Sendable {
     public var color: Color {
         // `bundle: .module` loads from this package's resources, not from the app's.
         Color(rawValue, bundle: .module)
+    }
+
+    /// The same color for UIKit views.
+    public var uiColor: UIColor {
+        UIColor(named: rawValue, in: .module, compatibleWith: nil) ?? .label
     }
 }
 

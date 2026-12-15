@@ -36,29 +36,65 @@ struct WelcomeView: View {
     }
 }
 
-/// Three tilted cards, as in the design. Pure decoration.
+/// Three cards fanned out, as in the design. On appear they open from a closed stack.
 private struct CardStack: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var fanned = false
+
+    private static let cardSize = CGSize(width: 250, height: 156)
+
     var body: some View {
         ZStack {
-            card(Color.accent).rotationEffect(.degrees(-14)).offset(x: -6, y: -18)
-            card(Color.soft).rotationEffect(.degrees(-4)).offset(y: -6)
-            card(Color.surface)
-                .overlay(alignment: .bottomLeading) {
-                    Text(verbatim: "•••• 4821")
-                        .font(.display(22))
-                        .foregroundStyle(Color.ink)
-                        .padding(Spacing.large)
-                }
-                .rotationEffect(.degrees(6))
+            plainCard(Color.accent)
+                .rotationEffect(.degrees(fanned ? -16 : -2))
+                .offset(x: fanned ? -18 : 0, y: fanned ? -34 : 0)
+            plainCard(Color.soft)
+                .rotationEffect(.degrees(fanned ? -7 : -1))
+                .offset(x: fanned ? -4 : 0, y: fanned ? -14 : 0)
+            frontCard
+                .rotationEffect(.degrees(fanned ? 5 : 0))
+                .offset(x: fanned ? 14 : 0, y: fanned ? 12 : 0)
         }
-        .frame(height: 220)
+        .frame(height: 260)
         .accessibilityHidden(true)
+        .task {
+            guard !reduceMotion else {
+                fanned = true
+                return
+            }
+            withAnimation(.spring(duration: 0.9, bounce: 0.18).delay(0.25)) { fanned = true }
+        }
     }
 
-    private func card(_ color: Color) -> some View {
+    private var frontCard: some View {
+        VStack(alignment: .leading) {
+            HStack(alignment: .top) {
+                Text(verbatim: "coin flip")
+                    .font(.display(17))
+                Spacer()
+                CoinFlipLogo(height: 30, showsWordmark: false)
+            }
+            Spacer()
+            Text(verbatim: "•••• 4821")
+                .font(.display(22))
+                .monospacedDigit()
+        }
+        .foregroundStyle(Color.ink)
+        .padding(Spacing.large)
+        .frame(width: Self.cardSize.width, height: Self.cardSize.height)
+        .background {
+            // Shadow on the card shape only, so the text and logo stay crisp.
+            RoundedRectangle(cornerRadius: Radius.card)
+                .fill(Color.surface)
+                .shadow(color: .black.opacity(0.35), radius: 18, y: 10)
+        }
+    }
+
+    private func plainCard(_ color: Color) -> some View {
         RoundedRectangle(cornerRadius: Radius.card)
             .fill(color)
-            .frame(width: 260, height: 160)
+            .frame(width: Self.cardSize.width, height: Self.cardSize.height)
+            .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
     }
 }
 

@@ -74,6 +74,31 @@ describe('Auth (e2e)', () => {
     await me((renewed.body as Tokens).accessToken).expect(200);
   });
 
+  const refresh = (refreshToken: string) =>
+    http().post('/v1/auth/refresh').send({ refreshToken });
+
+  it('rotates the refresh token: the new one works, the old one does not', async () => {
+    const first = await signIn();
+
+    const rotated = (await refresh(first.refreshToken).expect(200))
+      .body as Tokens;
+    expect(rotated.refreshToken).not.toBe(first.refreshToken);
+
+    await refresh(rotated.refreshToken).expect(200);
+  });
+
+  it('ends every session when an old refresh token comes back', async () => {
+    const first = await signIn();
+    const rotated = (await refresh(first.refreshToken).expect(200))
+      .body as Tokens;
+
+    const reused = await refresh(first.refreshToken).expect(401);
+    expect(reused.text).toContain('"code":"invalid_token"');
+
+    await me(rotated.accessToken).expect(401);
+    await refresh(rotated.refreshToken).expect(401);
+  });
+
   it('does not accept a refresh token as an access token', async () => {
     const { refreshToken } = await signIn();
 

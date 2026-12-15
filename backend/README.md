@@ -27,7 +27,7 @@ Restore the seed without restarting: `curl -X POST http://localhost:8080/v1/dev/
 | Route | Body or header | Answer |
 |---|---|---|
 | `POST /v1/auth/login` | `username`, `password` | `accessToken` (15 min), `refreshToken` (7 days), `expiresIn` |
-| `POST /v1/auth/refresh` | `refreshToken` | new `accessToken`, `expiresIn` |
+| `POST /v1/auth/refresh` | `refreshToken` | new `accessToken`, new `refreshToken`, `expiresIn`; the token sent stops working |
 | `GET /v1/auth/me` | `Authorization: Bearer <accessToken>` | `username`, `displayName` |
 
 Errors are `application/problem+json` with a stable `code`: `invalid_credentials`, `invalid_token`, `token_expired`.
@@ -42,6 +42,7 @@ curl -X POST http://localhost:8080/v1/auth/login -H 'Content-Type: application/j
 - **Rate limits** per minute: 100 per IP and route; login 5 and refresh 10; signed-in routes are also counted per user. Over the limit: 429 `too_many_requests`.
 - **Validation:** only declared fields are accepted, otherwise 400 `validation_failed`.
 - **Scopes:** tokens carry `accounts:read`, `transfer:write`, `cards:write`; a missing one answers 403 `insufficient_scope`.
+- **Refresh token rotation:** each refresh token works once. Sending a used one again ends every session of that user (it was copied).
 - Security headers with `helmet`; CORS stays disabled.
 
 ## HTTPS

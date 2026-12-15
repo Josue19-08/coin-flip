@@ -21,7 +21,6 @@ import { UserThrottlerGuard } from '../common/user-throttler.guard';
 import { AccessTokenGuard } from './access-token.guard';
 import type { AuthenticatedRequest } from './access-token.guard';
 import {
-  AccessTokenResponse,
   LoginRequest,
   ProfileResponse,
   RefreshRequest,
@@ -49,10 +48,12 @@ export class AuthController {
   @Post('refresh')
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Get a new access token' })
-  @ApiOkResponse({ type: AccessTokenResponse })
+  @ApiOperation({
+    summary: 'Get new tokens; the refresh token sent stops working (rotation)',
+  })
+  @ApiOkResponse({ type: TokenResponse })
   @ApiUnauthorizedResponse({ description: 'invalid_token, token_expired' })
-  refresh(@Body() body: RefreshRequest): AccessTokenResponse {
+  refresh(@Body() body: RefreshRequest): TokenResponse {
     return this.auth.refresh(body.refreshToken);
   }
 

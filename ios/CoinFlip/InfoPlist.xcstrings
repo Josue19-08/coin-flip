@@ -37,6 +37,24 @@
           }
         }
       }
+    },
+    "NSFaceIDUsageDescription": {
+      "comment": "Why the app asks for Face ID.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coin Flip uses Face ID to unlock your session."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coin Flip usa Face ID para desbloquear tu sesión."
+          }
+        }
+      }
     }
   }
 }

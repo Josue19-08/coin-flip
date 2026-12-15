@@ -540,6 +540,78 @@
           }
         }
       }
+    },
+    "locked.reason": {
+      "comment": "Shown by iOS in the Face ID / Touch ID prompt.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock your Coin Flip session"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquea tu sesión de Coin Flip"
+          }
+        }
+      }
+    },
+    "locked.unlock-face-id": {
+      "comment": "Button that asks for Face ID to resume the session.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock with Face ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear con Face ID"
+          }
+        }
+      }
+    },
+    "locked.unlock-touch-id": {
+      "comment": "Button that asks for Touch ID to resume the session.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock with Touch ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear con Touch ID"
+          }
+        }
+      }
+    },
+    "locked.biometrics-failed": {
+      "comment": "Face ID or Touch ID did not recognise the user.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn't recognise you. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pudimos reconocerte. Inténtalo de nuevo."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

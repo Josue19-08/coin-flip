@@ -1,8 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// A session from an earlier launch exists; it is resumed only after the user asks.
-/// Face ID is added here by the biometrics story; for now one tap unlocks.
+/// A session from an earlier launch exists; it is resumed only after Face ID (or Touch ID).
+/// The prompt opens as soon as the screen shows; the button asks again after a cancel.
 public struct LockedView: View {
     private let flow: SessionFlow
 
@@ -39,7 +39,11 @@ public struct LockedView: View {
                 if flow.isUnlocking {
                     ProgressView().tint(Color.onAction)
                 } else {
-                    Text(LocalizedStringResource.login("locked.unlock"))
+                    Label {
+                        Text(unlockTitle)
+                    } icon: {
+                        if let unlockIcon { Image(systemName: unlockIcon) }
+                    }
                 }
             }
             .buttonStyle(PrimaryButtonStyle())
@@ -51,5 +55,22 @@ public struct LockedView: View {
         }
         .padding(Spacing.large)
         .background(Color.background.ignoresSafeArea())
+        .task { await flow.unlock() }
+    }
+
+    private var unlockTitle: LocalizedStringResource {
+        switch flow.biometricKind {
+        case .faceID: .login("locked.unlock-face-id")
+        case .touchID: .login("locked.unlock-touch-id")
+        case .none: .login("locked.unlock")
+        }
+    }
+
+    private var unlockIcon: String? {
+        switch flow.biometricKind {
+        case .faceID: "faceid"
+        case .touchID: "touchid"
+        case .none: nil
+        }
     }
 }

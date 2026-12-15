@@ -1,0 +1,40 @@
+import SwiftUI
+
+extension View {
+    /// Covers the screen while the app is not active, so the snapshot iOS takes for the app
+    /// switcher shows the logo instead of balances or card numbers.
+    public func privacyCover() -> some View {
+        modifier(PrivacyCoverModifier())
+    }
+}
+
+/// The logo on the brand background: what the app switcher shows.
+public struct PrivacyCover: View {
+    public init() {}
+
+    public var body: some View {
+        ZStack {
+            Color.hero.ignoresSafeArea()
+            CoinFlipLogo(height: 40, foreground: .onHero)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct PrivacyCoverModifier: ViewModifier {
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            // `.inactive` comes before `.background`, so the cover is on screen when iOS takes the
+            // snapshot. No animation: a fade could still be half-transparent at that moment.
+            if scenePhase != .active {
+                PrivacyCover()
+            }
+        }
+    }
+}
+
+#Preview("Privacy cover") {
+    PrivacyCover()
+}

@@ -26,8 +26,15 @@ struct CompositionRoot {
     ]
 
     let sessionFlow: SessionFlow
+    let integrityNotice: IntegrityNotice
 
     init() {
+        #if DEBUG
+            // Xcode is always attached while developing; only release builds report a debugger.
+            integrityNotice = IntegrityNotice(checker: DeviceIntegrity(checksDebugger: false))
+        #else
+            integrityNotice = IntegrityNotice(checker: DeviceIntegrity())
+        #endif
         let client = APIClient(baseURL: ServerEnvironment.baseURL, session: .pinned(ServerEnvironment.pinEvaluator))
         let store = SessionTokenStore()
         let pins = PinStore()

@@ -4,7 +4,8 @@ import Core
 ///
 /// Many requests can find the token expired at the same moment. They all call
 /// `refreshedAccessToken()`; the first one starts the refresh and keeps the running `Task`,
-/// the rest wait for that same `Task`. The server is asked once.
+/// the rest wait for that same `Task`. The server is asked once, which matters because it rotates
+/// the refresh token: a second refresh with the same token would end the session.
 public actor SessionRefresher {
     private let store: any TokenStore
     private let remote: any AccessTokenRefreshing
@@ -35,9 +36,9 @@ public actor SessionRefresher {
             throw AppError.sessionExpired
         }
         do {
-            let token = try await remote.refreshAccessToken(using: refreshToken)
-            await store.replaceAccessToken(token)
-            return token
+            let tokens = try await remote.refreshTokens(using: refreshToken)
+            try await store.save(tokens)
+            return tokens.accessToken
         } catch AppError.sessionExpired {
             try await store.clear()
             throw AppError.sessionExpired

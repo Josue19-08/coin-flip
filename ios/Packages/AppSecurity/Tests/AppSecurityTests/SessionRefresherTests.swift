@@ -8,13 +8,17 @@ import Testing
 /// (so other requests arrive while the first one is still waiting).
 private actor FakeRemote: AccessTokenRefreshing {
     private(set) var calls = 0
-    private let result: Result<String, AppError>
+    private let result: Result<AuthTokens, AppError>
 
-    init(_ result: Result<String, AppError> = .success("access-2")) {
+    init(
+        _ result: Result<AuthTokens, AppError> = .success(
+            AuthTokens(accessToken: "access-2", refreshToken: "refresh-2", accessTokenLifetime: 900)
+        )
+    ) {
         self.result = result
     }
 
-    func refreshAccessToken(using refreshToken: String) async throws -> String {
+    func refreshTokens(using refreshToken: String) async throws -> AuthTokens {
         calls += 1
         try await Task.sleep(for: .milliseconds(200))
         return try result.get()
@@ -45,14 +49,14 @@ struct SessionRefresherTests {
         #expect(results == Array(repeating: "access-2", count: 10))
     }
 
-    @Test func refresh_keepsTheNewAccessTokenAndTheRefreshToken() async throws {
+    @Test func refresh_keepsBothNewTokens() async throws {
         let store = try await makeStore()
         let refresher = SessionRefresher(store: store, remote: FakeRemote())
 
         _ = try await refresher.refreshedAccessToken()
 
         #expect(await store.accessToken() == "access-2")
-        #expect(try await store.refreshToken() == "refresh-1")
+        #expect(try await store.refreshToken() == "refresh-2")
     }
 
     @Test func twoRefreshesOneAfterTheOther_askTheServerTwice() async throws {

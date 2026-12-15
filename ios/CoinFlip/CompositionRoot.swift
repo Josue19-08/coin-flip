@@ -30,14 +30,16 @@ struct CompositionRoot {
     init() {
         let client = APIClient(baseURL: ServerEnvironment.baseURL, session: .pinned(ServerEnvironment.pinEvaluator))
         let store = SessionTokenStore()
+        let pins = PinStore()
         sessionFlow = SessionFlow(
             store: store,
             refresher: SessionRefresher(store: store, remote: RemoteAccessTokenRefresher(client: client)),
-            launchGuard: FirstLaunchGuard(store: store),
+            launchGuard: FirstLaunchGuard(store: store, pins: pins),
             signIn: SignInUseCase(auth: RemoteAuthRepository(client: client), session: store),
             device: LocalDeviceSecurity(),
             biometrics: LocalBiometrics(),
-            profiles: RemoteProfileRepository(client: client)
+            profiles: RemoteProfileRepository(client: client),
+            pins: pins
         )
     }
 }

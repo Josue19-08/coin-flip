@@ -594,6 +594,318 @@
           }
         }
       }
+    },
+    "locked.use-pin": {
+      "comment": "Button that offers the app PIN when Face ID did not get in.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use PIN instead"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar PIN en su lugar"
+          }
+        }
+      }
+    },
+    "pin.create.title": {
+      "comment": "Title while choosing a new PIN.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your PIN"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea tu PIN"
+          }
+        }
+      }
+    },
+    "pin.create.subtitle": {
+      "comment": "Subtitle while choosing a new PIN.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 digits to unlock Coin Flip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 dígitos para desbloquear Coin Flip"
+          }
+        }
+      }
+    },
+    "pin.confirm.title": {
+      "comment": "Title while typing the new PIN again.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat your PIN"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repite tu PIN"
+          }
+        }
+      }
+    },
+    "pin.confirm.subtitle": {
+      "comment": "Subtitle while typing the new PIN again.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type the same 6 digits again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe los mismos 6 dígitos otra vez"
+          }
+        }
+      }
+    },
+    "pin.error.too-simple": {
+      "comment": "The chosen PIN is repeated or sequential.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a less predictable PIN, not 111111 or 123456."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un PIN menos predecible, no 111111 ni 123456."
+          }
+        }
+      }
+    },
+    "pin.error.mismatch": {
+      "comment": "The two entries of the new PIN differ.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PINs don't match. Start again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los PIN no coinciden. Empieza de nuevo."
+          }
+        }
+      }
+    },
+    "pin.enter.title": {
+      "comment": "Title of the PIN unlock keypad.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your PIN"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa tu PIN"
+          }
+        }
+      }
+    },
+    "pin.enter.subtitle": {
+      "comment": "Subtitle of the PIN unlock keypad.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 digits to unlock Coin Flip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 dígitos para desbloquear Coin Flip"
+          }
+        }
+      }
+    },
+    "pin.error.wrong %lld": {
+      "comment": "Wrong PIN, with the attempts left.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Wrong PIN · %lld attempt left"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Wrong PIN · %lld attempts left"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "PIN incorrecto · te queda %lld intento"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "PIN incorrecto · te quedan %lld intentos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pin.locked-out": {
+      "comment": "Shown on sign-in after three wrong PINs wiped the session.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many wrong PINs. Sign in again with your password."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiados PIN incorrectos. Inicia sesión de nuevo con tu contraseña."
+          }
+        }
+      }
+    },
+    "pin.forgot": {
+      "comment": "Link that signs out to set a new PIN.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forgot your PIN?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Olvidaste tu PIN?"
+          }
+        }
+      }
+    },
+    "pin.cancel": {
+      "comment": "Leaves the PIN keypad.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "pin.nav-title": {
+      "comment": "Navigation title of the PIN keypad.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIN"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIN"
+          }
+        }
+      }
+    },
+    "pin.use-face-id": {
+      "comment": "VoiceOver label of the keypad's Face ID key.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Face ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar Face ID"
+          }
+        }
+      }
+    },
+    "pin.use-touch-id": {
+      "comment": "VoiceOver label of the keypad's Touch ID key.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Touch ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar Touch ID"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

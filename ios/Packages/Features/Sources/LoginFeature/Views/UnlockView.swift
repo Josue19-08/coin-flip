@@ -5,7 +5,7 @@ import SwiftUI
 /// The Face ID step ("02 · Desbloqueo" in the mockups), opened from the sign-in screen.
 ///
 /// The system prompt starts as soon as the screen shows. If it does not get in (cancelled,
-/// not recognised, offline), the screen says why and offers a way back.
+/// not recognised, offline), the screen says why and offers the PIN and a way back.
 struct UnlockView: View {
     let flow: SessionFlow
 
@@ -31,8 +31,14 @@ struct UnlockView: View {
             status
                 .frame(minHeight: 44)
             if flow.unlockAttemptFailed {
-                Button(LocalizedStringResource.login("common.back")) { flow.leaveUnlock() }
-                    .buttonStyle(SecondaryButtonStyle())
+                VStack(spacing: Spacing.small + 4) {
+                    if flow.hasPin {
+                        Button(LocalizedStringResource.login("locked.use-pin")) { flow.showPinEntry() }
+                            .buttonStyle(PrimaryButtonStyle())
+                    }
+                    Button(LocalizedStringResource.login("common.back")) { flow.leaveUnlock() }
+                        .buttonStyle(SecondaryButtonStyle())
+                }
             }
         }
         .padding(.horizontal, Spacing.large)

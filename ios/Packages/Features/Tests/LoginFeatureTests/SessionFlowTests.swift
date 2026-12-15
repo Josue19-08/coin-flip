@@ -6,17 +6,6 @@ import Testing
 
 @MainActor
 struct SessionFlowTests {
-    /// A flow started with a saved session (and a saved name, unless told otherwise).
-    private func savedSession(
-        _ harness: FlowHarness = FlowHarness(),
-        name: String? = "Alex Demo"
-    ) async throws -> FlowHarness {
-        try await harness.store.save(.sample)
-        if let name { try await harness.store.saveProfile(UserProfile(displayName: name)) }
-        await harness.flow.start()
-        return harness
-    }
-
     // MARK: Launch
 
     @Test func startsOnTheSplash() {
@@ -85,7 +74,8 @@ struct SessionFlowTests {
 
     @Test(arguments: [BiometricOutcome.cancelled, .fallback])
     func faceIDThatIsClosed_staysWithAWayBackAndNoError(outcome: BiometricOutcome) async throws {
-        let harness = try await savedSession(FlowHarness(biometrics: FakeBiometrics(outcome: outcome)))
+        // Without a PIN there is nothing to fall back to: the screen offers Back.
+        let harness = try await savedSession(FlowHarness(biometrics: FakeBiometrics(outcome: outcome)), pin: nil)
         harness.flow.login?.useBiometrics()
 
         await harness.flow.unlock()
@@ -176,7 +166,7 @@ struct SessionFlowTests {
 
         await login.submit()
 
-        #expect(harness.flow.route == .ready)
+        #expect(harness.flow.route == .creatingPin)
         #expect(harness.flow.loggedOutPath.isEmpty)
         #expect(try await harness.store.refreshToken() == "refresh-1")
     }

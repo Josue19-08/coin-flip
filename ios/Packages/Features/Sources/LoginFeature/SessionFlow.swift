@@ -9,6 +9,8 @@ public enum AppRoute: Equatable, Sendable {
     case launching
     /// Not inside the app: welcome, sign-in and Face ID unlock screens.
     case loggedOut
+    /// Signed in for the first time on this device: the app PIN must be created first (ADR-011).
+    case creatingPin
     /// Signed in.
     case ready
 }
@@ -18,13 +20,16 @@ public enum LoggedOutRoute: Hashable, Sendable {
     case signIn
     /// The Face ID step, opened from the sign-in screen when a session is saved.
     case unlock
+    /// The PIN keypad, offered when Face ID does not get in.
+    case pin
 }
 
 /// The root router (ADR-002): owns the session state and decides which screen shows.
 ///
 /// With a saved session the app opens on the sign-in screen, which offers Face ID next to the
 /// password. Face ID opens the unlock screen, whose prompt starts at once; signing in with a
-/// password replaces the saved session.
+/// password replaces the saved session. Inside the app it locks again after 30 s in the background
+/// or 5 min without a touch; three wrong PINs wipe the session.
 @MainActor @Observable
 public final class SessionFlow {
     public private(set) var route: AppRoute = .launching
@@ -41,6 +46,15 @@ public final class SessionFlow {
     public private(set) var biometricKind: BiometricKind = .none
     /// Who is signed in, kept from the last time the server said so. Used in greetings.
     public private(set) var profile: UserProfile?
+    /// Whether this device has an app PIN.
+    public private(set) var hasPin = false
+    /// The PIN creation screen's model while `route == .creatingPin`.
+    public private(set) var pinCreation: CreatePinModel?
+    /// The PIN keypad's model while `.pin` is on screen.
+    public private(set) var pinUnlock: PinUnlockModel?
+
+    static let backgroundLockDelay: TimeInterval = 30
+    static let idleLockDelay: TimeInterval = 5 * 60
 
     private let store: any TokenStore
     private let refresher: SessionRefresher
@@ -49,6 +63,10 @@ public final class SessionFlow {
     private let device: any DeviceSecurity
     private let biometrics: any BiometricAuthenticating
     private let profiles: any ProfileRepository
+    private let pins: PinStore
+    private let time: any TimeSource
+    private var backgroundedAt: Date?
+    private var lastInteraction: Date
 
     public init(
         store: any TokenStore,
@@ -57,7 +75,9 @@ public final class SessionFlow {
         signIn: SignInUseCase,
         device: any DeviceSecurity,
         biometrics: any BiometricAuthenticating,
-        profiles: any ProfileRepository
+        profiles: any ProfileRepository,
+        pins: PinStore,
+        time: any TimeSource = SystemTimeSource()
     ) {
         self.store = store
         self.refresher = refresher
@@ -66,6 +86,9 @@ public final class SessionFlow {
         self.device = device
         self.biometrics = biometrics
         self.profiles = profiles
+        self.pins = pins
+        self.time = time
+        lastInteraction = time.now()
     }
 
     /// Called once by the splash: the welcome screen, or the sign-in screen if a session is saved.
@@ -73,11 +96,13 @@ public final class SessionFlow {
         try? await launchGuard.clearLeftoversIfFirstLaunch()
         hasSavedSession = (try? await store.refreshToken()) != nil
         profile = hasSavedSession ? try? await store.profile() : nil
+        hasPin = (try? await pins.hasPin()) ?? false
         route = .loggedOut
         if hasSavedSession { showSignIn() }
     }
 
-    public func showSignIn() {
+    /// `notice` is shown on the sign-in screen, e.g. after a lockout.
+    public func showSignIn(notice: FeedbackMessage? = nil) {
         biometricKind = biometrics.availableKind()
         login = LoginViewModel(
             signIn: signIn,
@@ -87,20 +112,42 @@ public final class SessionFlow {
             onUseBiometrics: { [weak self] in self?.showUnlock() },
             onSignedIn: { [weak self] in self?.didSignIn() }
         )
+        login?.show(notice)
         loggedOutPath = [.signIn]
     }
 
     /// The Face ID button on the sign-in screen.
     func showUnlock() {
         guard hasSavedSession else { return }
+        pinUnlock = nil
         unlockAttemptFailed = false
         unlockError = nil
         loggedOutPath = [.signIn, .unlock]
     }
 
-    /// "Back" on the unlock screen.
+    /// "Back" on the unlock screen, "Cancel" on the PIN keypad.
     public func leaveUnlock() {
+        pinUnlock = nil
         loggedOutPath = [.signIn]
+    }
+
+    /// "Use PIN instead": the keypad replaces the Face ID step.
+    public func showPinEntry() {
+        guard hasSavedSession, hasPin else { return }
+        pinUnlock = PinUnlockModel(
+            pins: pins,
+            biometricKind: biometrics.availableKind(),
+            onCorrect: { [weak self] in await self?.resumeSession() },
+            onLockedOut: { [weak self] in await self?.lockOut() },
+            onUseBiometrics: { [weak self] in self?.showUnlock() }
+        )
+        loggedOutPath = [.signIn, .pin]
+    }
+
+    /// "Forgot your PIN?": signs out, so the password and a new PIN are needed.
+    public func forgotPin() async {
+        await signOut()
+        showSignIn()
     }
 
     /// Asks for Face ID (or Touch ID), then resumes the saved session with a fresh access token.
@@ -116,9 +163,13 @@ public final class SessionFlow {
             return
         }
         let reason = String(localized: LocalizedStringResource.login("locked.reason"))
-        switch await biometrics.authenticate(reason: reason, fallbackTitle: nil) {
+        let usePin = hasPin ? String(localized: LocalizedStringResource.login("locked.use-pin")) : nil
+        switch await biometrics.authenticate(reason: reason, fallbackTitle: usePin) {
         case .success:
             break
+        case .fallback where hasPin:
+            showPinEntry()
+            return
         case .cancelled, .fallback:
             unlockAttemptFailed = true
             return
@@ -127,24 +178,79 @@ public final class SessionFlow {
             unlockError = FeedbackMessage(kind: .error, text: .login("locked.biometrics-failed"))
             return
         }
+        if let failure = await resumeSession() {
+            unlockAttemptFailed = true
+            unlockError = failure
+        }
+    }
+
+    /// After Face ID or the PIN: gets a fresh access token and enters. Returns why it could not.
+    func resumeSession() async -> FeedbackMessage? {
         do {
             _ = try await refresher.refreshedAccessToken()
             enterApp()
             Task { await refreshProfile() }
+            return nil
         } catch AppError.sessionExpired {
             await signOut()
+            return nil
         } catch let error as AppError {
-            unlockAttemptFailed = true
-            unlockError = error.feedback
+            return error.feedback
         } catch {
-            unlockAttemptFailed = true
-            unlockError = AppError.unexpected.feedback
+            return AppError.unexpected.feedback
         }
+    }
+
+    /// The third wrong PIN: everything local goes, and the sign-in screen says why.
+    private func lockOut() async {
+        await signOut()
+        showSignIn(notice: FeedbackMessage(kind: .error, text: .login("pin.locked-out")))
+    }
+
+    // MARK: Auto-lock
+
+    /// The app left the foreground (inactive or background).
+    public func didLeaveForeground() {
+        guard route == .ready, backgroundedAt == nil else { return }
+        backgroundedAt = time.now()
+    }
+
+    /// The app is active again: locks if it stayed away 30 s or more.
+    public func didReturnToForeground() {
+        defer {
+            backgroundedAt = nil
+            lastInteraction = time.now()
+        }
+        guard route == .ready, let backgroundedAt else { return }
+        if time.now().timeIntervalSince(backgroundedAt) >= Self.backgroundLockDelay { lock() }
+    }
+
+    /// Any touch inside the app.
+    public func userDidInteract() {
+        lastInteraction = time.now()
+    }
+
+    /// Called every few seconds while signed in: locks after 5 min without a touch.
+    public func checkIdle() {
+        guard route == .ready else { return }
+        if time.now().timeIntervalSince(lastInteraction) >= Self.idleLockDelay { lock() }
+    }
+
+    /// Back to the sign-in screen; the saved session stays for Face ID or the PIN.
+    func lock() {
+        pinUnlock = nil
+        unlockError = nil
+        route = .loggedOut
+        showSignIn()
     }
 
     /// Wipes the tokens and everything kept in memory, then shows the welcome screen.
     public func signOut() async {
         try? await store.clear()
+        try? await pins.remove()
+        hasPin = false
+        pinCreation = nil
+        pinUnlock = nil
         login = nil
         loggedOutPath = []
         unlockError = nil
@@ -164,16 +270,33 @@ public final class SessionFlow {
         try? await store.saveProfile(fresh)
     }
 
+    /// A password sign-in may be someone else: the old PIN goes and a new one is created.
     private func didSignIn() {
         hasSavedSession = true
+        hasPin = false
+        Task { try? await pins.remove() }
         enterApp()
         Task { await refreshProfile() }
     }
 
     private func enterApp() {
         login = nil
+        pinUnlock = nil
         loggedOutPath = []
         unlockAttemptFailed = false
+        lastInteraction = time.now()
+        if hasPin {
+            route = .ready
+        } else {
+            pinCreation = CreatePinModel(pins: pins) { [weak self] in self?.didCreatePin() }
+            route = .creatingPin
+        }
+    }
+
+    private func didCreatePin() {
+        hasPin = true
+        pinCreation = nil
+        lastInteraction = time.now()
         route = .ready
     }
 }

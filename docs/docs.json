@@ -72,6 +72,7 @@
               "en/architecture/adr/008-backend-mock",
               "en/architecture/adr/009-native-sign-in",
               "en/architecture/adr/010-device-passcode-required",
+              "en/architecture/adr/011-local-unlock-pin",
               "en/architecture/adr/template"
             ]
           },
@@ -152,6 +153,7 @@
               "es/architecture/adr/008-backend-mock",
               "es/architecture/adr/009-native-sign-in",
               "es/architecture/adr/010-device-passcode-required",
+              "es/architecture/adr/011-local-unlock-pin",
               "es/architecture/adr/template"
             ]
           },

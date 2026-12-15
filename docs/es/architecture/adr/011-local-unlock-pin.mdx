@@ -1,0 +1,31 @@
+---
+title: "ADR-011: Desbloqueo local con Face ID y un PIN de la app"
+description: "Cómo guarda y comprueba la app el PIN, y cómo se relaciona con Face ID."
+---
+
+- **Estado:** aceptada (completa [ADR-004](/es/architecture/adr/004-session-storage))
+- **Fecha:** 2026-12-15
+
+## Contexto
+RF-02 y RF-06 piden desbloqueo con Face ID y un PIN de respaldo, y ADR-004 pide borrar los datos locales tras tres desbloqueos fallidos. El PIN nunca debe guardarse en texto plano, debe funcionar sin conexión y las comprobaciones deben poder probarse sin un dispositivo.
+
+## Opciones consideradas
+1. **Hash lento y con salt del PIN en el Keychain**, comprobado en el dispositivo, con un contador de fallos también en el Keychain.
+2. **PIN comprobado por el servidor** — el PIN sale del dispositivo en cada desbloqueo y sin conexión no se puede desbloquear.
+3. **Clave derivada del PIN que cifra el token de refresh** — la más fuerte, pero olvidar el PIN pierde la sesión igualmente y añade una gestión de claves que el mock no necesita.
+
+## Decisión
+Opción 1.
+- **Largo y reglas:** 6 dígitos. Se rechazan los PIN con todos los dígitos iguales o en secuencia directa (`123456`, `654321`).
+- **Cuándo:** el usuario crea el PIN (escrito dos veces) justo después del primer inicio de sesión; sin PIN no se puede entrar a la app.
+- **Almacenamiento:** 16 bytes aleatorios de salt (`SecRandomCopyBytes`) y PBKDF2-HMAC-SHA256 con 210.000 iteraciones, guardados en el Keychain con la misma protección que la sesión (`WhenPasscodeSetThisDeviceOnly`). El PIN en sí nunca se guarda ni se registra.
+- **Comprobación:** el PIN escrito se pasa por el hash con el salt guardado y se compara en tiempo constante.
+- **Fallos:** un contador en el Keychain (cerrar la app no lo reinicia). El tercer PIN incorrecto borra el PIN y la sesión y vuelve al inicio de sesión. Los fallos de Face ID los limita iOS y no se cuentan.
+- **Face ID:** `LAContext.evaluatePolicy` controla la pantalla; la sesión sigue protegida por el Keychain y el código del dispositivo (ADR-010).
+- **Borrado:** cerrar sesión y el primer arranque tras reinstalar borran el PIN junto con los tokens.
+
+## Consecuencias
+- (+) Funciona sin conexión; el PIN nunca sale del dispositivo ni aparece en el almacenamiento.
+- (+) Todas las reglas (largo, verificación, bloqueo) se cubren con pruebas unitarias con un almacén de secretos en memoria.
+- (−) Un PIN de 6 dígitos tiene un millón de combinaciones: quien extraiga el hash podría probarlas todas. La protección es que el elemento no puede salir del dispositivo y que solo hay tres intentos.
+- (−) El resultado de Face ID es un valor dentro de la app, que con hooking se puede falsear en un teléfono con jailbreak. La mejora sería un elemento del Keychain atado a `.biometryCurrentSet`, que el Secure Enclave entrega solo tras una cara válida.

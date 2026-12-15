@@ -24,6 +24,7 @@ description: "Approved security baseline: each MASVS category mapped to controls
 - Lock after **30 s in background** or **5 min without interaction**; unlock with Face ID, then PIN.
 - With a saved session the app opens on the sign-in screen, which offers Face ID next to the password. Face ID opens the unlock screen and its prompt starts at once; if it does not get in, the app PIN is offered. A password sign-in replaces the saved session; signing out from the app removes it.
 - Three failed unlocks: sign out and clear local data.
+- App PIN: 6 digits, created right after the first sign-in, stored as a salted PBKDF2 hash in the Keychain ([ADR-011](/en/architecture/adr/011-local-unlock-pin)).
 
 ## Backend mock: OWASP API Security Top 10 (2023)
 

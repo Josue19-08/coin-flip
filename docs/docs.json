@@ -19,7 +19,8 @@
               "en/index",
               "en/introduction/scope",
               "en/introduction/working-rules",
-              "en/introduction/phases"
+              "en/introduction/phases",
+              "en/introduction/run-locally"
             ]
           },
           {
@@ -98,7 +99,8 @@
               "es/index",
               "es/introduction/scope",
               "es/introduction/working-rules",
-              "es/introduction/phases"
+              "es/introduction/phases",
+              "es/introduction/run-locally"
             ]
           },
           {

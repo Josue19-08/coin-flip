@@ -5,12 +5,7 @@ private struct RefreshRequestDTO: Encodable {
     let refreshToken: String
 }
 
-private struct AccessTokenDTO: Decodable, Sendable {
-    let accessToken: String
-    let expiresIn: TimeInterval
-}
-
-/// Exchanges the refresh token for a new access token and reports failures as `AppError`.
+/// Exchanges the refresh token for new tokens and reports failures as `AppError`.
 public struct RemoteAccessTokenRefresher: AccessTokenRefreshing {
     private let client: APIClient
 
@@ -18,13 +13,19 @@ public struct RemoteAccessTokenRefresher: AccessTokenRefreshing {
         self.client = client
     }
 
-    public func refreshAccessToken(using refreshToken: String) async throws -> String {
+    public func refreshTokens(using refreshToken: String) async throws -> AuthTokens {
         do {
-            let request: Request<AccessTokenDTO> = try .post(
+            let request: Request<TokensDTO> = try .post(
                 "auth/refresh",
                 body: RefreshRequestDTO(refreshToken: refreshToken)
             )
-            return try await client.send(request) { $0.accessToken }
+            return try await client.send(request) { dto in
+                AuthTokens(
+                    accessToken: dto.accessToken,
+                    refreshToken: dto.refreshToken,
+                    accessTokenLifetime: dto.expiresIn
+                )
+            }
         } catch let error as NetworkError {
             throw AppError(error)
         }

@@ -15,12 +15,13 @@ extension StubbedNetwork {
             )
         }
 
-        @Test func refresh_returnsTheNewAccessToken() async throws {
-            let refresher = try makeRefresher(answering: .success((200, #"{"accessToken":"new","expiresIn":900}"#)))
+        @Test func refresh_returnsTheNewTokens() async throws {
+            let json = #"{"accessToken":"access-2","refreshToken":"refresh-2","expiresIn":900}"#
+            let refresher = try makeRefresher(answering: .success((200, json)))
 
-            let token = try await refresher.refreshAccessToken(using: "refresh-1")
+            let tokens = try await refresher.refreshTokens(using: "refresh-1")
 
-            #expect(token == "new")
+            #expect(tokens == AuthTokens(accessToken: "access-2", refreshToken: "refresh-2", accessTokenLifetime: 900))
             #expect(StubURLProtocol.requests.last?.url?.path == "/v1/auth/refresh")
             let body = try #require(StubURLProtocol.lastBody)
             #expect(String(bytes: body, encoding: .utf8) == #"{"refreshToken":"refresh-1"}"#)
@@ -31,7 +32,7 @@ extension StubbedNetwork {
             let refresher = try makeRefresher(answering: .success((401, problem)))
 
             await #expect(throws: AppError.sessionExpired) {
-                try await refresher.refreshAccessToken(using: "refresh-1")
+                try await refresher.refreshTokens(using: "refresh-1")
             }
         }
 
@@ -39,7 +40,7 @@ extension StubbedNetwork {
             let refresher = try makeRefresher(answering: .failure(URLError(.notConnectedToInternet)))
 
             await #expect(throws: AppError.offline) {
-                try await refresher.refreshAccessToken(using: "refresh-1")
+                try await refresher.refreshTokens(using: "refresh-1")
             }
         }
     }

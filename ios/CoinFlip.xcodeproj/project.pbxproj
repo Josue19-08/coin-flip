@@ -46,6 +46,7 @@
 		70B20697E71AF2692EA07876 /* CoinFlipTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoinFlipTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8C79BB406E6815B50F75D2F5 /* CompositionRoot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CompositionRoot.swift; sourceTree = "<group>"; };
 		A71AEDD243E4D4C9C811CC7D /* Core */ = {isa = PBXFileReference; includeInIndex = 1; path = Core; sourceTree = "<group>"; };
+		D667DA23FA6409777C736D8E /* Shared.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
 		E19769C51FB3F35F6E165FA5 /* CoinFlipApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoinFlipApp.swift; sourceTree = "<group>"; };
 		E25254BEAA9B5D5FB9AD2C9E /* CompositionRootTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CompositionRootTests.swift; sourceTree = "<group>"; };
 		FCCB396A4B9D3D0D33ECE202 /* CoinFlip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CoinFlip.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -105,6 +106,15 @@
 			path = Packages;
 			sourceTree = "<group>";
 		};
+		652EDC8BCA0D748E90DC294D /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				D667DA23FA6409777C736D8E /* Shared.xcconfig */,
+			);
+			name = Config;
+			path = Config;
+			sourceTree = "<group>";
+		};
 		6E993C52C643C445A7C5CAF6 = {
 			isa = PBXGroup;
 			children = (
@@ -113,6 +123,7 @@
 				3BBCD96392F3E4D4A7041F3C /* CoinFlip */,
 				AEE2B7998B982B06793F2137 /* CoinFlipTests */,
 				4B8677EF1E0B29DC4143C3FF /* Packages */,
+				652EDC8BCA0D748E90DC294D /* Config */,
 			);
 			sourceTree = "<group>";
 		};
@@ -332,6 +343,7 @@
 		};
 		0D133B5D0A1A40CD567631EB /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D667DA23FA6409777C736D8E /* Shared.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -341,6 +353,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CoinFlip/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Coin Flip";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -421,6 +434,7 @@
 		};
 		6BFE1040AE3944CDE5DB67F2 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D667DA23FA6409777C736D8E /* Shared.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -430,6 +444,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CoinFlip/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Coin Flip";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

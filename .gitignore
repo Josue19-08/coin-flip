@@ -11,3 +11,6 @@ DerivedData/
 
 # macOS
 .DS_Store
+
+# Machine-specific Xcode settings
+ios/Config/Local.xcconfig

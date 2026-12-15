@@ -117,6 +117,35 @@ struct SessionFlowTests {
         #expect(harness.flow.route == .ready)
     }
 
+    @Test func theLockedScreen_greetsWithTheSavedName() async throws {
+        let harness = FlowHarness()
+        try await harness.store.save(.sample)
+        try await harness.store.saveProfile(UserProfile(displayName: "Alex Demo"))
+
+        await harness.flow.start()
+
+        #expect(harness.flow.profile?.firstName == "Alex")
+    }
+
+    @Test func afterSigningIn_theProfileIsFetchedAndKept() async throws {
+        let harness = FlowHarness()
+        try await harness.store.save(.sample)
+
+        await harness.flow.refreshProfile()
+
+        #expect(harness.flow.profile == UserProfile(displayName: "Alex Demo"))
+        #expect(try await harness.store.profile() == UserProfile(displayName: "Alex Demo"))
+    }
+
+    @Test func whenTheProfileCannotBeRead_theGreetingHasNoName() async throws {
+        let harness = FlowHarness(profiles: FakeProfiles(result: .failure(.offline)))
+        try await harness.store.save(.sample)
+
+        await harness.flow.refreshProfile()
+
+        #expect(harness.flow.profile == nil)
+    }
+
     @Test func signingIn_showsTheApp() async throws {
         let harness = FlowHarness()
         await harness.flow.start()

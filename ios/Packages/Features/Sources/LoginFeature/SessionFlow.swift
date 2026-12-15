@@ -31,6 +31,8 @@ public final class SessionFlow {
     public private(set) var unlockError: FeedbackMessage?
     /// The sensor the locked screen offers. Read again each time the screen is shown.
     public private(set) var biometricKind: BiometricKind = .none
+    /// Who is signed in, kept from the last time the server said so. Greets the user when locked.
+    public private(set) var profile: UserProfile?
 
     private let store: any TokenStore
     private let refresher: SessionRefresher
@@ -38,6 +40,7 @@ public final class SessionFlow {
     private let signIn: SignInUseCase
     private let device: any DeviceSecurity
     private let biometrics: any BiometricAuthenticating
+    private let profiles: any ProfileRepository
 
     public init(
         store: any TokenStore,
@@ -45,7 +48,8 @@ public final class SessionFlow {
         launchGuard: FirstLaunchGuard,
         signIn: SignInUseCase,
         device: any DeviceSecurity,
-        biometrics: any BiometricAuthenticating
+        biometrics: any BiometricAuthenticating,
+        profiles: any ProfileRepository
     ) {
         self.store = store
         self.refresher = refresher
@@ -53,6 +57,7 @@ public final class SessionFlow {
         self.signIn = signIn
         self.device = device
         self.biometrics = biometrics
+        self.profiles = profiles
     }
 
     /// Called once by the splash: picks the first real screen.
@@ -60,6 +65,7 @@ public final class SessionFlow {
         try? await launchGuard.clearLeftoversIfFirstLaunch()
         let hasSession = (try? await store.refreshToken()) != nil
         biometricKind = biometrics.availableKind()
+        profile = hasSession ? try? await store.profile() : nil
         route = hasSession ? .locked : .loggedOut
     }
 
@@ -95,6 +101,7 @@ public final class SessionFlow {
         do {
             _ = try await refresher.refreshedAccessToken()
             route = .ready
+            Task { await refreshProfile() }
         } catch AppError.sessionExpired {
             await signOut()
         } catch let error as AppError {
@@ -110,12 +117,24 @@ public final class SessionFlow {
         login = nil
         loggedOutPath = []
         unlockError = nil
+        profile = nil
         route = .loggedOut
+    }
+
+    /// Asks the server who is signed in and keeps the answer for the next locked screen.
+    /// A failure is ignored: the greeting simply has no name.
+    func refreshProfile() async {
+        guard let accessToken = await store.accessToken(),
+            let fresh = try? await profiles.profile(accessToken: accessToken)
+        else { return }
+        profile = fresh
+        try? await store.saveProfile(fresh)
     }
 
     private func didSignIn() {
         login = nil
         loggedOutPath = []
         route = .ready
+        Task { await refreshProfile() }
     }
 }

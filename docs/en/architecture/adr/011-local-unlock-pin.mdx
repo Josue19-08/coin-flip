@@ -1,0 +1,31 @@
+---
+title: "ADR-011: Local unlock with Face ID and an app PIN"
+description: "How the app stores and checks the PIN, and how it relates to Face ID."
+---
+
+- **Status:** accepted (completes [ADR-004](/en/architecture/adr/004-session-storage))
+- **Date:** 2026-12-15
+
+## Context
+RF-02 and RF-06 ask for Face ID unlock with a PIN as fallback, and ADR-004 asks to wipe local data after three failed unlocks. The PIN must never be stored in plain text, it must work offline, and the checks must be testable without a device.
+
+## Options considered
+1. **Salted, slow hash of the PIN in the Keychain**, checked on the device, with a failure counter also in the Keychain.
+2. **PIN checked by the server** — the PIN leaves the device on every unlock and unlock fails offline.
+3. **PIN-derived key that encrypts the refresh token** — strongest, but a forgotten PIN loses the session either way and it adds key management the mock does not need.
+
+## Decision
+Option 1.
+- **Length and rules:** 6 digits. PINs with all digits equal or in a straight sequence (`123456`, `654321`) are rejected.
+- **When:** the user creates the PIN (typed twice) right after the first sign-in; the app cannot be entered without one.
+- **Storage:** 16 random bytes of salt (`SecRandomCopyBytes`) and PBKDF2-HMAC-SHA256 with 210,000 iterations, saved in the Keychain with the same protection as the session (`WhenPasscodeSetThisDeviceOnly`). The PIN itself is never stored or logged.
+- **Check:** the candidate is hashed with the stored salt and compared in constant time.
+- **Failures:** a counter in the Keychain (closing the app does not reset it). The third wrong PIN removes the PIN and the session and returns to sign-in. Face ID failures are limited by iOS and are not counted.
+- **Face ID:** `LAContext.evaluatePolicy` gates the screen; the session stays protected by the Keychain and the device passcode (ADR-010).
+- **Wipe:** sign-out and the first launch after a reinstall remove the PIN together with the tokens.
+
+## Consequences
+- (+) Works offline; the PIN never leaves the device or appears in storage.
+- (+) Every rule (length, verification, lockout) is covered by unit tests with an in-memory secret store.
+- (−) A 6-digit PIN has one million combinations: whoever extracts the hash could try them all. The protection is that the item cannot leave the device and that only three tries are allowed.
+- (−) The Face ID result is a value inside the app, which hooking can fake on a jailbroken phone. The upgrade path is a Keychain item bound to `.biometryCurrentSet`, released by the Secure Enclave only after a real match.

@@ -566,13 +566,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock with Face ID"
+            "value": "Use Face ID"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquear con Face ID"
+            "value": "Usar Face ID"
           }
         }
       }
@@ -584,13 +584,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock with Touch ID"
+            "value": "Use Touch ID"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquear con Touch ID"
+            "value": "Usar Touch ID"
           }
         }
       }
@@ -609,6 +609,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "No pudimos reconocerte. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "locked.greeting %@": {
+      "comment": "Locked screen greeting with the user's first name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome back, %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hola de nuevo, %@"
+          }
+        }
+      }
+    },
+    "locked.look-at-iphone": {
+      "comment": "Hint while the Face ID prompt is on screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look at your iPhone to unlock"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira tu iPhone para desbloquear"
           }
         }
       }

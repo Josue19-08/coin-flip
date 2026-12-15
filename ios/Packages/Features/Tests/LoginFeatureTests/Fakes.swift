@@ -43,6 +43,11 @@ actor FakeBiometrics: BiometricAuthenticating {
     }
 }
 
+struct FakeProfiles: ProfileRepository {
+    var result: Result<UserProfile, AppError> = .success(UserProfile(displayName: "Alex Demo"))
+    func profile(accessToken: String) async throws -> UserProfile { try result.get() }
+}
+
 struct FakeRefresh: AccessTokenRefreshing {
     var result: Result<AuthTokens, AppError> = .success(.sample)
     func refreshTokens(using refreshToken: String) async throws -> AuthTokens { try result.get() }
@@ -64,6 +69,7 @@ struct FlowHarness {
         refresh: FakeRefresh = FakeRefresh(),
         device: FakeDevice = FakeDevice(),
         biometrics: FakeBiometrics = FakeBiometrics(),
+        profiles: FakeProfiles = FakeProfiles(),
         launchedBefore: Bool = true
     ) {
         if launchedBefore {
@@ -75,7 +81,8 @@ struct FlowHarness {
             launchGuard: FirstLaunchGuard(store: store, suiteName: suite),
             signIn: SignInUseCase(auth: auth, session: store),
             device: device,
-            biometrics: biometrics
+            biometrics: biometrics,
+            profiles: profiles
         )
     }
 }

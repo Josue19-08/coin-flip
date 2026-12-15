@@ -36,7 +36,8 @@ struct CompositionRoot {
             launchGuard: FirstLaunchGuard(store: store),
             signIn: SignInUseCase(auth: RemoteAuthRepository(client: client), session: store),
             device: LocalDeviceSecurity(),
-            biometrics: LocalBiometrics()
+            biometrics: LocalBiometrics(),
+            profiles: RemoteProfileRepository(client: client)
         )
     }
 }

@@ -9,25 +9,16 @@ struct LoginView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                header
-                    .padding(.horizontal, Spacing.large)
-                    .padding(.bottom, Spacing.extraLarge + Spacing.large)
-                    .background(Color.soft)
-                VStack(spacing: Spacing.large) {
-                    card
-                        .padding(.top, -(Spacing.extraLarge + Spacing.medium))
-                    Divider().overlay(Color.line)
-                    QuickActions()
-                    footnote
-                }
-                .padding(.horizontal, Spacing.medium)
-                .padding(.bottom, Spacing.large)
+        GeometryReader { proxy in
+            ScrollView {
+                content
+                    // At least one screen tall, so the shortcuts and the ticker sit at the bottom.
+                    .frame(minHeight: proxy.size.height, alignment: .top)
             }
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .background(alignment: .top) {
+
             // The light grey of the header reaches the top edge; the rest is the page colour.
             VStack(spacing: 0) {
                 Color.soft.frame(height: 400)
@@ -43,6 +34,24 @@ struct LoginView: View {
         }
     }
 
+    private var content: some View {
+        VStack(spacing: 0) {
+            header
+                .padding(.horizontal, Spacing.large)
+                .padding(.bottom, Spacing.extraLarge + Spacing.large)
+                .background(Color.soft)
+            VStack(spacing: Spacing.large) {
+                card
+                    .padding(.top, -(Spacing.extraLarge + Spacing.medium))
+                Spacer(minLength: Spacing.small)
+                QuickActions()
+                InfoTicker()
+            }
+            .padding(.horizontal, Spacing.medium)
+            .padding(.bottom, Spacing.medium)
+        }
+    }
+
     // MARK: Header
 
     private var header: some View {
@@ -50,48 +59,13 @@ struct LoginView: View {
             HStack(spacing: Spacing.small) {
                 CircleIconButton(systemImage: "chevron.left", label: .login("common.back")) { dismiss() }
                 CoinFlipLogo(height: 30)
-                Spacer()
-                LanguageButton()
-                CircleIconButton(systemImage: "questionmark", label: .login("common.help")) {}
             }
-            Circle()
-                .fill(Color.accent)
-                .frame(width: 40, height: 40)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.trailing, Spacing.large)
-                .accessibilityHidden(true)
             Text(LocalizedStringResource.login("login.title"))
-                .font(.display(44, relativeTo: .largeTitle))
+                .font(.display(40, relativeTo: .largeTitle))
                 .foregroundStyle(Color.ink)
-                .padding(.top, Spacing.extraLarge)
-            rate
+                .padding(.top, Spacing.extraLarge * 2)
         }
-    }
-
-    /// Sample exchange rate, as in the mockup (the footnote says it is an example).
-    private var rate: some View {
-        let buy = Text(LocalizedStringResource.login("login.rate.buy"))
-        let sell = Text(LocalizedStringResource.login("login.rate.sell"))
-        let buyPrice = Text(verbatim: "512.40").font(.text(15, weight: .bold))
-        let sellPrice = Text(verbatim: "518.90").font(.text(15, weight: .bold))
-        return HStack(spacing: Spacing.small) {
-            Text(verbatim: "$")
-                .font(.text(14, weight: .bold))
-                .foregroundStyle(Color.ink)
-                .frame(width: 26, height: 26)
-                .background(Color.soft, in: Circle())
-                .accessibilityHidden(true)
-            Text(
-                "\(buy) \(buyPrice) · \(sell) \(sellPrice)"
-            )
-            .font(.text(15))
-            .foregroundStyle(Color.ink)
-            .monospacedDigit()
-        }
-        .padding(.vertical, 6)
-        .padding(.leading, 6)
-        .padding(.trailing, Spacing.medium)
-        .background(Color.surface, in: Capsule())
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: Card
@@ -182,16 +156,6 @@ struct LoginView: View {
         .accessibilityLabel(Text(LocalizedStringResource.login("login.face-id")))
     }
 
-    private var footnote: some View {
-        Label {
-            Text(LocalizedStringResource.login("login.footnote"))
-        } icon: {
-            Image(systemName: "checkmark.shield")
-        }
-        .font(.text(13))
-        .foregroundStyle(Color.muted)
-    }
-
     private func notice(_ text: LocalizedStringResource, color: Color) -> some View {
         Text(text)
             .font(.text(14, weight: .medium))
@@ -200,43 +164,30 @@ struct LoginView: View {
     }
 }
 
-/// The four shortcuts under the sign-in card. "Block card" stands out: it is urgent.
+/// The four shortcuts under the sign-in card: icons floating over the page, no boxes.
 private struct QuickActions: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             item("person.badge.plus", "login.quick.open-account")
             item("mappin.and.ellipse", "login.quick.atms")
-            item("exclamationmark.shield", "login.quick.block-card", highlighted: true)
+            item("lock.shield", "login.quick.block-card")
             item("headphones", "login.quick.help")
         }
     }
 
-    private func item(
-        _ systemImage: String,
-        _ key: String.LocalizationValue,
-        highlighted: Bool = false
-    ) -> some View {
+    private func item(_ systemImage: String, _ key: String.LocalizationValue) -> some View {
         Button {
         } label: {
             VStack(spacing: Spacing.small) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(Color.ink)
-                    .frame(width: 46, height: 46)
-                    .background(
-                        highlighted ? Color.accent.opacity(0.25) : Color.surface,
-                        in: RoundedRectangle(cornerRadius: 14)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 14)
-                            .strokeBorder(highlighted ? Color.accent : Color.line, lineWidth: 1)
-                    }
+                    .font(.system(size: 22, weight: .regular))
+                    .frame(height: 28)
                 Text(LocalizedStringResource.login(key))
                     .font(.text(13, weight: .medium))
-                    .foregroundStyle(Color.ink)
                     .multilineTextAlignment(.center)
             }
-            .frame(maxWidth: .infinity)
+            .foregroundStyle(Color.ink)
+            .frame(maxWidth: .infinity, minHeight: TouchTarget.minimum)
         }
     }
 }

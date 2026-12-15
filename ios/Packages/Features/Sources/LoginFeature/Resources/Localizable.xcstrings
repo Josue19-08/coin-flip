@@ -343,24 +343,6 @@
         }
       }
     },
-    "login.footnote": {
-      "comment": "Footnote of the sign-in screen.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encrypted connection · Sample exchange rate"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conexión cifrada · Tipo de cambio de ejemplo"
-          }
-        }
-      }
-    },
     "login.quick.open-account": {
       "comment": "Quick action on the sign-in screen.",
       "extractionState": "manual",
@@ -433,24 +415,6 @@
         }
       }
     },
-    "common.help": {
-      "comment": "Spoken label of the help button.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Help"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ayuda"
-          }
-        }
-      }
-    },
     "common.language": {
       "comment": "Spoken label of the language button; opens the app's language setting.",
       "extractionState": "manual",
@@ -501,6 +465,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atrás"
+          }
+        }
+      }
+    },
+    "login.ticker.secure": {
+      "comment": "Ticker item under the sign-in screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted connection"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión cifrada"
+          }
+        }
+      }
+    },
+    "login.ticker.usd": {
+      "comment": "Ticker item: US dollar exchange rate.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dollar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dólar"
+          }
+        }
+      }
+    },
+    "login.ticker.eur": {
+      "comment": "Ticker item: euro exchange rate.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Euro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Euro"
+          }
+        }
+      }
+    },
+    "login.ticker.sample": {
+      "comment": "Tag that marks the exchange rates as sample values.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sample"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ejemplo"
           }
         }
       }

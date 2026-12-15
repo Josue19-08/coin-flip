@@ -12,7 +12,7 @@ public struct LockedView: View {
 
     public var body: some View {
         VStack(spacing: Spacing.medium) {
-            BrandMark()
+            CoinFlipLogo()
                 .frame(maxWidth: .infinity, alignment: .leading)
             Spacer()
             Image(systemName: "lock.fill")

@@ -10,7 +10,7 @@ struct LoginView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.large) {
-                BrandMark()
+                CoinFlipLogo()
                 Text(LocalizedStringResource.login("login.title"))
                     .font(.display(40, relativeTo: .largeTitle))
                     .foregroundStyle(Color.ink)

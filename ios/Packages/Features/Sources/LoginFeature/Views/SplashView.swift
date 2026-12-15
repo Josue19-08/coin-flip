@@ -12,7 +12,7 @@ public struct SplashView: View {
     public var body: some View {
         ZStack {
             Color.hero.ignoresSafeArea()
-            BrandMark(foreground: .onHero)
+            CoinFlipLogo(height: 56, foreground: .onHero, animated: true)
         }
         .task { await flow.start() }
     }

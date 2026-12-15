@@ -7,7 +7,7 @@ struct WelcomeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.large) {
-            BrandMark(foreground: .onHero)
+            CoinFlipLogo(height: 34, foreground: .onHero, animated: true)
             Spacer()
             CardStack()
                 .frame(maxWidth: .infinity)

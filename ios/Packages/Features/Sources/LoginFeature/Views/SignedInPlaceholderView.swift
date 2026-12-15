@@ -11,7 +11,7 @@ public struct SignedInPlaceholderView: View {
 
     public var body: some View {
         VStack(spacing: Spacing.large) {
-            BrandMark()
+            CoinFlipLogo()
             Text(LocalizedStringResource.login("session.signed-in"))
                 .font(.display(26))
                 .foregroundStyle(Color.ink)

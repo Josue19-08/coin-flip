@@ -17,7 +17,7 @@ RF-02 y RF-06 piden desbloqueo con Face ID y un PIN de respaldo, y ADR-004 pide 
 ## Decisión
 Opción 1.
 - **Largo y reglas:** 6 dígitos. Se rechazan los PIN con todos los dígitos iguales o en secuencia directa (`123456`, `654321`).
-- **Cuándo:** el usuario crea el PIN (escrito dos veces) justo después del primer inicio de sesión; sin PIN no se puede entrar a la app.
+- **Cuándo:** el usuario crea el PIN (escrito dos veces) justo después del primer inicio de sesión; sin PIN no se puede entrar a la app. Cada inicio de sesión con contraseña borra el PIN anterior y pide uno nuevo, porque puede ser otra persona.
 - **Almacenamiento:** 16 bytes aleatorios de salt (`SecRandomCopyBytes`) y PBKDF2-HMAC-SHA256 con 210.000 iteraciones, guardados en el Keychain con la misma protección que la sesión (`WhenPasscodeSetThisDeviceOnly`). El PIN en sí nunca se guarda ni se registra.
 - **Comprobación:** el PIN escrito se pasa por el hash con el salt guardado y se compara en tiempo constante.
 - **Fallos:** un contador en el Keychain (cerrar la app no lo reinicia). El tercer PIN incorrecto borra el PIN y la sesión y vuelve al inicio de sesión. Los fallos de Face ID los limita iOS y no se cuentan.

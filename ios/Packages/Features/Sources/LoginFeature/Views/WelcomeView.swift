@@ -7,7 +7,11 @@ struct WelcomeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.large) {
-            CoinFlipLogo(height: 34, foreground: .onHero, animated: true)
+            HStack {
+                CoinFlipLogo(height: 34, foreground: .onHero, animated: true)
+                Spacer()
+                LanguageButton(onDark: true)
+            }
             Spacer()
             CardStack()
                 .frame(maxWidth: .infinity)
@@ -30,6 +34,14 @@ struct WelcomeView: View {
                 }
             }
             .buttonStyle(SecondaryButtonStyle())
+            Button(LocalizedStringResource.login("welcome.create-account")) {}
+                .font(.text(16, weight: .semibold))
+                .foregroundStyle(Color.onHero)
+                .frame(maxWidth: .infinity, minHeight: TouchTarget.control)
+                .overlay {
+                    RoundedRectangle(cornerRadius: Radius.button)
+                        .strokeBorder(Color.onHero.opacity(0.3), lineWidth: 1.5)
+                }
         }
         .padding(Spacing.large)
         .background(Color.hero.ignoresSafeArea())

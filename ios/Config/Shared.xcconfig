@@ -1,0 +1,8 @@
+// Build settings shared by every configuration of the app target.
+
+// Host of the backend. The simulator reaches the Mac as `localhost`.
+COINFLIP_API_HOST = localhost
+
+// Machine-specific values (signing team, the Mac's hostname for a physical iPhone).
+// Copy Local.xcconfig.example to Local.xcconfig; Git ignores it.
+#include? "Local.xcconfig"

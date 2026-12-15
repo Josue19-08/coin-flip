@@ -42,9 +42,12 @@ struct CompositionRoot {
 
 /// Where the server is and which keys it may use (ADR-005: current key + offline backup key).
 enum ServerEnvironment {
-    /// The local mock (`backend/`). Pins printed by `backend/scripts/generate-cert.sh`.
+    /// The local mock (`backend/`). The host comes from `COINFLIP_API_HOST` (Config/Shared.xcconfig):
+    /// `localhost` for the simulator, the Mac's `.local` name for a physical iPhone.
+    /// Pins printed by `backend/scripts/generate-cert.sh`.
     static let baseURL: URL = {
-        guard let url = URL(string: "https://localhost:8080/v1") else { preconditionFailure("Invalid base URL") }
+        let host = Bundle.main.object(forInfoDictionaryKey: "CoinFlipAPIHost") as? String ?? "localhost"
+        guard let url = URL(string: "https://\(host):8080/v1") else { preconditionFailure("Invalid API host") }
         return url
     }()
     static let pins: Set<PublicKeyPin> = [

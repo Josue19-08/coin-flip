@@ -1,0 +1,8 @@
+// Copy to Local.xcconfig (ignored by Git) to run on a physical iPhone.
+
+// Your Apple Developer team ID (Xcode > Settings > Accounts).
+DEVELOPMENT_TEAM = YOURTEAMID
+
+// The Mac running the backend, as the iPhone sees it on the same Wi-Fi:
+// `scutil --get LocalHostName` + ".local".
+COINFLIP_API_HOST = Your-Mac.local

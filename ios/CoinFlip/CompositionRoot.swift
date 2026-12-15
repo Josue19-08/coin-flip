@@ -3,14 +3,16 @@ import AppSecurity
 import CardsFeature
 import Core
 import DesignSystem
+import Foundation
 import LoginFeature
 import Networking
 import SettingsFeature
 import TransfersFeature
 
 /// The only place that knows every module. It builds the dependencies and connects them.
-struct CompositionRoot: Sendable {
-    /// Modules wired into the app. Real wiring replaces this list as the features are built.
+@MainActor
+struct CompositionRoot {
+    /// Modules wired into the app.
     let moduleNames: [String] = [
         CoreInfo.moduleName,
         NetworkingInfo.moduleName,
@@ -22,4 +24,37 @@ struct CompositionRoot: Sendable {
         CardsFeatureInfo.moduleName,
         SettingsFeatureInfo.moduleName,
     ]
+
+    let sessionFlow: SessionFlow
+
+    init() {
+        let client = APIClient(baseURL: ServerEnvironment.baseURL, session: .pinned(ServerEnvironment.pinEvaluator))
+        let store = SessionTokenStore()
+        sessionFlow = SessionFlow(
+            store: store,
+            refresher: SessionRefresher(store: store, remote: RemoteAccessTokenRefresher(client: client)),
+            launchGuard: FirstLaunchGuard(store: store),
+            signIn: SignInUseCase(auth: RemoteAuthRepository(client: client), session: store),
+            device: LocalDeviceSecurity()
+        )
+    }
+}
+
+/// Where the server is and which keys it may use (ADR-005: current key + offline backup key).
+enum ServerEnvironment {
+    /// The local mock (`backend/`). Pins printed by `backend/scripts/generate-cert.sh`.
+    static let baseURL: URL = {
+        guard let url = URL(string: "https://localhost:8080/v1") else { preconditionFailure("Invalid base URL") }
+        return url
+    }()
+    static let pins: Set<PublicKeyPin> = [
+        PublicKeyPin("EBga9bqx6HTbl+1Jxh/1oyotoF58gZ8GsohxKZI0oqk="),
+        PublicKeyPin("r/zdY5AKeVLv9OgVpzDvIuFC+8VtyajXf8lrb7vr/ac="),
+    ]
+    #if DEBUG
+        /// The local certificate is self-signed, so only the pin can vouch for it.
+        static let pinEvaluator = PinEvaluator(pins: pins, requiresSystemTrust: false)
+    #else
+        static let pinEvaluator = PinEvaluator(pins: pins)
+    #endif
 }

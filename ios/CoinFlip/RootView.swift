@@ -1,20 +1,23 @@
+import LoginFeature
 import SwiftUI
 
+/// Shows the screen that matches the session state (ADR-002: one root router).
 struct RootView: View {
-    let root: CompositionRoot
+    let flow: SessionFlow
 
     var body: some View {
-        VStack(spacing: 8) {
-            Text("Coin Flip")
-                .font(.largeTitle.bold())
-            Text("\(root.moduleNames.count) modules wired")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+        Group {
+            switch flow.route {
+            case .launching:
+                SplashView(flow: flow)
+            case .loggedOut:
+                LoggedOutView(flow: flow)
+            case .locked:
+                LockedView(flow: flow)
+            case .ready:
+                SignedInPlaceholderView(flow: flow)
+            }
         }
-        .padding()
+        .animation(.default, value: flow.route)
     }
-}
-
-#Preview {
-    RootView(root: CompositionRoot())
 }

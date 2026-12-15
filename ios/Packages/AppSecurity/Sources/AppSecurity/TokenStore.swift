@@ -8,6 +8,8 @@ public protocol TokenStore: Sendable {
     /// The access token, or `nil` after a relaunch or sign-out.
     func accessToken() async -> String?
     func refreshToken() async throws -> String?
+    /// Replaces only the access token (after a refresh); the refresh token stays as it is.
+    func replaceAccessToken(_ token: String) async
     /// Forgets both tokens (sign-out).
     func clear() async throws
 }
@@ -30,6 +32,10 @@ public actor SessionTokenStore: TokenStore {
 
     public func accessToken() -> String? {
         currentAccessToken
+    }
+
+    public func replaceAccessToken(_ token: String) {
+        currentAccessToken = token
     }
 
     public func refreshToken() throws -> String? {

@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Features",
+    defaultLocalization: "en",
     platforms: [.iOS(.v18)],
     products: [
         .library(name: "LoginFeature", targets: ["LoginFeature"]),
@@ -18,8 +19,12 @@ let package = Package(
         .package(path: "../DesignSystem"),
     ],
     targets: [
-        .target(name: "LoginFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
-        .testTarget(name: "LoginFeatureTests", dependencies: ["LoginFeature"]),
+        .target(
+            name: "LoginFeature",
+            dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(name: "LoginFeatureTests", dependencies: ["LoginFeature", "Core", "AppSecurity"]),
         .target(name: "AccountsFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
         .testTarget(name: "AccountsFeatureTests", dependencies: ["AccountsFeature"]),
         .target(name: "TransfersFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),

@@ -3,7 +3,7 @@ import SwiftUI
 
 @main
 struct CoinFlipApp: App {
-    private let root = CompositionRoot()
+    @State private var root = CompositionRoot()
 
     init() {
         DesignSystem.registerFonts()
@@ -11,7 +11,7 @@ struct CoinFlipApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(root: root)
+            RootView(flow: root.sessionFlow)
         }
     }
 }

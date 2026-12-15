@@ -2,7 +2,7 @@ import Testing
 
 @testable import CoinFlip
 
-@Test func compositionRootKnowsEveryModule() {
+@MainActor @Test func compositionRootKnowsEveryModule() {
     let root = CompositionRoot()
     #expect(root.moduleNames.count == 9)
     #expect(root.moduleNames.contains("Core"))

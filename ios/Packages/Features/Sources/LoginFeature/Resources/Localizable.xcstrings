@@ -978,6 +978,24 @@
           }
         }
       }
+    },
+    "stepup.title": {
+      "comment": "Title of the PIN sheet that confirms a sensitive action.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm with your PIN"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma con tu PIN"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

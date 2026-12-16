@@ -27,6 +27,8 @@ struct CompositionRoot {
 
     let sessionFlow: SessionFlow
     let integrityNotice: IntegrityNotice
+    /// Handed to every feature that needs a confirmation before a sensitive action (E2-06).
+    let stepUp: StepUpController
 
     init() {
         #if DEBUG
@@ -48,6 +50,8 @@ struct CompositionRoot {
             profiles: RemoteProfileRepository(client: client),
             pins: pins
         )
+        let flow = sessionFlow
+        stepUp = StepUpController(biometrics: LocalBiometrics(), pins: pins) { await flow.lockOut() }
     }
 }
 

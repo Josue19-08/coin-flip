@@ -201,8 +201,9 @@ public final class SessionFlow {
         }
     }
 
-    /// The third wrong PIN: everything local goes, and the sign-in screen says why.
-    private func lockOut() async {
+    /// The third wrong PIN (here or in a step-up confirmation): everything local goes, and the
+    /// sign-in screen says why.
+    public func lockOut() async {
         await signOut()
         showSignIn(notice: FeedbackMessage(kind: .error, text: .login("pin.locked-out")))
     }

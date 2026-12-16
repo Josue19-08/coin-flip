@@ -13,6 +13,7 @@ struct CoinFlipApp: App {
         WindowGroup {
             RootView(flow: root.sessionFlow)
                 .integrityAlert(root.integrityNotice)
+                .stepUpHost(root.stepUp)
                 .privacyCover()
         }
     }

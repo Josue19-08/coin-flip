@@ -7,7 +7,7 @@ import SwiftUI
 /// message and the UIKit keypad.
 struct PinLayout<Footer: View>: View {
     let title: LocalizedStringResource
-    let subtitle: LocalizedStringResource
+    let subtitle: Text
     let input: PinInput
     let error: FeedbackMessage?
     var biometricKind: BiometricKind = .none
@@ -21,7 +21,7 @@ struct PinLayout<Footer: View>: View {
                     .font(.display(22, relativeTo: .title2))
                     .foregroundStyle(Color.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text(subtitle)
+                subtitle
                     .font(.text(14))
                     .foregroundStyle(Color.muted)
             }
@@ -82,7 +82,7 @@ public struct CreatePinView: View {
     public var body: some View {
         PinLayout(
             title: model.isConfirming ? .login("pin.confirm.title") : .login("pin.create.title"),
-            subtitle: model.isConfirming ? .login("pin.confirm.subtitle") : .login("pin.create.subtitle"),
+            subtitle: Text(model.isConfirming ? .login("pin.confirm.subtitle") : .login("pin.create.subtitle")),
             input: model.input,
             error: model.error,
             onKey: { key in Task { await model.press(key) } },
@@ -99,7 +99,7 @@ struct PinEntryView: View {
     var body: some View {
         PinLayout(
             title: .login("pin.enter.title"),
-            subtitle: .login("pin.enter.subtitle"),
+            subtitle: Text(LocalizedStringResource.login("pin.enter.subtitle")),
             input: model.input,
             error: model.error,
             biometricKind: model.biometricKind,

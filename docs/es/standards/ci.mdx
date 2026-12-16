@@ -5,16 +5,16 @@ description: "Lo que corre automáticamente en cada pull request."
 
 <Note>Aprobado. Workflow: `.github/workflows/ci.yml` (GitHub Actions).</Note>
 
-El CI corre en cada pull request hacia `main` y en cada push a `main`. Los cinco jobs corren en paralelo y son **checks obligatorios**: un job en rojo bloquea la fusión.
+El CI corre en cada pull request hacia `main` y en cada push a `main`. Los cuatro jobs corren en paralelo y son **checks obligatorios**: un job en rojo bloquea la fusión.
 
 | Job | Runner | Qué ejecuta |
 |-----|--------|-------------|
-| **lint** | macOS | `ios/scripts/lint.sh`: SwiftLint (estricto) y `swift format lint` |
-| **ios** | macOS | Compilación y pruebas de la app, y luego las pruebas de cada paquete local, en un simulador de iPhone |
+| **ios** | macOS | Primero `ios/scripts/lint.sh` (SwiftLint estricto y `swift format lint`), luego la compilación y pruebas de la app y las pruebas de cada paquete local, en un simulador de iPhone |
 | **backend** | Linux | `npm ci`, ESLint, build, pruebas unitarias y e2e, `npm audit --omit=dev` |
 | **docs** | Linux | `mint broken-links` y una revisión de que `docs/en` y `docs/es` tienen las mismas páginas |
 | **pr-title** | Linux | El título del PR sigue Conventional Commits |
 
+- El lint corre dentro del job `ios`, no como job propio: hay un solo runner de macOS por ejecución, porque un segundo job de macOS a menudo espera un runner libre hasta que GitHub lo cancela.
 - El umbral de cobertura (70% en dominio y ViewModels) se agrega en el issue E7-04, cuando haya código que medir.
 - Dependabot (`.github/dependabot.yml`) abre PR semanales para npm y GitHub Actions; pasan por el mismo CI.
 - El pipeline de publicación a TestFlight es un workflow aparte (issue E7-06).

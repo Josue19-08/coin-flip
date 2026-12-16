@@ -26,7 +26,7 @@ Rules we enforce:
 |-------|-----|
 | Locally | `ios/scripts/lint.sh` (add `--fix` to format and auto-fix first) |
 | In Xcode | A **SwiftLint** build phase runs first on every build of the app |
-| In CI | The `lint` job runs the same script (issue #4) |
+| In CI | The `ios` job runs the same script as its first step |
 
 - **SwiftLint** is installed with Homebrew: `brew install swiftlint`. Config: `ios/.swiftlint.yml`, with `strict: true` so any violation fails.
 - **swift-format** comes with the Xcode toolchain (`swift format`), nothing to install. Config: `ios/.swift-format` (120 columns, 4 spaces).

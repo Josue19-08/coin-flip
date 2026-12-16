@@ -5,16 +5,16 @@ description: "What runs automatically on every pull request."
 
 <Note>Approved. Workflow: `.github/workflows/ci.yml` (GitHub Actions).</Note>
 
-CI runs on every pull request to `main` and on every push to `main`. The five jobs run in parallel and are **required checks**: a red job blocks the merge.
+CI runs on every pull request to `main` and on every push to `main`. The four jobs run in parallel and are **required checks**: a red job blocks the merge.
 
 | Job | Runner | Runs |
 |-----|--------|------|
-| **lint** | macOS | `ios/scripts/lint.sh`: SwiftLint (strict) and `swift format lint` |
-| **ios** | macOS | App build and tests, then the tests of every local package, on an iPhone simulator |
+| **ios** | macOS | First `ios/scripts/lint.sh` (SwiftLint strict and `swift format lint`), then the app build and tests and the tests of every local package, on an iPhone simulator |
 | **backend** | Linux | `npm ci`, ESLint, build, unit and e2e tests, `npm audit --omit=dev` |
 | **docs** | Linux | `mint broken-links` and a check that `docs/en` and `docs/es` have the same pages |
 | **pr-title** | Linux | The PR title follows Conventional Commits |
 
+- Lint runs inside the `ios` job, not as its own job: there is a single macOS runner per run, because a second macOS job often waits for a free runner until GitHub cancels it.
 - The coverage gate (70% in domain and ViewModels) is added in issue E7-04, when there is code to measure.
 - Dependabot (`.github/dependabot.yml`) opens weekly PRs for npm and GitHub Actions; they go through the same CI.
 - The TestFlight release pipeline is a separate workflow (issue E7-06).

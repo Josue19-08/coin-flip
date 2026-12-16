@@ -26,7 +26,7 @@ Reglas que exigimos:
 |-------|------|
 | En local | `ios/scripts/lint.sh` (con `--fix` primero formatea y corrige lo automático) |
 | En Xcode | Una fase de compilación **SwiftLint** corre primero en cada build de la app |
-| En CI | El job `lint` corre el mismo script (issue #4) |
+| En CI | El job `ios` corre el mismo script como primer paso |
 
 - **SwiftLint** se instala con Homebrew: `brew install swiftlint`. Configuración: `ios/.swiftlint.yml`, con `strict: true` para que cualquier violación falle.
 - **swift-format** viene con las herramientas de Xcode (`swift format`), no hay que instalar nada. Configuración: `ios/.swift-format` (120 columnas, 4 espacios).

@@ -14,8 +14,10 @@ permissions:
   contents: read
 
 jobs:
-  lint:
-    name: lint
+  # One macOS job per run: GitHub often has no second macOS runner free, and a queued job is
+  # cancelled. Lint goes first so style errors fail fast.
+  ios:
+    name: ios
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,12 +25,6 @@ jobs:
         run: command -v swiftlint >/dev/null || brew install swiftlint
       - name: SwiftLint and swift-format
         run: ios/scripts/lint.sh
-
-  ios:
-    name: ios
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
       - name: Show Xcode
         run: xcodebuild -version
       - name: Pick an iPhone simulator

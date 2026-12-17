@@ -6,3 +6,11 @@ public protocol AccessTokenRefreshing: Sendable {
     /// or `CancellationError`.
     func refreshTokens(using refreshToken: String) async throws -> AuthTokens
 }
+
+/// Gives the access token for an API call. Implemented by `AppSecurity`.
+public protocol AccessTokenProviding: Sendable {
+    /// The current token, or a fresh one if none is in memory. Throws `AppError`.
+    func validAccessToken() async throws -> String
+    /// A new token, for when the server said the current one expired. Throws `AppError`.
+    func refreshedAccessToken() async throws -> String
+}

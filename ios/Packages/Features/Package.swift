@@ -17,6 +17,8 @@ let package = Package(
         .package(path: "../Networking"),
         .package(path: "../AppSecurity"),
         .package(path: "../DesignSystem"),
+        // Test-time only (docs/standards/dependencies, ADR-012).
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.17.0"),
     ],
     targets: [
         .target(
@@ -33,7 +35,14 @@ let package = Package(
             dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"],
             resources: [.process("Resources")]
         ),
-        .testTarget(name: "AccountsFeatureTests", dependencies: ["AccountsFeature", "Core"]),
+        .testTarget(
+            name: "AccountsFeatureTests",
+            dependencies: [
+                "AccountsFeature", "Core", "DesignSystem",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
+            exclude: ["__Snapshots__"]
+        ),
         .target(name: "TransfersFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
         .testTarget(name: "TransfersFeatureTests", dependencies: ["TransfersFeature"]),
         .target(name: "CardsFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),

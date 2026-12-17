@@ -74,6 +74,7 @@
               "en/architecture/adr/010-device-passcode-required",
               "en/architecture/adr/011-local-unlock-pin",
               "en/architecture/adr/012-snapshot-testing",
+              "en/architecture/adr/013-biometric-session-vault",
               "en/architecture/adr/template"
             ]
           },
@@ -156,6 +157,7 @@
               "es/architecture/adr/010-device-passcode-required",
               "es/architecture/adr/011-local-unlock-pin",
               "es/architecture/adr/012-snapshot-testing",
+              "es/architecture/adr/013-biometric-session-vault",
               "es/architecture/adr/template"
             ]
           },

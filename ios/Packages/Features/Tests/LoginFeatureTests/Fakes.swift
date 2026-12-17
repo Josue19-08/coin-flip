@@ -66,7 +66,9 @@ extension AuthTokens {
 
 @MainActor
 struct FlowHarness {
-    let store = SessionTokenStore(secrets: InMemorySecretStore())
+    let store: SessionTokenStore
+    /// The face in front of the phone: what reading the vault key's Face ID copy does.
+    let faceID: InMemoryBiometricKeyStore
     /// A new `UserDefaults` suite per test, like a new install.
     let suite = "LoginFeatureTests.\(UUID().uuidString)"
     let flow: SessionFlow
@@ -88,6 +90,15 @@ struct FlowHarness {
         }
         self.pins = pins
         self.time = time
+        let face: InMemoryBiometricKeyStore.Face =
+            switch biometrics.outcome {
+            case .success: .match
+            case .cancelled, .fallback: .cancel
+            case .failed: .noMatch
+            }
+        faceID = InMemoryBiometricKeyStore(face: face)
+        let store = SessionTokenStore(secrets: InMemorySecretStore(), biometricKeys: faceID)
+        self.store = store
         flow = SessionFlow(
             store: store,
             refresher: SessionRefresher(store: store, remote: refresh),
@@ -111,7 +122,9 @@ func savedSession(
 ) async throws -> FlowHarness {
     try await harness.store.save(.sample)
     if let name { try await harness.store.saveProfile(UserProfile(displayName: name)) }
-    if let pin { try await harness.pins.create(pin) }
+    if let pin { try await harness.pins.create(pin, protecting: await harness.store.currentKey()) }
+    // Like a relaunch: the vault is saved but locked until Face ID or the PIN opens it.
+    await harness.store.lock()
     await harness.flow.start()
     return harness
 }

@@ -1,6 +1,7 @@
 import AppSecurity
 import Core
 import DesignSystem
+import Foundation
 import Observation
 
 /// Creating the app PIN right after the first sign-in: type it, then type it again (ADR-011).
@@ -15,10 +16,13 @@ public final class CreatePinModel {
     /// The first entry, kept only until the second one is checked.
     private var firstEntry: String?
     private let pins: PinStore
+    private let vaultKey: @Sendable () async -> Data?
     private let onCreated: @MainActor () -> Void
 
-    init(pins: PinStore, onCreated: @escaping @MainActor () -> Void) {
+    /// `vaultKey` gives the open vault's key, which the new PIN keeps (ADR-013).
+    init(pins: PinStore, vaultKey: @escaping @Sendable () async -> Data?, onCreated: @escaping @MainActor () -> Void) {
         self.pins = pins
+        self.vaultKey = vaultKey
         self.onCreated = onCreated
     }
 
@@ -55,7 +59,7 @@ public final class CreatePinModel {
         isSaving = true
         defer { isSaving = false }
         do {
-            try await pins.create(entry)
+            try await pins.create(entry, protecting: await vaultKey())
             onCreated()
         } catch {
             self.error = AppError.unexpected.feedback
@@ -73,15 +77,15 @@ public final class PinUnlockModel {
     public let biometricKind: BiometricKind
 
     private let pins: PinStore
-    private let onCorrect: @MainActor () async -> FeedbackMessage?
+    private let onCorrect: @MainActor (String) async -> FeedbackMessage?
     private let onLockedOut: @MainActor () async -> Void
     private let onUseBiometrics: @MainActor () -> Void
 
-    /// `onCorrect` resumes the session and returns why it failed, if it did.
+    /// `onCorrect` opens the vault with the PIN, resumes the session and returns why it failed.
     init(
         pins: PinStore,
         biometricKind: BiometricKind,
-        onCorrect: @escaping @MainActor () async -> FeedbackMessage?,
+        onCorrect: @escaping @MainActor (String) async -> FeedbackMessage?,
         onLockedOut: @escaping @MainActor () async -> Void,
         onUseBiometrics: @escaping @MainActor () -> Void
     ) {
@@ -107,7 +111,7 @@ public final class PinUnlockModel {
         do {
             switch try await pins.verify(entry) {
             case .correct:
-                error = await onCorrect()
+                error = await onCorrect(entry)
             case .wrong(let attemptsLeft):
                 error = FeedbackMessage(kind: .error, text: .login("pin.error.wrong \(attemptsLeft)"))
             case .lockedOut:

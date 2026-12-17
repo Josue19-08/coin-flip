@@ -39,7 +39,7 @@ struct CompositionRoot {
             integrityNotice = IntegrityNotice(checker: DeviceIntegrity())
         #endif
         let client = APIClient(baseURL: ServerEnvironment.baseURL, session: .pinned(ServerEnvironment.pinEvaluator))
-        let store = SessionTokenStore()
+        let store = SessionTokenStore(biometricKeys: KeychainBiometricKeyStore())
         let pins = PinStore()
         let refresher = SessionRefresher(store: store, remote: RemoteAccessTokenRefresher(client: client))
         accounts = RemoteAccountsRepository(api: AuthorizedAPIClient(client: client, tokens: refresher))
@@ -54,7 +54,7 @@ struct CompositionRoot {
             pins: pins
         )
         let flow = sessionFlow
-        stepUp = StepUpController(biometrics: LocalBiometrics(), pins: pins) { await flow.lockOut() }
+        stepUp = StepUpController(biometrics: VaultBiometrics(vault: store), pins: pins) { await flow.lockOut() }
     }
 
     /// A fresh Accounts tab for each signed-in session, so nothing loaded outlives it.

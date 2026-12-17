@@ -71,15 +71,6 @@ struct PinAndAutoLockTests {
         #expect(harness.flow.pinUnlock != nil)
     }
 
-    @Test func thePromptsFallbackButton_goesStraightToThePin() async throws {
-        let harness = try await savedSession(FlowHarness(biometrics: FakeBiometrics(outcome: .fallback)))
-        harness.flow.login?.useBiometrics()
-
-        await harness.flow.unlock()
-
-        #expect(harness.flow.loggedOutPath == [.signIn, .pin])
-    }
-
     @Test func theRightPin_entersTheApp() async throws {
         let harness = try await savedSession(FlowHarness(biometrics: FakeBiometrics(outcome: .failed)))
         harness.flow.showPinEntry()

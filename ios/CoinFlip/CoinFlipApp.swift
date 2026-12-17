@@ -11,7 +11,7 @@ struct CoinFlipApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(flow: root.sessionFlow)
+            RootView(flow: root.sessionFlow, makeAccounts: root.makeAccountsFlow)
                 .integrityAlert(root.integrityNotice)
                 .stepUpHost(root.stepUp)
                 .privacyCover()

@@ -208,6 +208,12 @@ public final class SessionFlow {
         showSignIn(notice: FeedbackMessage(kind: .error, text: .login("pin.locked-out")))
     }
 
+    /// A request found the session over (the refresh token was refused): back to sign-in, saying why.
+    public func sessionDidExpire() async {
+        await signOut()
+        showSignIn(notice: AppError.sessionExpired.feedback)
+    }
+
     // MARK: Auto-lock
 
     /// The app left the foreground (inactive or background).

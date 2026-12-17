@@ -29,6 +29,7 @@ struct CompositionRoot {
     let integrityNotice: IntegrityNotice
     /// Handed to every feature that needs a confirmation before a sensitive action (E2-06).
     let stepUp: StepUpController
+    private let accounts: any AccountsRepository
 
     init() {
         #if DEBUG
@@ -40,9 +41,11 @@ struct CompositionRoot {
         let client = APIClient(baseURL: ServerEnvironment.baseURL, session: .pinned(ServerEnvironment.pinEvaluator))
         let store = SessionTokenStore()
         let pins = PinStore()
+        let refresher = SessionRefresher(store: store, remote: RemoteAccessTokenRefresher(client: client))
+        accounts = RemoteAccountsRepository(api: AuthorizedAPIClient(client: client, tokens: refresher))
         sessionFlow = SessionFlow(
             store: store,
-            refresher: SessionRefresher(store: store, remote: RemoteAccessTokenRefresher(client: client)),
+            refresher: refresher,
             launchGuard: FirstLaunchGuard(store: store, pins: pins),
             signIn: SignInUseCase(auth: RemoteAuthRepository(client: client), session: store),
             device: LocalDeviceSecurity(),
@@ -52,6 +55,12 @@ struct CompositionRoot {
         )
         let flow = sessionFlow
         stepUp = StepUpController(biometrics: LocalBiometrics(), pins: pins) { await flow.lockOut() }
+    }
+
+    /// A fresh Accounts tab for each signed-in session, so nothing loaded outlives it.
+    func makeAccountsFlow() -> AccountsFlow {
+        let flow = sessionFlow
+        return AccountsFlow(repository: accounts) { await flow.sessionDidExpire() }
     }
 }
 

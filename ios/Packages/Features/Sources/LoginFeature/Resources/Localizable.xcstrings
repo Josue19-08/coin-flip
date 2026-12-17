@@ -996,6 +996,24 @@
           }
         }
       }
+    },
+    "tab.settings": {
+      "comment": "Title of the Settings tab.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

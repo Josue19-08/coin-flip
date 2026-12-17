@@ -9,6 +9,7 @@ import SwiftUI
 /// SwiftUI keeps track of what changed (no `AnyView`).
 struct TransactionsView: View {
     @Bindable var model: TransactionsViewModel
+    @Environment(\.locale) private var locale
 
     var body: some View {
         List {
@@ -54,24 +55,31 @@ struct TransactionsView: View {
 
     // MARK: Pieces
 
+    /// One row when the chips fit; a horizontal scroll only when they do not (large text sizes).
     @ViewBuilder private var chips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Spacing.small) {
-                chip(.accounts("transactions.filter.this-month"), isOn: model.isThisMonth) {
-                    model.toggleThisMonth()
-                }
-                chip(.accounts("transactions.filter.all"), isOn: model.query.kind == nil) {
-                    model.show(kind: nil)
-                }
-                chip(.accounts("transactions.filter.income"), isOn: model.query.kind == .credit) {
-                    model.show(kind: .credit)
-                }
-                chip(.accounts("transactions.filter.expenses"), isOn: model.query.kind == .debit) {
-                    model.show(kind: .debit)
-                }
-            }
-            .padding(.vertical, 2)
+        ViewThatFits(in: .horizontal) {
+            chipRow
+            ScrollView(.horizontal, showsIndicators: false) { chipRow }
         }
+    }
+
+    @ViewBuilder private var chipRow: some View {
+        HStack(spacing: Spacing.small) {
+            chip(.accounts("transactions.filter.this-month"), isOn: model.isThisMonth) {
+                model.toggleThisMonth()
+            }
+            chip(.accounts("transactions.filter.all"), isOn: model.query.kind == nil) {
+                model.show(kind: nil)
+            }
+            chip(.accounts("transactions.filter.income"), isOn: model.query.kind == .credit) {
+                model.show(kind: .credit)
+            }
+            chip(.accounts("transactions.filter.expenses"), isOn: model.query.kind == .debit) {
+                model.show(kind: .debit)
+            }
+        }
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -82,8 +90,16 @@ struct TransactionsView: View {
                 .padding(.horizontal, 14)
                 .frame(minHeight: 34)
                 .foregroundStyle(isOn ? Color.onAction : Color.ink)
-                .background(isOn ? Color.action : Color.surface, in: Capsule())
-                .overlay(Capsule().strokeBorder(isOn ? Color.clear : Color.line))
+                .background {
+                    // The 1 pt border is a filled capsule behind a slightly smaller one, not a
+                    // stroke: snapshot rendering draws stray lines beside stroked capsules.
+                    Capsule()
+                        .fill(isOn ? Color.action : Color.line)
+                        .overlay {
+                            if !isOn { Capsule().fill(Color.surface).padding(1) }
+                        }
+                }
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -172,16 +188,17 @@ struct TransactionsView: View {
     // MARK: Formatting
 
     private func signed(_ amount: Decimal) -> String {
-        let text = abs(amount).formatted(.currency(code: model.account.currency))
+        let text = abs(amount).formatted(.currency(code: model.account.currency).locale(locale))
         return amount < 0 ? "−\(text)" : "+\(text)"
     }
 
     private func dayTitle(_ day: Date) -> LocalizedStringResource {
-        let calendar = Calendar.current
+        let calendar = model.calendar
         if calendar.isDateInToday(day) { return .accounts("transactions.today") }
         if calendar.isDateInYesterday(day) { return .accounts("transactions.yesterday") }
-        return LocalizedStringResource(
-            stringLiteral: day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+        var style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+        style = style.weekday(.abbreviated).day().month(.abbreviated)
+        return LocalizedStringResource(stringLiteral: day.formatted(style))
     }
 
     private func kindTitle(_ kind: Core.Transaction.Kind) -> LocalizedStringResource {

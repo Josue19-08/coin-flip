@@ -15,7 +15,8 @@ public final class TransactionsViewModel {
     public private(set) var paginator: Paginator<Transaction>
 
     private let repository: any AccountsRepository
-    private let calendar: Calendar
+    /// Days are cut in this calendar's time zone.
+    let calendar: Calendar
     private let now: @Sendable () -> Date
     private let onSessionExpired: @MainActor () async -> Void
 

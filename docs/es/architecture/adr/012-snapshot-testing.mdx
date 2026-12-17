@@ -1,0 +1,30 @@
+---
+title: "ADR-012: Librería de pruebas de snapshot"
+description: "Por qué las pruebas de iOS usan swift-snapshot-testing, y cómo."
+---
+
+- **Estado:** aceptada
+- **Fecha:** 2026-12-17
+
+## Contexto
+E3-07 pide pruebas de snapshot de las pantallas de cuentas y movimientos que fallen ante cualquier cambio de interfaz. La [política de dependencias](/es/standards/dependencies) ya nombra `swift-snapshot-testing` como la única librería de terceros aprobada en iOS, solo para pruebas, y pide una ADR antes de añadirla.
+
+## Opciones consideradas
+1. **`swift-snapshot-testing`** (Point-Free, MIT) — dibuja una vista en una imagen y la compara con una referencia guardada en el repositorio; mantenida activamente; funciona con SwiftUI, UIKit y Swift Testing.
+2. **Comparación propia** con `ImageRenderer` — sin dependencia, pero grabar, generar imágenes de diferencias y la tolerancia serían nuestras de construir y mantener.
+3. **Solo pruebas de UI (XCUITest)** — sin dependencia, pero lentas, inestables y ciegas a cambios visuales pequeños.
+
+## Decisión
+Opción 1.
+- Se añade al paquete `Features` y se enlaza **solo a los targets de pruebas**; la app nunca la enlaza. Versión resuelta desde `1.17.0` y fijada en el `Package.resolved` del repositorio.
+- Las referencias viven en `__Snapshots__/` junto a cada archivo de pruebas y se suben al repositorio.
+- Las referencias se graban en el **simulador iPhone 17 Pro con iOS 26.5**, el mismo que usa el CI (su selector de simulador lo prefiere).
+- Los snapshots son deterministas: dispositivo fijo (diseño de iPhone 13), idioma `en_US`, calendario UTC, apariencia clara y oscura fijadas explícitamente, datos fijos de fakes y animaciones apagadas.
+- Una tolerancia pequeña (`precision: 0.99`, `perceptualPrecision: 0.98`) absorbe diferencias de suavizado de texto entre el simulador local y el de CI.
+- Un cambio de interfaz a propósito regraba las referencias (`record: .all` una vez) y las imágenes nuevas se revisan en el PR.
+
+## Consecuencias
+- (+) Las regresiones visuales de cada estado de pantalla fallan en milisegundos, sin abrir la app.
+- (+) Las imágenes de referencia sirven también como capturas actualizadas de cada estado.
+- (−) Un paquete más que actualizar (Dependabot no cubre SwiftPM; se revisa a mano junto con las demás actualizaciones).
+- (−) Las referencias dependen de la versión de iOS del simulador; una actualización de la imagen de CI puede obligar a regrabar.

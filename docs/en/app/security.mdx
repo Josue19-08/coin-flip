@@ -22,7 +22,7 @@ description: "Approved security baseline: each MASVS category mapped to controls
 
 - Access token: short lifetime (15 min). Refresh token in Keychain.
 - Lock after **30 s in background** or **5 min without interaction**; unlock with Face ID, then PIN.
-- With a saved session the app opens on the sign-in screen, which offers Face ID next to the password. Face ID opens the unlock screen and its prompt starts at once; if it does not get in, the app PIN is offered. A password sign-in replaces the saved session; signing out from the app removes it.
+- With a saved session the app opens on the sign-in screen, which offers Face ID next to the password. Face ID opens the unlock screen and its prompt starts at once; if it does not get in, the app PIN is offered. A password sign-in replaces the saved session. Signing out keeps the account remembered for Face ID; "Forget this iPhone" removes it ([ADR-013](/en/architecture/adr/013-biometric-session-vault)).
 - Three failed unlocks: sign out and clear local data.
 - App PIN: 6 digits, created right after the first sign-in, stored as a salted PBKDF2 hash in the Keychain ([ADR-011](/en/architecture/adr/011-local-unlock-pin)).
 

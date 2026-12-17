@@ -1,0 +1,33 @@
+---
+title: "ADR-013: Bóveda de la sesión atada a Face ID y al PIN"
+description: "Cómo se guarda la sesión para que solo la cara o el PIN del dueño puedan abrirla, y qué conserva cerrar sesión."
+---
+
+- **Estado:** aceptada (actualiza [ADR-011](/es/architecture/adr/011-local-unlock-pin))
+- **Fecha:** 2026-12-17
+
+## Contexto
+La ADR-011 desbloquea con `LAContext.evaluatePolicy`: iOS devuelve un Bool y la app decide. En un teléfono con jailbreak ese Bool se puede forzar con hooking. Además, el responsable del proyecto decidió que **cerrar sesión deja la cuenta recordada** en el dispositivo, para que Face ID siga funcionando en la pantalla de inicio de sesión, como en las apps bancarias. Por eso una credencial que queda en el dispositivo después de cerrar sesión solo debe poder usarse con la cara o el PIN del dueño.
+
+## Opciones consideradas
+1. **Refresh token en un elemento del Keychain con `SecAccessControl(.biometryCurrentSet)`** — fuerte para Face ID, pero el PIN no puede abrirlo, y cada renovación del token (cada 15 min) pediría la cara.
+2. **Cifrado de sobre** — el refresh token se cifra con una llave aleatoria de la bóveda; esa llave se guarda dos veces: en un elemento del Keychain protegido con biometría y cifrada con una llave derivada del PIN. Al desbloquear, la llave queda en memoria durante la sesión.
+3. **Mantener `evaluatePolicy` y borrar todo al cerrar sesión** — simple, pero no permite recordar la cuenta, y el Bool sigue siendo falsificable.
+
+## Decisión
+Opción 2.
+- **Token cifrado:** el refresh token se cifra con AES-GCM (CryptoKit) usando una llave aleatoria de 256 bits. La caja cifrada es un elemento normal del Keychain (`WhenPasscodeSetThisDeviceOnly`). Sin la llave no se puede leer.
+- **Copia de la llave para Face ID:** un elemento del Keychain con `SecAccessControl` `.biometryCurrentSet`. Al leerlo, iOS pide Face ID; el Secure Enclave solo lo entrega tras una cara válida. Ningún Bool decide. Si se registra otra cara, queda invalidado: la app borra la bóveda y pide la contraseña.
+- **Copia de la llave para el PIN:** la llave cifrada con AES-GCM con una llave derivada del PIN (PBKDF2-HMAC-SHA256, salt propio, 210.000 iteraciones). El hash del PIN y el límite de tres intentos de la ADR-011 siguen vigentes.
+- **Durante la sesión** la llave y el token de acceso viven solo en memoria; renovar el token lo vuelve a cifrar sin pedir la cara otra vez.
+- **Cerrar sesión** borra la memoria (llave, token de acceso, datos cargados) y muestra el inicio de sesión con Face ID: la cuenta queda recordada.
+- **Olvidar este iPhone** (Ajustes), tres PIN incorrectos, un refresh token rechazado y el primer arranque tras reinstalar borran todo: token cifrado, las dos copias de la llave, el PIN y el perfil.
+- **Entrar con contraseña** crea una bóveda nueva con una llave nueva (puede ser otra persona) y pide un PIN nuevo.
+- **La confirmación reforzada** (E2-06) también lee la copia de Face ID, así que es igual de difícil de falsificar.
+
+## Consecuencias
+- (+) Face ID ya no se puede saltar forzando un Bool: sin la cara o el PIN no hay llave ni sesión.
+- (+) Un solo aviso por desbloqueo; las renovaciones durante la sesión son silenciosas.
+- (+) Coincide con lo que los usuarios esperan de una app bancaria: cerrar sesión y volver a entrar con Face ID.
+- (−) Más piezas (dos copias de la llave, cifrar en cada renovación); cubiertas con pruebas unitarias y un almacén biométrico falso.
+- (−) El camino de Face ID solo se puede comprobar en un dispositivo real; la prueba del simulador usa el falso.

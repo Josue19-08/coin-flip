@@ -1,0 +1,33 @@
+---
+title: "ADR-013: Session vault bound to Face ID and the PIN"
+description: "How the saved session is kept so only the owner's face or PIN can open it, and what signing out keeps."
+---
+
+- **Status:** accepted (updates [ADR-011](/en/architecture/adr/011-local-unlock-pin))
+- **Date:** 2026-12-17
+
+## Context
+ADR-011 unlocks with `LAContext.evaluatePolicy`: iOS returns a Bool and the app decides. On a jailbroken phone that Bool can be forced by hooking. The maintainer also decided that **signing out keeps the account remembered** on the device, so Face ID still works on the sign-in screen, as banking apps do. A credential left on the device after sign-out must therefore be usable only with the owner's face or PIN.
+
+## Options considered
+1. **Refresh token in a Keychain item with `SecAccessControl(.biometryCurrentSet)`** — strong for Face ID, but the PIN cannot open it, and every token refresh (each 15 min) would prompt for the face.
+2. **Envelope encryption** — the refresh token is sealed with a random vault key; the vault key is stored twice: in a biometry-protected Keychain item and wrapped with a key derived from the PIN. Unlocking puts the vault key in memory for the session.
+3. **Keep `evaluatePolicy` and wipe on sign-out** — simple, but the remembered account would not be possible, and the Bool stays fakeable.
+
+## Decision
+Option 2.
+- **Sealed token:** the refresh token is sealed with AES-GCM (CryptoKit) using a 256-bit random vault key. The sealed box is a normal Keychain item (`WhenPasscodeSetThisDeviceOnly`). Without the vault key it is unreadable.
+- **Face ID copy of the key:** a Keychain item with `SecAccessControl` `.biometryCurrentSet`. Reading it makes iOS ask for Face ID; the Secure Enclave releases it only after a real match. No Bool decides. Enrolling a new face invalidates it: the app wipes the vault and asks for the password.
+- **PIN copy of the key:** the vault key sealed with AES-GCM under a key derived from the PIN (PBKDF2-HMAC-SHA256, own salt, 210,000 iterations). The PIN hash and the three-attempt limit of ADR-011 still apply.
+- **During the session** the vault key and the access token live only in memory; refreshing the token reseals it without asking for the face again.
+- **Sign out** clears memory (vault key, access token, loaded data) and shows the sign-in screen with Face ID: the account stays remembered.
+- **Forget this iPhone** (Settings), three wrong PINs, a refused refresh token and the first launch after a reinstall delete everything: sealed token, both key copies, PIN and profile.
+- **A password sign-in** starts a new vault with a new key (it may be a different person) and asks for a new PIN.
+- **Step-up confirmation** (E2-06) reads the Face ID copy too, so it is just as hard to fake.
+
+## Consequences
+- (+) Face ID can no longer be bypassed by hooking a Bool: without the face or the PIN there is no key and no session.
+- (+) One prompt per unlock; refreshes in the session are silent.
+- (+) Matches what users expect from banking apps: sign out, then back in with Face ID.
+- (−) More moving parts (two key copies, sealing on every refresh); covered by unit tests with a fake biometric key store.
+- (−) The Face ID path can only be checked on a real device; the simulator test uses the fake.

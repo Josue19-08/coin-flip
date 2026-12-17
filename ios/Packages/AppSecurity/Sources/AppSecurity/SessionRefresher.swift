@@ -6,7 +6,7 @@ import Core
 /// `refreshedAccessToken()`; the first one starts the refresh and keeps the running `Task`,
 /// the rest wait for that same `Task`. The server is asked once, which matters because it rotates
 /// the refresh token: a second refresh with the same token would end the session.
-public actor SessionRefresher {
+public actor SessionRefresher: AccessTokenProviding {
     private let store: any TokenStore
     private let remote: any AccessTokenRefreshing
     /// The refresh that is running right now, if any.
@@ -15,6 +15,12 @@ public actor SessionRefresher {
     public init(store: any TokenStore, remote: any AccessTokenRefreshing) {
         self.store = store
         self.remote = remote
+    }
+
+    /// The access token in memory, or a refreshed one after a relaunch.
+    public func validAccessToken() async throws -> String {
+        if let current = await store.accessToken() { return current }
+        return try await refreshedAccessToken()
     }
 
     /// The new access token. Throws `AppError.sessionExpired` when the user must sign in again;

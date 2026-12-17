@@ -106,13 +106,15 @@ struct SessionFlowTests {
         #expect(harness.flow.loggedOutPath == [.signIn])
     }
 
-    @Test func whenTheSessionExpired_faceIDGoesBackToTheWelcomeScreen() async throws {
+    @Test func whenTheSessionExpired_faceIDGoesToSignInAndSaysWhy() async throws {
         let harness = try await savedSession(FlowHarness(refresh: FakeRefresh(result: .failure(.sessionExpired))))
         harness.flow.login?.useBiometrics()
 
         await harness.flow.unlock()
 
-        #expect(harness.flow.loggedOutPath.isEmpty)
+        #expect(harness.flow.loggedOutPath == [.signIn])
+        #expect(harness.flow.login?.error == AppError.sessionExpired.feedback)
+        #expect(harness.flow.login?.biometricKind == BiometricKind.none)
         #expect(!harness.flow.hasSavedSession)
         #expect(try await harness.store.refreshToken() == nil)
     }

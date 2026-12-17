@@ -192,7 +192,8 @@ public final class SessionFlow {
             Task { await refreshProfile() }
             return nil
         } catch AppError.sessionExpired {
-            await signOut()
+            // The server no longer knows this session (it expired, or the mock restarted).
+            await sessionDidExpire()
             return nil
         } catch let error as AppError {
             return error.feedback

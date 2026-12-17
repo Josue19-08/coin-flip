@@ -76,7 +76,7 @@ struct AccountsSnapshotTests {
     // MARK: Accounts
 
     private func accountsScreen(_ state: ViewState<AccountsSummary>) -> some View {
-        AccountsView(model: AccountsViewModel(state: state), animated: false) { _ in }
+        AccountsView(model: AccountsViewModel(state: state)) { _ in }
     }
 
     @Test func accountsLoaded() {

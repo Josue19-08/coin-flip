@@ -35,8 +35,6 @@ public struct AccountsTab: View {
 /// The dashboard ("06 · Cuentas"): total balance and one card per account.
 struct AccountsView: View {
     let model: AccountsViewModel
-    /// Off in snapshot tests, which capture the first frame.
-    var animated = true
     let onSelect: (Account) -> Void
     @Environment(\.locale) private var locale
 
@@ -62,7 +60,7 @@ struct AccountsView: View {
     @ViewBuilder private var content: some View {
         switch model.state {
         case .idle, .loading:
-            AccountsLoadingView(animated: animated)
+            AccountsLoadingView()
         case .loaded(let summary):
             VStack(spacing: Spacing.small + 4) {
                 totalHeader(summary)
@@ -175,13 +173,10 @@ struct AccountCard: View {
 
 /// "20 · Cargando": the logo, a line of text and grey blocks shaped like the content.
 struct AccountsLoadingView: View {
-    /// Off in snapshot tests, which capture the first frame.
-    var animated = true
-
     var body: some View {
         VStack(spacing: Spacing.medium - 2) {
             HStack(spacing: 10) {
-                CoinFlipLogo(height: 34, showsWordmark: false, animated: animated)
+                CoinFlipLoader(size: 34)
                 Text(LocalizedStringResource.accounts("accounts.loading"))
                     .font(.text(14, weight: .semibold))
                     .foregroundStyle(Color.ink.opacity(0.8))

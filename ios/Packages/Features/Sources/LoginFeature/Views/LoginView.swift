@@ -132,7 +132,7 @@ struct LoginView: View {
         } label: {
             Group {
                 if model.isSubmitting {
-                    ProgressView().tint(Color.onAction)
+                    CoinFlipLoader(size: 24, foreground: .onAction)
                 } else {
                     Text(LocalizedStringResource.login("login.submit"))
                         .font(.text(17, weight: .bold))

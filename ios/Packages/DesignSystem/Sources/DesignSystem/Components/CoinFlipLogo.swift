@@ -10,6 +10,8 @@ public struct CoinFlipLogo: View {
     private let foreground: Color
     private let showsWordmark: Bool
     private let animated: Bool
+    /// Set by `CoinFlipLoader`, which drives the coin itself.
+    private let externalTurns: Double?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var settled = false
@@ -34,6 +36,16 @@ public struct CoinFlipLogo: View {
         self.foreground = foreground
         self.showsWordmark = showsWordmark
         self.animated = animated
+        externalTurns = nil
+    }
+
+    /// A still logo whose coin is turned `coinTurns` times; animating that value flips it.
+    init(height: CGFloat, foreground: Color, showsWordmark: Bool, coinTurns: Double) {
+        self.height = height
+        self.foreground = foreground
+        self.showsWordmark = showsWordmark
+        animated = false
+        externalTurns = coinTurns
     }
 
     public var body: some View {
@@ -68,7 +80,7 @@ public struct CoinFlipLogo: View {
                 .frame(width: width * Coin.size.width, height: height * Coin.size.height)
                 // A coin flipping over its long axis, slightly tilted like the artwork.
                 .rotation3DEffect(
-                    .degrees(coinTurns * 360),
+                    .degrees((externalTurns ?? coinTurns) * 360),
                     axis: (x: 1, y: 0.35, z: 0),
                     perspective: 0.45
                 )

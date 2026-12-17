@@ -148,7 +148,7 @@ struct TransactionsView: View {
     @ViewBuilder private var footer: some View {
         if model.paginator.isLoading {
             HStack(spacing: Spacing.small) {
-                ProgressView()
+                CoinFlipLoader(size: 20)
                 Text(LocalizedStringResource.accounts("transactions.loading-more"))
             }
             .font(.text(12))

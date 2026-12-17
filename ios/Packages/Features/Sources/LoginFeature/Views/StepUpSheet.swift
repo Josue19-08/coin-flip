@@ -25,6 +25,7 @@ private struct StepUpPinSheet: View {
     let controller: StepUpController
     let request: StepUpPinRequest
     @State private var input = PinInput(length: PinStore.length)
+    @State private var isChecking = false
 
     var body: some View {
         PinLayout(
@@ -32,6 +33,7 @@ private struct StepUpPinSheet: View {
             subtitle: Text(verbatim: request.reason),
             input: input,
             error: request.attemptsLeft.map { FeedbackMessage(kind: .error, text: .login("pin.error.wrong \($0)")) },
+            isBusy: isChecking,
             onKey: press,
             footer: { EmptyView() }
         )
@@ -46,6 +48,10 @@ private struct StepUpPinSheet: View {
         guard input.apply(key) else { return }
         let pin = input.value
         input.clear()
-        Task { await controller.submitPin(pin) }
+        isChecking = true
+        Task {
+            await controller.submitPin(pin)
+            isChecking = false
+        }
     }
 }

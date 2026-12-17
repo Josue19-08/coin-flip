@@ -73,7 +73,8 @@ struct UnlockView: View {
         }
     }
 
-    /// While the system prompt is up, a hint; after a failure, why.
+    /// While Face ID and the session are on their way, the coin flips with a hint; after a
+    /// failure, why.
     @ViewBuilder private var status: some View {
         if let error = flow.unlockError {
             Text(error.text)
@@ -81,9 +82,12 @@ struct UnlockView: View {
                 .foregroundStyle(Color.danger)
                 .multilineTextAlignment(.center)
         } else if !flow.unlockAttemptFailed {
-            Text(LocalizedStringResource.login("locked.look-at-iphone"))
-                .font(.text(14))
-                .foregroundStyle(Color.muted)
+            VStack(spacing: Spacing.small + 4) {
+                CoinFlipLoader(size: 28)
+                Text(LocalizedStringResource.login("locked.look-at-iphone"))
+                    .font(.text(14))
+                    .foregroundStyle(Color.muted)
+            }
         }
     }
 }

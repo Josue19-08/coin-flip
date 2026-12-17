@@ -10,6 +10,8 @@ struct PinLayout<Footer: View>: View {
     let subtitle: Text
     let input: PinInput
     let error: FeedbackMessage?
+    /// The PIN is being checked or saved: the coin flips where messages go.
+    var isBusy = false
     var biometricKind: BiometricKind = .none
     let onKey: (PinKey) -> Void
     @ViewBuilder var footer: Footer
@@ -30,7 +32,9 @@ struct PinLayout<Footer: View>: View {
             PinDots(count: input.count, length: input.length, isError: error != nil)
                 .padding(.top, Spacing.extraLarge)
             Group {
-                if let error {
+                if isBusy {
+                    CoinFlipLoader(size: 24)
+                } else if let error {
                     Text(error.text)
                         .font(.text(13, weight: .semibold))
                         .foregroundStyle(Color.danger)
@@ -85,6 +89,7 @@ public struct CreatePinView: View {
             subtitle: Text(model.isConfirming ? .login("pin.confirm.subtitle") : .login("pin.create.subtitle")),
             input: model.input,
             error: model.error,
+            isBusy: model.isSaving,
             onKey: { key in Task { await model.press(key) } },
             footer: { EmptyView() }
         )
@@ -102,6 +107,7 @@ struct PinEntryView: View {
             subtitle: Text(LocalizedStringResource.login("pin.enter.subtitle")),
             input: model.input,
             error: model.error,
+            isBusy: model.isChecking,
             biometricKind: model.biometricKind,
             onKey: { key in Task { await model.press(key) } },
             footer: {

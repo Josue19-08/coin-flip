@@ -42,6 +42,8 @@ public final class SessionFlow {
     /// Set when the last Face ID attempt did not get in; the unlock screen then offers a way out.
     public private(set) var unlockAttemptFailed = false
     public private(set) var unlockError: FeedbackMessage?
+    /// Face ID or the PIN passed and the session is being opened with the server.
+    public private(set) var isOpeningSession = false
     /// The sensor on this device. Read again before each use.
     public private(set) var biometricKind: BiometricKind = .none
     /// Who is signed in, kept from the last time the server said so. Used in greetings.
@@ -200,6 +202,8 @@ public final class SessionFlow {
 
     /// After Face ID or the PIN: gets a fresh access token and enters. Returns why it could not.
     func resumeSession() async -> FeedbackMessage? {
+        isOpeningSession = true
+        defer { isOpeningSession = false }
         do {
             _ = try await refresher.refreshedAccessToken()
             enterApp()

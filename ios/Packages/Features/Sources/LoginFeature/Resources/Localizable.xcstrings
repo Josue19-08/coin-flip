@@ -1014,6 +1014,60 @@
           }
         }
       }
+    },
+    "session.forget-device": {
+      "comment": "Button that removes the remembered account from this iPhone.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget this iPhone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olvidar este iPhone"
+          }
+        }
+      }
+    },
+    "session.forget-device.footnote": {
+      "comment": "Explains what forgetting this iPhone does.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removes your saved session, PIN and Face ID access from this iPhone. You will sign in with your password."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borra de este iPhone tu sesión guardada, tu PIN y el acceso con Face ID. Entrarás con tu contraseña."
+          }
+        }
+      }
+    },
+    "locked.biometrics-changed": {
+      "comment": "Shown when Face ID changed in Settings and the session was removed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID changed on this iPhone. Sign in with your password to use it again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID cambió en este iPhone. Inicia sesión con tu contraseña para volver a usarlo."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

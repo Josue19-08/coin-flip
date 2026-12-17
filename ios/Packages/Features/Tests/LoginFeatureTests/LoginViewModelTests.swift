@@ -11,7 +11,7 @@ struct LoginViewModelTests {
         device: FakeDevice = FakeDevice(),
         onSignedIn: @escaping @MainActor () -> Void = {}
     ) -> LoginViewModel {
-        let store = SessionTokenStore(secrets: InMemorySecretStore())
+        let store = SessionTokenStore(secrets: InMemorySecretStore(), biometricKeys: InMemoryBiometricKeyStore())
         return LoginViewModel(signIn: SignInUseCase(auth: auth, session: store), device: device, onSignedIn: onSignedIn)
     }
 

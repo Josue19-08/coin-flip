@@ -56,7 +56,7 @@ public final class SessionFlow {
     static let backgroundLockDelay: TimeInterval = 30
     static let idleLockDelay: TimeInterval = 5 * 60
 
-    private let store: any TokenStore
+    private let store: SessionTokenStore
     private let refresher: SessionRefresher
     private let launchGuard: FirstLaunchGuard
     private let signIn: SignInUseCase
@@ -69,7 +69,7 @@ public final class SessionFlow {
     private var lastInteraction: Date
 
     public init(
-        store: any TokenStore,
+        store: SessionTokenStore,
         refresher: SessionRefresher,
         launchGuard: FirstLaunchGuard,
         signIn: SignInUseCase,
@@ -94,7 +94,7 @@ public final class SessionFlow {
     /// Called once by the splash: the welcome screen, or the sign-in screen if a session is saved.
     public func start() async {
         try? await launchGuard.clearLeftoversIfFirstLaunch()
-        hasSavedSession = (try? await store.refreshToken()) != nil
+        hasSavedSession = (try? await store.hasSession()) ?? false
         profile = hasSavedSession ? try? await store.profile() : nil
         hasPin = (try? await pins.hasPin()) ?? false
         route = .loggedOut
@@ -137,20 +137,21 @@ public final class SessionFlow {
         pinUnlock = PinUnlockModel(
             pins: pins,
             biometricKind: biometrics.availableKind(),
-            onCorrect: { [weak self] in await self?.resumeSession() },
+            onCorrect: { [weak self] pin in await self?.openWithPin(pin) },
             onLockedOut: { [weak self] in await self?.lockOut() },
             onUseBiometrics: { [weak self] in self?.showUnlock() }
         )
         loggedOutPath = [.signIn, .pin]
     }
 
-    /// "Forgot your PIN?": signs out, so the password and a new PIN are needed.
+    /// "Forgot your PIN?": forgets this iPhone, so the password and a new PIN are needed.
     public func forgotPin() async {
-        await signOut()
+        await forgetDevice()
         showSignIn()
     }
 
-    /// Asks for Face ID (or Touch ID), then resumes the saved session with a fresh access token.
+    /// Asks for Face ID by reading the vault key's biometric copy (ADR-013), then resumes the
+    /// saved session with a fresh access token.
     public func unlock() async {
         guard hasSavedSession, !isUnlocking else { return }
         isUnlocking = true
@@ -163,25 +164,38 @@ public final class SessionFlow {
             return
         }
         let reason = String(localized: LocalizedStringResource.login("locked.reason"))
-        let usePin = hasPin ? String(localized: LocalizedStringResource.login("locked.use-pin")) : nil
-        switch await biometrics.authenticate(reason: reason, fallbackTitle: usePin) {
-        case .success:
+        switch await store.unlockWithBiometrics(reason: reason) {
+        case .unlocked:
             break
-        case .fallback where hasPin:
-            showPinEntry()
-            return
-        case .cancelled, .fallback:
+        case .cancelled:
             unlockAttemptFailed = true
             return
         case .failed:
             unlockAttemptFailed = true
             unlockError = FeedbackMessage(kind: .error, text: .login("locked.biometrics-failed"))
             return
+        case .invalidated:
+            // A face was added or removed in Settings: the saved session can no longer be opened.
+            await forgetDevice()
+            showSignIn(notice: FeedbackMessage(kind: .info, text: .login("locked.biometrics-changed")))
+            return
         }
         if let failure = await resumeSession() {
             unlockAttemptFailed = true
             unlockError = failure
         }
+    }
+
+    /// The right PIN opens the vault with the key it keeps. A PIN that keeps no key (made before
+    /// ADR-013) or a key that no longer fits means the password is needed.
+    func openWithPin(_ pin: String) async -> FeedbackMessage? {
+        guard let key = try? await pins.vaultKey(unlockedBy: pin), (try? await store.unlock(withKey: key)) != nil
+        else {
+            await forgetDevice()
+            showSignIn(notice: AppError.sessionExpired.feedback)
+            return nil
+        }
+        return await resumeSession()
     }
 
     /// After Face ID or the PIN: gets a fresh access token and enters. Returns why it could not.
@@ -205,13 +219,13 @@ public final class SessionFlow {
     /// The third wrong PIN (here or in a step-up confirmation): everything local goes, and the
     /// sign-in screen says why.
     public func lockOut() async {
-        await signOut()
+        await forgetDevice()
         showSignIn(notice: FeedbackMessage(kind: .error, text: .login("pin.locked-out")))
     }
 
     /// A request found the session over (the refresh token was refused): back to sign-in, saying why.
     public func sessionDidExpire() async {
-        await signOut()
+        await forgetDevice()
         showSignIn(notice: AppError.sessionExpired.feedback)
     }
 
@@ -246,14 +260,28 @@ public final class SessionFlow {
 
     /// Back to the sign-in screen; the saved session stays for Face ID or the PIN.
     func lock() {
+        Task { await store.lock() }
         pinUnlock = nil
         unlockError = nil
         route = .loggedOut
         showSignIn()
     }
 
-    /// Wipes the tokens and everything kept in memory, then shows the welcome screen.
+    /// "Sign out": ends the session but keeps the account remembered on this iPhone (ADR-013).
+    /// The vault key, the access token and loaded data go; Face ID and the PIN still open it.
     public func signOut() async {
+        await store.lock()
+        pinCreation = nil
+        pinUnlock = nil
+        unlockError = nil
+        unlockAttemptFailed = false
+        route = .loggedOut
+        showSignIn()
+    }
+
+    /// "Forget this iPhone", a lockout or a refused session: wipes the vault, both key copies,
+    /// the PIN and the profile, then shows the welcome screen.
+    public func forgetDevice() async {
         try? await store.clear()
         try? await pins.remove()
         hasPin = false
@@ -279,10 +307,10 @@ public final class SessionFlow {
     }
 
     /// A password sign-in may be someone else: the old PIN goes and a new one is created.
+    /// A password sign-in started a new vault (it may be someone else): a new PIN must keep its key.
     private func didSignIn() {
         hasSavedSession = true
         hasPin = false
-        Task { try? await pins.remove() }
         enterApp()
         Task { await refreshProfile() }
     }
@@ -296,7 +324,12 @@ public final class SessionFlow {
         if hasPin {
             route = .ready
         } else {
-            pinCreation = CreatePinModel(pins: pins) { [weak self] in self?.didCreatePin() }
+            let store = store
+            pinCreation = CreatePinModel(
+                pins: pins,
+                vaultKey: { await store.currentKey() },
+                onCreated: { [weak self] in self?.didCreatePin() }
+            )
             route = .creatingPin
         }
     }

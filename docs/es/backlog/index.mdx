@@ -46,6 +46,7 @@ description: "9 épicas y 61 historias con dependencias y criterios de aceptaci�
 | E2-04 | iOS | Bloqueo de la app: 30 s en segundo plano o 5 min sin uso, tres fallos borran datos locales | E2-01, E2-03 | Reglas de tiempo y borrado cubiertas por pruebas unitarias | RF-02 |
 | E2-05 | iOS | Pantalla de privacidad en el selector de apps y aviso de jailbreak/depurador | E2-04 | Contenido oculto en el selector; detector falso en pruebas; avisa, nunca bloquea | RF-02 |
 | E2-06 | iOS | Confirmación reforzada reutilizable (Face ID y luego PIN) | E2-01, E2-02 | Cualquier feature puede pedirla; pruebas de cada camino | RF-02, RF-05 |
+| E2-07 | iOS | Atar el refresh token a la biometría en el Keychain (`SecAccessControl`, `.biometryCurrentSet`) | E2-01, E2-03 | Ningún Bool decide el desbloqueo; un solo aviso por sesión; una cara nueva invalida la sesión | RF-02 |
 
 ## E3 · Cuentas y movimientos
 

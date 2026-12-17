@@ -1,0 +1,30 @@
+---
+title: "ADR-012: Snapshot testing library"
+description: "Why the iOS tests use swift-snapshot-testing, and how."
+---
+
+- **Status:** accepted
+- **Date:** 2026-12-17
+
+## Context
+E3-07 asks for snapshot tests of the accounts and transactions screens that fail on any UI change. The [dependency policy](/en/standards/dependencies) already names `swift-snapshot-testing` as the only approved iOS third-party library, test-time only, and asks for an ADR before it is added.
+
+## Options considered
+1. **`swift-snapshot-testing`** (Point-Free, MIT) — renders a view to an image and compares it with a committed reference; actively maintained; works with SwiftUI and UIKit and with Swift Testing.
+2. **Hand-written comparison** with `ImageRenderer` — no dependency, but recording, diff images and tolerance would all be ours to build and maintain.
+3. **Only UI tests (XCUITest)** — no dependency, but slow, flaky and blind to small visual changes.
+
+## Decision
+Option 1.
+- Added to the `Features` package and linked **only to test targets**; the app never links it. Version resolved from `1.17.0` and pinned in the committed `Package.resolved`.
+- References live in `__Snapshots__/` next to each test file and are committed.
+- References are recorded on the **iPhone 17 Pro simulator with iOS 26.5**, the one CI uses (its simulator picker prefers it).
+- Snapshots are deterministic: fixed device (iPhone 13 layout), `en_US` locale, UTC calendar, light and dark appearance set explicitly, fixed data from fakes, animations off.
+- A small tolerance (`precision: 0.99`, `perceptualPrecision: 0.98`) absorbs text antialiasing differences between the local and CI simulators.
+- An intended UI change re-records the references (`record: .all` once) and the new images are reviewed in the PR.
+
+## Consequences
+- (+) Visual regressions in each screen state fail in milliseconds, without launching the app.
+- (+) The reference images double as up-to-date screenshots of every state.
+- (−) One more package to update (Dependabot does not cover SwiftPM; it is checked by hand with the other updates).
+- (−) References depend on the simulator's iOS version; a CI image update can require re-recording.

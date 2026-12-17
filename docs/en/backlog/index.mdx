@@ -46,6 +46,7 @@ description: "9 epics and 61 stories with dependencies and acceptance criteria."
 | E2-04 | iOS | App lock: 30 s in background or 5 min idle, three failures wipe local data | E2-01, E2-03 | Time rules and wipe covered by unit tests | RF-02 |
 | E2-05 | iOS | App switcher privacy screen and jailbreak/debugger warning | E2-04 | Content hidden in the switcher; detector faked in tests; warns, never blocks | RF-02 |
 | E2-06 | iOS | Reusable step-up confirmation (Face ID then PIN) | E2-01, E2-02 | Any feature can request it; tests for each path | RF-02, RF-05 |
+| E2-07 | iOS | Bind the refresh token to biometrics in the Keychain (`SecAccessControl`, `.biometryCurrentSet`) | E2-01, E2-03 | No Bool decides the unlock; one prompt per session; a new face invalidates the session | RF-02 |
 
 ## E3 · Accounts and movements
 

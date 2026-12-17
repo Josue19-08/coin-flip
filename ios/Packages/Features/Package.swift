@@ -28,7 +28,11 @@ let package = Package(
         ),
         .testTarget(
             name: "LoginFeatureTests",
-            dependencies: ["LoginFeature", "Core", "AppSecurity", "DesignSystem"]
+            dependencies: [
+                "LoginFeature", "Core", "AppSecurity", "DesignSystem",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
+            exclude: ["__Snapshots__"]
         ),
         .target(
             name: "AccountsFeature",

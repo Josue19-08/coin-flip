@@ -17,9 +17,12 @@ private actor SpySessionStore: SessionStore {
 
     init(failing: Bool = false) { self.failing = failing }
 
-    func save(_ tokens: AuthTokens) async throws {
+    private(set) var usernames: [String] = []
+
+    func startSession(_ tokens: AuthTokens, username: String) async throws {
         if failing { throw NSError(domain: "keychain", code: -1) }
         saved.append(tokens)
+        usernames.append(username)
     }
 
     func clear() async throws { saved = [] }
@@ -36,6 +39,7 @@ struct SignInUseCaseTests {
         try await useCase.execute(credentials)
 
         #expect(await session.saved == [tokens])
+        #expect(await session.usernames == ["alex.demo"])
     }
 
     @Test func execute_whenTheServerRejects_keepsNothingAndThrowsTheSameError() async {

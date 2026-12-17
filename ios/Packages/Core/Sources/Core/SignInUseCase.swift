@@ -5,7 +5,9 @@ public protocol AuthRepository: Sendable {
 
 /// Where a signed-in session is kept. Implemented by `AppSecurity`.
 public protocol SessionStore: Sendable {
-    func save(_ tokens: AuthTokens) async throws
+    /// Keeps the tokens of a password sign-in. `username` tells whether it is the account this
+    /// device already remembers (ADR-013).
+    func startSession(_ tokens: AuthTokens, username: String) async throws
     func clear() async throws
 }
 
@@ -23,7 +25,7 @@ public struct SignInUseCase: Sendable {
     public func execute(_ credentials: Credentials) async throws {
         do {
             let tokens = try await auth.signIn(credentials)
-            try await session.save(tokens)
+            try await session.startSession(tokens, username: credentials.username)
         } catch let error as SignInError {
             throw error
         } catch is CancellationError {

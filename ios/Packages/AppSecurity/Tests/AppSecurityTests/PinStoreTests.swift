@@ -101,6 +101,32 @@ struct PinStoreTests {
         #expect(secrets.keys.isEmpty)
     }
 
+    // MARK: Vault key (ADR-013)
+
+    @Test func theRightPin_returnsTheVaultKeyItKeeps() async throws {
+        let store = makeStore()
+        let key = Data((0..<32).map { UInt8($0) })
+        try await store.create("408215", protecting: key)
+
+        #expect(try await store.vaultKey(unlockedBy: "408215") == key)
+        let stored = try #require(try secrets.value(for: PinStore.pinKey))
+        #expect(stored.range(of: key) == nil)
+    }
+
+    @Test func aWrongPin_cannotOpenTheVaultKey() async throws {
+        let store = makeStore()
+        try await store.create("408215", protecting: Data(repeating: 1, count: 32))
+
+        await #expect(throws: (any Error).self) { try await store.vaultKey(unlockedBy: "408216") }
+    }
+
+    @Test func aPinWithoutAKey_returnsNoKey() async throws {
+        let store = makeStore()
+        try await store.create("408215")
+
+        #expect(try await store.vaultKey(unlockedBy: "408215") == nil)
+    }
+
     // MARK: Crypto
 
     @Test func pbkdf2_matchesAKnownVector() {

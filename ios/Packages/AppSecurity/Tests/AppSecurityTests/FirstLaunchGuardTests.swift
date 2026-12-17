@@ -11,7 +11,7 @@ struct FirstLaunchGuardTests {
     private let suite = "FirstLaunchGuardTests.\(UUID().uuidString)"
 
     @Test func firstLaunch_removesATokenLeftByAnEarlierInstall() async throws {
-        let store = SessionTokenStore(secrets: InMemorySecretStore())
+        let store = SessionTokenStore(secrets: InMemorySecretStore(), biometricKeys: InMemoryBiometricKeyStore())
         try await store.save(tokens)
 
         try await FirstLaunchGuard(store: store, suiteName: suite).clearLeftoversIfFirstLaunch()
@@ -20,7 +20,7 @@ struct FirstLaunchGuardTests {
     }
 
     @Test func firstLaunch_removesAPinLeftByAnEarlierInstall() async throws {
-        let store = SessionTokenStore(secrets: InMemorySecretStore())
+        let store = SessionTokenStore(secrets: InMemorySecretStore(), biometricKeys: InMemoryBiometricKeyStore())
         let pins = PinStore(secrets: InMemorySecretStore(), iterations: 1_000)
         try await pins.create("408215")
 
@@ -30,7 +30,7 @@ struct FirstLaunchGuardTests {
     }
 
     @Test func laterLaunches_keepTheSession() async throws {
-        let store = SessionTokenStore(secrets: InMemorySecretStore())
+        let store = SessionTokenStore(secrets: InMemorySecretStore(), biometricKeys: InMemoryBiometricKeyStore())
         let launchGuard = FirstLaunchGuard(store: store, suiteName: suite)
         try await launchGuard.clearLeftoversIfFirstLaunch()
         try await store.save(tokens)

@@ -29,7 +29,7 @@ struct SessionRefresherTests {
     private let tokens = AuthTokens(accessToken: "access-1", refreshToken: "refresh-1", accessTokenLifetime: 900)
 
     private func makeStore() async throws -> SessionTokenStore {
-        let store = SessionTokenStore(secrets: InMemorySecretStore())
+        let store = SessionTokenStore(secrets: InMemorySecretStore(), biometricKeys: InMemoryBiometricKeyStore())
         try await store.save(tokens)
         return store
     }
@@ -101,7 +101,9 @@ struct SessionRefresherTests {
 
     @Test func withoutARefreshToken_throwsSessionExpiredWithoutAskingTheServer() async throws {
         let remote = FakeRemote()
-        let refresher = SessionRefresher(store: SessionTokenStore(secrets: InMemorySecretStore()), remote: remote)
+        let refresher = SessionRefresher(
+            store: SessionTokenStore(secrets: InMemorySecretStore(), biometricKeys: InMemoryBiometricKeyStore()),
+            remote: remote)
 
         await #expect(throws: AppError.sessionExpired) {
             try await refresher.refreshedAccessToken()

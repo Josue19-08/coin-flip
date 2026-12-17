@@ -29,13 +29,19 @@ jobs:
         run: xcodebuild -version
       - name: Pick an iPhone simulator
         run: |
+          # Snapshot references are recorded on iPhone 17 Pro with iOS 26.5 (ADR-012); the same
+          # simulator is used here when the image has it, otherwise the newest iPhone.
           UDID=$(xcrun simctl list devices available -j | python3 -c "
           import json, sys
           devices = json.load(sys.stdin)['devices']
-          for runtime in sorted((k for k in devices if 'iOS' in k), reverse=True):
-              phones = [d for d in devices[runtime] if d['name'].startswith('iPhone')]
-              if phones:
-                  print(phones[0]['udid']); break
+          pinned = [d for k, ds in devices.items() if k.endswith('iOS-26-5') for d in ds if d['name'] == 'iPhone 17 Pro']
+          if pinned:
+              print(pinned[0]['udid'])
+          else:
+              for runtime in sorted((k for k in devices if 'iOS' in k), reverse=True):
+                  phones = [d for d in devices[runtime] if d['name'].startswith('iPhone')]
+                  if phones:
+                      print(phones[0]['udid']); break
           ")
           echo "Using simulator $UDID"
           echo "SIMULATOR_ID=$UDID" >> "$GITHUB_ENV"

@@ -110,7 +110,7 @@ public final class SessionFlow {
             greetingName: hasSavedSession ? profile?.firstName : nil,
             biometricKind: hasSavedSession ? biometricKind : .none,
             onUseBiometrics: { [weak self] in self?.showUnlock() },
-            onSignedIn: { [weak self] in self?.didSignIn() }
+            onSignedIn: { [weak self] in await self?.didSignIn() }
         )
         login?.show(notice)
         loggedOutPath = [.signIn]
@@ -307,10 +307,12 @@ public final class SessionFlow {
     }
 
     /// A password sign-in may be someone else: the old PIN goes and a new one is created.
-    /// A password sign-in started a new vault (it may be someone else): a new PIN must keep its key.
-    private func didSignIn() {
+    /// A password sign-in. The remembered account keeps its PIN and Face ID (ADR-013); another
+    /// account started a new vault, so it needs its own PIN.
+    private func didSignIn() async {
         hasSavedSession = true
-        hasPin = false
+        let keptKeys = await store.lastSignInKeptKeys
+        hasPin = keptKeys ? ((try? await pins.hasPin()) ?? false) : false
         enterApp()
         Task { await refreshProfile() }
     }

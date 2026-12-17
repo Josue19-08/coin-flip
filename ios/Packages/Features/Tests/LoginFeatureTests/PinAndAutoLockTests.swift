@@ -110,16 +110,33 @@ struct PinAndAutoLockTests {
         #expect(try await !harness.pins.hasPin())
     }
 
-    @Test func aPasswordSignIn_replacesTheOldPin() async throws {
+    @Test func anotherAccountsPasswordSignIn_needsItsOwnPin() async throws {
         let harness = try await savedSession()
         let login = try #require(harness.flow.login)
         login.username = "sam.demo"
         login.password = "coinflip-demo"
 
         await login.submit()
-        await Task.yield()
 
         #expect(harness.flow.route == .creatingPin)
+    }
+
+    @Test func theRememberedAccountsPasswordSignIn_entersWithoutAPinAndKeepsIt() async throws {
+        let harness = try await savedSession()
+        let login = try #require(harness.flow.login)
+        login.username = "alex.demo"
+        login.password = "coinflip-demo"
+
+        await login.submit()
+        #expect(harness.flow.route == .ready)
+        #expect(harness.faceID.reads == 0)
+
+        // Signed out again, the old PIN still opens the session.
+        await harness.flow.signOut()
+        harness.flow.showPinEntry()
+        let model = try #require(harness.flow.pinUnlock)
+        await enterPin("408215", into: model.press)
+        #expect(harness.flow.route == .ready)
     }
 
     // MARK: Auto-lock

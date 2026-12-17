@@ -120,7 +120,7 @@ func savedSession(
     name: String? = "Alex Demo",
     pin: String? = "408215"
 ) async throws -> FlowHarness {
-    try await harness.store.save(.sample)
+    try await harness.store.startSession(.sample, username: "alex.demo")
     if let name { try await harness.store.saveProfile(UserProfile(displayName: name)) }
     if let pin { try await harness.pins.create(pin, protecting: await harness.store.currentKey()) }
     // Like a relaunch: the vault is saved but locked until Face ID or the PIN opens it.

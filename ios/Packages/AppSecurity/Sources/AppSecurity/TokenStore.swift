@@ -4,7 +4,7 @@ import Foundation
 
 /// Where the session tokens live while the app runs and between launches.
 public protocol TokenStore: Sendable {
-    /// Keeps the tokens: the refresh token sealed on the device, the access token only in memory.
+    /// Keeps refreshed tokens: the refresh token sealed on the device, the access token in memory.
     func save(_ tokens: AuthTokens) async throws
     /// The access token, or `nil` after a relaunch, a lock or a sign-out.
     func accessToken() async -> String?
@@ -13,7 +13,7 @@ public protocol TokenStore: Sendable {
     /// Keeps who is signed in, so the sign-in screen can greet them without asking the server.
     func saveProfile(_ profile: UserProfile) async throws
     func profile() async throws -> UserProfile?
-    /// Forgets everything: sealed token, both key copies and the profile ("Forget this iPhone").
+    /// Forgets everything: sealed token, keys, username and profile ("Forget this iPhone").
     func clear() async throws
 }
 
@@ -33,18 +33,29 @@ public enum VaultUnlock: Equatable, Sendable {
 
 /// The app's session vault (ADR-013).
 ///
-/// The refresh token is sealed with AES-GCM under a random vault key. That key is kept twice:
-/// behind Face ID (`BiometricKeyStore`) and wrapped with the PIN (`PinStore`). Opening the vault
-/// puts the key in memory for the session, so refreshing the token never asks for the face again.
-/// `lock()` forgets the key and the access token but keeps the vault: the account stays remembered.
+/// The refresh token is sealed with HPKE to a Curve25519 key pair. The **public** key only seals,
+/// so it is stored openly; the **private** key is the only one that opens, and it is kept twice:
+/// behind Face ID (`BiometricKeyStore`) and wrapped with the PIN (`PinStore`).
+///
+/// Because sealing needs only the public key, a password sign-in to the remembered account seals
+/// its new session without Face ID or the PIN, and both keep working. Another account gets a new
+/// key pair. While a session is open its tokens live in memory, so refreshes never prompt.
 public actor SessionTokenStore: TokenStore {
     static let sealedTokenKey = "vault.token"
+    static let publicKeyKey = "vault.publicKey"
+    static let usernameKey = "vault.username"
     static let displayNameKey = "profile.displayName"
+    private static let ciphersuite = HPKE.Ciphersuite.Curve25519_SHA256_ChachaPoly
+    private static let info = Data("coinflip.vault.v1".utf8)
 
     private let secrets: any SecretStore
     private let biometricKeys: any BiometricKeyStore
-    private var vaultKey: SymmetricKey?
+    private var privateKey: Curve25519.KeyAgreement.PrivateKey?
+    private var currentRefreshToken: String?
     private var currentAccessToken: String?
+    /// `true` when the last password sign-in was the remembered account: Face ID and the PIN
+    /// still open the vault, so no new PIN is needed.
+    public private(set) var lastSignInKeptKeys = false
 
     public init(secrets: any SecretStore = KeychainSecretStore(), biometricKeys: any BiometricKeyStore) {
         self.secrets = secrets
@@ -58,14 +69,15 @@ public actor SessionTokenStore: TokenStore {
         try secrets.value(for: Self.sealedTokenKey) != nil
     }
 
-    public var isUnlocked: Bool { vaultKey != nil }
+    /// `true` while a session is open in memory.
+    public var isUnlocked: Bool { currentRefreshToken != nil }
 
-    /// The vault key while open, for wrapping it with a new PIN.
+    /// The private key while it is in memory, for wrapping it with a new PIN.
     public func currentKey() -> Data? {
-        vaultKey.map { $0.withUnsafeBytes { Data($0) } }
+        privateKey?.rawRepresentation
     }
 
-    /// Asks for Face ID by reading the key's biometric copy. Nothing is decided by a Bool.
+    /// Asks for Face ID by reading the private key's biometric copy. Nothing is decided by a Bool.
     public func unlockWithBiometrics(reason: String) async -> VaultUnlock {
         switch await biometricKeys.read(reason: reason) {
         case .key(let data):
@@ -76,12 +88,12 @@ public actor SessionTokenStore: TokenStore {
         }
     }
 
-    /// Opens the vault with a key from the PIN copy. Throws if it does not open the sealed token.
+    /// Opens the vault with the private key (from the PIN copy). Throws if it does not open it.
     public func unlock(withKey data: Data) throws {
-        let key = SymmetricKey(data: data)
+        let key = try Curve25519.KeyAgreement.PrivateKey(rawRepresentation: data)
         guard let sealed = try secrets.value(for: Self.sealedTokenKey) else { throw VaultError.locked }
-        _ = try AES.GCM.open(AES.GCM.SealedBox(combined: sealed), using: key)
-        vaultKey = key
+        currentRefreshToken = try Self.open(sealed, with: key)
+        privateKey = key
     }
 
     /// Step-up confirmation (E2-06): Face ID must release the key again. The vault stays as it is.
@@ -89,29 +101,39 @@ public actor SessionTokenStore: TokenStore {
         await biometricKeys.read(reason: reason)
     }
 
-    /// Sign-out and auto-lock: forget the key and the access token, keep the vault.
+    /// Sign-out and auto-lock: forget what is in memory, keep the vault for Face ID and the PIN.
     public func lock() {
-        vaultKey = nil
+        privateKey = nil
+        currentRefreshToken = nil
         currentAccessToken = nil
+    }
+
+    /// A password sign-in. The remembered account keeps its keys; anyone else starts a new vault.
+    public func startSession(_ tokens: AuthTokens, username: String) throws {
+        let remembered = try secrets.value(for: Self.usernameKey).flatMap { String(bytes: $0, encoding: .utf8) }
+        let publicKey: Curve25519.KeyAgreement.PublicKey
+        if remembered == username, let stored = try storedPublicKey() {
+            publicKey = stored
+            lastSignInKeptKeys = true
+        } else {
+            let newKey = Curve25519.KeyAgreement.PrivateKey()
+            try biometricKeys.save(newKey.rawRepresentation)
+            try secrets.set(newKey.publicKey.rawRepresentation, for: Self.publicKeyKey)
+            try secrets.set(Data(username.utf8), for: Self.usernameKey)
+            try secrets.remove(Self.displayNameKey)
+            privateKey = newKey
+            publicKey = newKey.publicKey
+            lastSignInKeptKeys = false
+        }
+        try seal(tokens, to: publicKey)
     }
 
     // MARK: TokenStore
 
-    /// While open, reseals the new refresh token with the same key. While locked (a password
-    /// sign-in), starts a new vault: a new key, saved behind Face ID, replaces the old one.
+    /// A refresh during an open session: reseals the new refresh token. Needs no prompt.
     public func save(_ tokens: AuthTokens) throws {
-        let key: SymmetricKey
-        if let vaultKey {
-            key = vaultKey
-        } else {
-            key = SymmetricKey(size: .bits256)
-            try biometricKeys.save(key.withUnsafeBytes { Data($0) })
-        }
-        let sealed = try AES.GCM.seal(Data(tokens.refreshToken.utf8), using: key)
-        guard let combined = sealed.combined else { throw VaultError.locked }
-        try secrets.set(combined, for: Self.sealedTokenKey)
-        vaultKey = key
-        currentAccessToken = tokens.accessToken
+        guard let publicKey = try storedPublicKey() else { throw VaultError.locked }
+        try seal(tokens, to: publicKey)
     }
 
     public func accessToken() -> String? {
@@ -119,16 +141,17 @@ public actor SessionTokenStore: TokenStore {
     }
 
     public func refreshToken() throws -> String? {
-        guard let sealed = try secrets.value(for: Self.sealedTokenKey) else { return nil }
-        guard let vaultKey else { throw VaultError.locked }
-        let data = try AES.GCM.open(AES.GCM.SealedBox(combined: sealed), using: vaultKey)
-        return String(bytes: data, encoding: .utf8)
+        if let currentRefreshToken { return currentRefreshToken }
+        guard try hasSession() else { return nil }
+        throw VaultError.locked
     }
 
     public func clear() throws {
         lock()
-        try secrets.remove(Self.sealedTokenKey)
-        try secrets.remove(Self.displayNameKey)
+        lastSignInKeptKeys = false
+        for key in [Self.sealedTokenKey, Self.publicKeyKey, Self.usernameKey, Self.displayNameKey] {
+            try secrets.remove(key)
+        }
         try biometricKeys.remove()
     }
 
@@ -141,6 +164,37 @@ public actor SessionTokenStore: TokenStore {
             .flatMap { String(bytes: $0, encoding: .utf8) }
             .map(UserProfile.init(displayName:))
     }
+
+    // MARK: Sealing
+
+    private func storedPublicKey() throws -> Curve25519.KeyAgreement.PublicKey? {
+        try secrets.value(for: Self.publicKeyKey).map { try Curve25519.KeyAgreement.PublicKey(rawRepresentation: $0) }
+    }
+
+    private func seal(_ tokens: AuthTokens, to publicKey: Curve25519.KeyAgreement.PublicKey) throws {
+        var sender = try HPKE.Sender(recipientKey: publicKey, ciphersuite: Self.ciphersuite, info: Self.info)
+        let ciphertext = try sender.seal(Data(tokens.refreshToken.utf8))
+        let box = SealedToken(encapsulatedKey: sender.encapsulatedKey, ciphertext: ciphertext)
+        try secrets.set(JSONEncoder().encode(box), for: Self.sealedTokenKey)
+        currentRefreshToken = tokens.refreshToken
+        currentAccessToken = tokens.accessToken
+    }
+
+    private static func open(_ sealed: Data, with key: Curve25519.KeyAgreement.PrivateKey) throws -> String {
+        let box = try JSONDecoder().decode(SealedToken.self, from: sealed)
+        var recipient = try HPKE.Recipient(
+            privateKey: key, ciphersuite: ciphersuite, info: info, encapsulatedKey: box.encapsulatedKey
+        )
+        let data = try recipient.open(box.ciphertext)
+        guard let token = String(bytes: data, encoding: .utf8) else { throw VaultError.locked }
+        return token
+    }
+}
+
+/// What the Keychain holds for the session: the HPKE encapsulated key and the sealed token.
+struct SealedToken: Codable {
+    let encapsulatedKey: Data
+    let ciphertext: Data
 }
 
 /// Lets the sign-in use case keep the session without knowing about the Keychain.

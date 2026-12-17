@@ -12,7 +12,7 @@ struct FirstLaunchGuardTests {
 
     @Test func firstLaunch_removesATokenLeftByAnEarlierInstall() async throws {
         let store = SessionTokenStore(secrets: InMemorySecretStore(), biometricKeys: InMemoryBiometricKeyStore())
-        try await store.save(tokens)
+        try await store.startSession(tokens, username: "alex.demo")
 
         try await FirstLaunchGuard(store: store, suiteName: suite).clearLeftoversIfFirstLaunch()
 
@@ -33,7 +33,7 @@ struct FirstLaunchGuardTests {
         let store = SessionTokenStore(secrets: InMemorySecretStore(), biometricKeys: InMemoryBiometricKeyStore())
         let launchGuard = FirstLaunchGuard(store: store, suiteName: suite)
         try await launchGuard.clearLeftoversIfFirstLaunch()
-        try await store.save(tokens)
+        try await store.startSession(tokens, username: "alex.demo")
 
         try await launchGuard.clearLeftoversIfFirstLaunch()
 

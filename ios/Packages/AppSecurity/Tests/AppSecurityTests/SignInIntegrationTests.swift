@@ -19,5 +19,5 @@ private struct FakeAuthRepository: AuthRepository {
 
     #expect(await store.accessToken() == "access-1")
     #expect(try await store.refreshToken() == "refresh-1")
-    #expect(secrets.keys == [SessionTokenStore.sealedTokenKey])
+    #expect(secrets.keys.contains(SessionTokenStore.sealedTokenKey))
 }

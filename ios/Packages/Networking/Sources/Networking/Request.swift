@@ -10,6 +10,8 @@ public struct Request<DTO: Decodable & Sendable>: Sendable {
     let method: HTTPMethod
     let path: String
     let body: Data?
+    /// Sent as the URL's query string, e.g. `?cursor=…&limit=20`.
+    private(set) var query: [URLQueryItem] = []
     /// Sent as `Authorization: Bearer …`. Never logged.
     private(set) var accessToken: String?
 
@@ -19,6 +21,14 @@ public struct Request<DTO: Decodable & Sendable>: Sendable {
 
     public static func post(_ path: String, body: some Encodable) throws -> Request {
         Request(method: .post, path: path, body: try JSONEncoder().encode(body))
+    }
+
+    /// The same request with query parameters; `nil` values are left out.
+    public func query(_ items: [String: String?]) -> Request {
+        var copy = self
+        copy.query = items.compactMap { name, value in value.map { URLQueryItem(name: name, value: $0) } }
+            .sorted { $0.name < $1.name }
+        return copy
     }
 
     /// The same request, sent on behalf of the signed-in user.

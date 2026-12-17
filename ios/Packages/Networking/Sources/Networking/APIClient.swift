@@ -46,7 +46,9 @@ public struct APIClient: Sendable {
     }
 
     private func urlRequest(for request: Request<some Any>, requestID: String) -> URLRequest {
-        var urlRequest = URLRequest(url: baseURL.appendingPathComponent(request.path))
+        var url = baseURL.appendingPathComponent(request.path)
+        if !request.query.isEmpty { url.append(queryItems: request.query) }
+        var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = request.method.rawValue
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.setValue(requestID, forHTTPHeaderField: Self.requestIDHeader)

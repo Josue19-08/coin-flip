@@ -86,6 +86,102 @@ paths:
         - bearer: []
       summary: Who is signed in
       tags: *a1
+  /v1/accounts:
+    get:
+      operationId: AccountsController_list
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountListResponse"
+        "401": &a2
+          description: invalid_token, token_expired
+      security: &a3
+        - bearer: []
+      summary: The signed-in user's accounts
+      tags: &a4
+        - accounts
+  /v1/accounts/{id}:
+    get:
+      operationId: AccountsController_get
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountResponse"
+        "401": *a2
+        "404":
+          description: not_found (also for other users’ accounts)
+      security: *a3
+      summary: One account of the signed-in user
+      tags: *a4
+  /v1/accounts/{id}/transactions:
+    get:
+      operationId: AccountsController_transactions
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: cursor
+          required: false
+          in: query
+          description: From the previous page
+          schema:
+            type: string
+        - name: limit
+          required: false
+          in: query
+          description: Page size, 1 to 50 (default 20)
+          schema:
+            type: string
+        - name: type
+          required: false
+          in: query
+          schema:
+            type: string
+            enum:
+              - credit
+              - debit
+        - name: from
+          required: false
+          in: query
+          description: ISO 8601, inclusive
+          schema:
+            type: string
+        - name: to
+          required: false
+          in: query
+          description: ISO 8601, inclusive
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionPageResponse"
+        "400":
+          description: validation_failed, invalid_cursor
+        "401": *a2
+        "404":
+          description: not_found (also for other users’ accounts)
+      security: *a3
+      summary: Transactions of one account, newest first, by cursor
+      tags: *a4
 info:
   title: Coin Flip API
   description: Mock banking API for the Coin Flip iOS app (fictional data).
@@ -155,3 +251,82 @@ components:
       required:
         - username
         - displayName
+    AccountResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          example: acc-alex-main
+        name:
+          type: string
+          example: Everyday
+        number:
+          type: string
+          example: CF000000000001
+        balance:
+          type: string
+          example: "1250.40"
+          description: Decimal string
+        currency:
+          type: string
+          example: USD
+      required:
+        - id
+        - name
+        - number
+        - balance
+        - currency
+    AccountListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountResponse"
+      required:
+        - items
+    TransactionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          example: txn-acc-alex-main-1
+        type:
+          type: string
+          enum:
+            - credit
+            - debit
+        amount:
+          type: string
+          example: "4.50"
+          description: Decimal string, always positive
+        currency:
+          type: string
+          example: USD
+        description:
+          type: string
+          example: Coffee
+        occurredAt:
+          type: string
+          example: 2026-01-31T12:00:00.000Z
+      required:
+        - id
+        - type
+        - amount
+        - currency
+        - description
+        - occurredAt
+    TransactionPageResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransactionResponse"
+        nextCursor:
+          type: string
+          nullable: true
+          description: Pass as `cursor` to get the next page; null on the last page
+      required:
+        - items
+        - nextCursor

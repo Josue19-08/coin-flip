@@ -42,7 +42,7 @@ struct SessionFlowTests {
 
     @Test func firstLaunchAfterInstall_ignoresAndRemovesAnOldSession() async throws {
         let harness = FlowHarness(launchedBefore: false)
-        try await harness.store.save(.sample)
+        try await harness.store.startSession(.sample, username: "alex.demo")
 
         await harness.flow.start()
 
@@ -139,7 +139,7 @@ struct SessionFlowTests {
 
     @Test func afterSigningIn_theProfileIsFetchedAndKept() async throws {
         let harness = FlowHarness()
-        try await harness.store.save(.sample)
+        try await harness.store.startSession(.sample, username: "alex.demo")
 
         await harness.flow.refreshProfile()
 
@@ -149,7 +149,7 @@ struct SessionFlowTests {
 
     @Test func whenTheProfileCannotBeRead_theGreetingHasNoName() async throws {
         let harness = FlowHarness(profiles: FakeProfiles(result: .failure(.offline)))
-        try await harness.store.save(.sample)
+        try await harness.store.startSession(.sample, username: "alex.demo")
 
         await harness.flow.refreshProfile()
 

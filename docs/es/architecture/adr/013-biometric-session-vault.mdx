@@ -11,18 +11,18 @@ La ADR-011 desbloquea con `LAContext.evaluatePolicy`: iOS devuelve un Bool y la 
 
 ## Opciones consideradas
 1. **Refresh token en un elemento del Keychain con `SecAccessControl(.biometryCurrentSet)`** — fuerte para Face ID, pero el PIN no puede abrirlo, y cada renovación del token (cada 15 min) pediría la cara.
-2. **Cifrado de sobre** — el refresh token se cifra con una llave aleatoria de la bóveda; esa llave se guarda dos veces: en un elemento del Keychain protegido con biometría y cifrada con una llave derivada del PIN. Al desbloquear, la llave queda en memoria durante la sesión.
+2. **Cifrado de sobre con un par de llaves** — el refresh token se cifra hacia una llave pública; la llave privada se guarda dos veces: en un elemento del Keychain protegido con biometría y cifrada con una llave derivada del PIN. Al desbloquear, la sesión queda en memoria.
 3. **Mantener `evaluatePolicy` y borrar todo al cerrar sesión** — simple, pero no permite recordar la cuenta, y el Bool sigue siendo falsificable.
 
 ## Decisión
 Opción 2.
-- **Token cifrado:** el refresh token se cifra con AES-GCM (CryptoKit) usando una llave aleatoria de 256 bits. La caja cifrada es un elemento normal del Keychain (`WhenPasscodeSetThisDeviceOnly`). Sin la llave no se puede leer.
-- **Copia de la llave para Face ID:** un elemento del Keychain con `SecAccessControl` `.biometryCurrentSet`. Al leerlo, iOS pide Face ID; el Secure Enclave solo lo entrega tras una cara válida. Ningún Bool decide. Si se registra otra cara, queda invalidado: la app borra la bóveda y pide la contraseña.
-- **Copia de la llave para el PIN:** la llave cifrada con AES-GCM con una llave derivada del PIN (PBKDF2-HMAC-SHA256, salt propio, 210.000 iteraciones). El hash del PIN y el límite de tres intentos de la ADR-011 siguen vigentes.
-- **Durante la sesión** la llave y el token de acceso viven solo en memoria; renovar el token lo vuelve a cifrar sin pedir la cara otra vez.
-- **Cerrar sesión** borra la memoria (llave, token de acceso, datos cargados) y muestra el inicio de sesión con Face ID: la cuenta queda recordada.
-- **Olvidar este iPhone** (Ajustes), tres PIN incorrectos, un refresh token rechazado y el primer arranque tras reinstalar borran todo: token cifrado, las dos copias de la llave, el PIN y el perfil.
-- **Entrar con contraseña** crea una bóveda nueva con una llave nueva (puede ser otra persona) y pide un PIN nuevo.
+- **Token cifrado:** el refresh token se cifra con HPKE (CryptoKit, Curve25519) hacia la llave **pública** de la bóveda. La llave pública solo cierra, así que se guarda como un elemento normal del Keychain (`WhenPasscodeSetThisDeviceOnly`) junto a la caja cifrada; solo la llave **privada** la abre.
+- **Copia de la llave privada para Face ID:** un elemento del Keychain con `SecAccessControl` `.biometryCurrentSet`. Al leerlo, iOS pide Face ID; el Secure Enclave solo lo entrega tras una cara válida. Ningún Bool decide. Si se registra otra cara, queda invalidado: la app borra la bóveda y pide la contraseña.
+- **Copia de la llave privada para el PIN:** la llave privada cifrada con AES-GCM con una llave derivada del PIN (PBKDF2-HMAC-SHA256, salt propio, 210.000 iteraciones). El hash del PIN y el límite de tres intentos de la ADR-011 siguen vigentes.
+- **Durante la sesión** los tokens viven solo en memoria; una renovación vuelve a cifrar el token nuevo con la llave pública, así que nunca pide la cara.
+- **Cerrar sesión** borra la memoria (llave privada, tokens, datos cargados) y muestra el inicio de sesión con Face ID: la cuenta queda recordada.
+- **Olvidar este iPhone** (Ajustes), tres PIN incorrectos, un refresh token rechazado y el primer arranque tras reinstalar borran todo: token cifrado, las dos copias de la llave privada, el PIN, el usuario y el perfil.
+- **Entrar con contraseña a la cuenta recordada** (mismo usuario) cifra la sesión nueva con la llave pública existente: no se pide Face ID ni PIN, y los dos siguen funcionando. **Otra cuenta** recibe un par de llaves nuevo y crea su propio PIN. Entrar con contraseña es una verificación completa por sí sola, así que alguien a quien Face ID le falla siempre puede entrar.
 - **La confirmación reforzada** (E2-06) también lee la copia de Face ID, así que es igual de difícil de falsificar.
 
 ## Consecuencias

@@ -21,7 +21,7 @@ public final class LoginViewModel {
     private let signIn: SignInUseCase
     private let device: any DeviceSecurity
     private let onUseBiometrics: @MainActor () -> Void
-    private let onSignedIn: @MainActor () -> Void
+    private let onSignedIn: @MainActor () async -> Void
 
     public init(
         signIn: SignInUseCase,
@@ -29,7 +29,7 @@ public final class LoginViewModel {
         greetingName: String? = nil,
         biometricKind: BiometricKind = .none,
         onUseBiometrics: @escaping @MainActor () -> Void = {},
-        onSignedIn: @escaping @MainActor () -> Void
+        onSignedIn: @escaping @MainActor () async -> Void
     ) {
         self.signIn = signIn
         self.device = device
@@ -60,7 +60,7 @@ public final class LoginViewModel {
         }
         do {
             try await signIn.execute(Credentials(username: trimmedUsername, password: password))
-            onSignedIn()
+            await onSignedIn()
         } catch let failure as SignInError {
             error = failure.feedback
         } catch {

@@ -1,0 +1,40 @@
+import Core
+import Observation
+
+/// Screens pushed inside the Accounts tab (ADR-002).
+public enum AccountsRoute: Hashable, Sendable {
+    case transactions(accountID: String)
+}
+
+/// The Accounts tab's router: its navigation path and the models of the screens on it.
+///
+/// Built when the user signs in and dropped on sign-out, so nothing loaded survives the session.
+@MainActor @Observable
+public final class AccountsFlow {
+    public var path: [AccountsRoute] = []
+    public let accounts: AccountsViewModel
+    private(set) var transactions: [String: TransactionsViewModel] = [:]
+
+    private let repository: any AccountsRepository
+    private let onSessionExpired: @MainActor () async -> Void
+
+    public init(repository: any AccountsRepository, onSessionExpired: @escaping @MainActor () async -> Void) {
+        self.repository = repository
+        self.onSessionExpired = onSessionExpired
+        accounts = AccountsViewModel(
+            loadAccounts: LoadAccountsUseCase(repository: repository),
+            onSessionExpired: onSessionExpired
+        )
+    }
+
+    public func showTransactions(of account: Account) {
+        if transactions[account.id] == nil {
+            transactions[account.id] = TransactionsViewModel(
+                account: account,
+                repository: repository,
+                onSessionExpired: onSessionExpired
+            )
+        }
+        path.append(.transactions(accountID: account.id))
+    }
+}

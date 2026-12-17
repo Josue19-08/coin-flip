@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AccountsModule } from './accounts/accounts.module';
 import { AuthModule } from './auth/auth.module';
 import { DevModule } from './dev/dev.module';
 import { HealthModule } from './health/health.module';
@@ -15,6 +16,7 @@ import { StoreModule } from './store/store.module';
     HealthModule,
     DevModule,
     AuthModule,
+    AccountsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

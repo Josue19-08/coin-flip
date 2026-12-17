@@ -37,6 +37,18 @@ curl -X POST http://localhost:8080/v1/auth/login -H 'Content-Type: application/j
   -d '{"username":"alex.demo","password":"coinflip-demo"}'
 ```
 
+## Accounts
+
+All need `Authorization: Bearer <accessToken>` with the `accounts:read` scope. Money is a decimal string plus `currency`.
+
+| Route | Query | Answer |
+|---|---|---|
+| `GET /v1/accounts` | — | `items`: `id`, `name`, `number`, `balance`, `currency` |
+| `GET /v1/accounts/:id` | — | one account |
+| `GET /v1/accounts/:id/transactions` | `cursor`, `limit` (1–50, default 20), `type` (`credit`/`debit`), `from`, `to` (ISO 8601, inclusive) | `items` newest first, `nextCursor` (`null` on the last page) |
+
+Another user's account answers 404 `not_found`, like a missing one, so the answer never confirms that an id exists (BOLA). A cursor the server did not make answers 400 `invalid_cursor`.
+
 ## Security controls
 
 - **Rate limits** per minute: 100 per IP and route; login 5 and refresh 10; signed-in routes are also counted per user. Over the limit: 429 `too_many_requests`.

@@ -1,3 +1,4 @@
+import AccountsFeature
 import LoginFeature
 import SwiftUI
 
@@ -5,6 +6,8 @@ import SwiftUI
 /// auto-lock: foreground changes, touches and a periodic idle check.
 struct RootView: View {
     let flow: SessionFlow
+    /// Builds the signed-in tabs' models, once per session.
+    let makeAccounts: () -> AccountsFlow
     @Environment(\.scenePhase) private var scenePhase
 
     private static let idleCheckInterval: Duration = .seconds(10)
@@ -21,7 +24,7 @@ struct RootView: View {
                     CreatePinView(model: model)
                 }
             case .ready:
-                SignedInPlaceholderView(flow: flow)
+                SignedInView(accounts: makeAccounts(), flow: flow)
             }
         }
         .animation(.default, value: flow.route)
@@ -40,6 +43,24 @@ struct RootView: View {
                 try? await Task.sleep(for: Self.idleCheckInterval)
                 flow.checkIdle()
             }
+        }
+    }
+}
+
+/// The tabs once signed in. Its models live as long as this view, which leaves on sign-out or lock.
+private struct SignedInView: View {
+    @State private var accounts: AccountsFlow
+    let flow: SessionFlow
+
+    init(accounts: @autoclosure () -> AccountsFlow, flow: SessionFlow) {
+        _accounts = State(initialValue: accounts())
+        self.flow = flow
+    }
+
+    var body: some View {
+        TabView {
+            AccountsTab(flow: accounts)
+            SignedInPlaceholderView(flow: flow)
         }
     }
 }

@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// Stands in for the home screen until the accounts feature exists. Offers sign-out.
+/// The Settings tab until the settings feature exists (#51). Offers sign-out.
 public struct SignedInPlaceholderView: View {
     private let flow: SessionFlow
 
@@ -23,5 +23,12 @@ public struct SignedInPlaceholderView: View {
         .padding(Spacing.large)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.background.ignoresSafeArea())
+        .tabItem {
+            Label {
+                Text(LocalizedStringResource.login("tab.settings"))
+            } icon: {
+                Image(systemName: "slider.horizontal.3")
+            }
+        }
     }
 }

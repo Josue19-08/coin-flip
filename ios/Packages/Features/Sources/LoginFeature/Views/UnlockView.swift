@@ -84,7 +84,7 @@ struct UnlockView: View {
         } else if !flow.unlockAttemptFailed {
             VStack(spacing: Spacing.small + 4) {
                 CoinFlipLoader(size: 28)
-                Text(LocalizedStringResource.login("locked.look-at-iphone"))
+                Text(LocalizedStringResource.login(flow.isOpeningSession ? "locked.opening" : "locked.look-at-iphone"))
                     .font(.text(14))
                     .foregroundStyle(Color.muted)
             }

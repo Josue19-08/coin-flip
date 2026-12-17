@@ -1,4 +1,5 @@
 import CommonCrypto
+import CryptoKit
 import Foundation
 import Security
 
@@ -44,13 +45,35 @@ public actor PinStore {
     }
 
     /// Checks the format and saves a new PIN, resetting the failure count.
-    public func create(_ pin: String) throws {
+    /// Checks the format and saves a new PIN, resetting the failure count. With `key`, also keeps
+    /// the vault key sealed under a key derived from the PIN, so the PIN can open the vault (ADR-013).
+    public func create(_ pin: String, protecting key: Data? = nil) throws {
         try Self.validate(pin)
         let salt = try Self.randomSalt()
+        var wrapSalt: Data?
+        var wrappedKey: Data?
+        if let key {
+            let newWrapSalt = try Self.randomSalt()
+            let sealed = try AES.GCM.seal(key, using: Self.wrappingKey(pin, salt: newWrapSalt, iterations: iterations))
+            wrapSalt = newWrapSalt
+            wrappedKey = sealed.combined
+        }
         let stored = StoredPin(
-            salt: salt, hash: Self.hash(pin, salt: salt, iterations: iterations), iterations: iterations)
+            salt: salt, hash: Self.hash(pin, salt: salt, iterations: iterations), iterations: iterations,
+            wrapSalt: wrapSalt, wrappedKey: wrappedKey
+        )
         try secrets.set(JSONEncoder().encode(stored), for: Self.pinKey)
         try secrets.remove(Self.failuresKey)
+    }
+
+    /// The vault key kept with the PIN, once `verify` said the PIN is correct. `nil` when this PIN
+    /// keeps no key (created before ADR-013).
+    public func vaultKey(unlockedBy pin: String) throws -> Data? {
+        guard let data = try secrets.value(for: Self.pinKey) else { throw PinError.notSet }
+        let stored = try JSONDecoder().decode(StoredPin.self, from: data)
+        guard let wrapSalt = stored.wrapSalt, let wrappedKey = stored.wrappedKey else { return nil }
+        let key = Self.wrappingKey(pin, salt: wrapSalt, iterations: stored.iterations)
+        return try AES.GCM.open(AES.GCM.SealedBox(combined: wrappedKey), using: key)
     }
 
     public func verify(_ pin: String) throws -> PinCheck {
@@ -123,6 +146,11 @@ public actor PinStore {
         return Data(derived)
     }
 
+    /// A separate salt from the hash's, so the stored hash never doubles as the wrapping key.
+    private static func wrappingKey(_ pin: String, salt: Data, iterations: UInt32) -> SymmetricKey {
+        SymmetricKey(data: hash(pin, salt: salt, iterations: iterations))
+    }
+
     /// Looks at every byte whatever happens, so the time taken does not tell how much matched.
     static func constantTimeEquals(_ lhs: Data, _ rhs: Data) -> Bool {
         guard lhs.count == rhs.count else { return false }
@@ -135,4 +163,7 @@ struct StoredPin: Codable {
     let salt: Data
     let hash: Data
     let iterations: UInt32
+    /// The vault key sealed under a PIN-derived key, and that key's own salt (ADR-013).
+    var wrapSalt: Data?
+    var wrappedKey: Data?
 }

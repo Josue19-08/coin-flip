@@ -12,12 +12,12 @@ private struct FakeAuthRepository: AuthRepository {
 
 @Test func signIn_keepsTheRefreshTokenOnTheDeviceAndTheAccessTokenInMemory() async throws {
     let secrets = InMemorySecretStore()
-    let store = SessionTokenStore(secrets: secrets)
+    let store = SessionTokenStore(secrets: secrets, biometricKeys: InMemoryBiometricKeyStore())
     let useCase = SignInUseCase(auth: FakeAuthRepository(), session: store)
 
     try await useCase.execute(Credentials(username: "alex.demo", password: "coinflip-demo"))
 
     #expect(await store.accessToken() == "access-1")
     #expect(try await store.refreshToken() == "refresh-1")
-    #expect(secrets.keys == ["refreshToken"])
+    #expect(secrets.keys == [SessionTokenStore.sealedTokenKey])
 }

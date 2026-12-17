@@ -35,38 +35,48 @@ public struct AccountsTab: View {
 /// The dashboard ("06 · Cuentas"): total balance and one card per account.
 struct AccountsView: View {
     let model: AccountsViewModel
+    /// Off in snapshot tests, which capture the first frame.
+    var animated = true
     let onSelect: (Account) -> Void
+    @Environment(\.locale) private var locale
 
     var body: some View {
-        content
-            .navigationTitle(Text(LocalizedStringResource.accounts("accounts.title")))
-            .background(Color.background.ignoresSafeArea())
-            .task {
-                if model.state == .idle { await model.load() }
+        // Every state scrolls: the large title then looks the same in all of them, and pull to
+        // refresh also works on the error and empty states.
+        ScrollView {
+            if model.state.isLoaded {
+                content
+            } else {
+                // Loading, error and empty fill the screen, so their content can sit centred.
+                content.containerRelativeFrame(.vertical, alignment: .top)
             }
+        }
+        .refreshable { await model.load() }
+        .navigationTitle(Text(LocalizedStringResource.accounts("accounts.title")))
+        .background(Color.background.ignoresSafeArea())
+        .task {
+            if model.state == .idle { await model.load() }
+        }
     }
 
     @ViewBuilder private var content: some View {
         switch model.state {
         case .idle, .loading:
-            AccountsLoadingView()
+            AccountsLoadingView(animated: animated)
         case .loaded(let summary):
-            ScrollView {
-                VStack(spacing: Spacing.small + 4) {
-                    totalHeader(summary)
-                    ForEach(Array(summary.accounts.enumerated()), id: \.element.id) { index, account in
-                        Button {
-                            onSelect(account)
-                        } label: {
-                            AccountCard(account: account, isPrimary: index == 0)
-                        }
-                        .buttonStyle(.plain)
+            VStack(spacing: Spacing.small + 4) {
+                totalHeader(summary)
+                ForEach(Array(summary.accounts.enumerated()), id: \.element.id) { index, account in
+                    Button {
+                        onSelect(account)
+                    } label: {
+                        AccountCard(account: account, isPrimary: index == 0)
                     }
+                    .buttonStyle(.plain)
                 }
-                .padding(.horizontal, Spacing.medium)
-                .padding(.bottom, Spacing.large)
             }
-            .refreshable { await model.load() }
+            .padding(.horizontal, Spacing.medium)
+            .padding(.bottom, Spacing.large)
         case .empty:
             ContentUnavailableView {
                 Label {
@@ -94,7 +104,7 @@ struct AccountsView: View {
                 .font(.text(13))
                 .foregroundStyle(Color.muted)
             ForEach(summary.totals.keys.sorted(), id: \.self) { currency in
-                Text((summary.totals[currency] ?? .zero).formatted(.currency(code: currency)))
+                Text((summary.totals[currency] ?? .zero).formatted(.currency(code: currency).locale(locale)))
                     .font(.display(30, relativeTo: .largeTitle))
                     .foregroundStyle(Color.ink)
                     .monospacedDigit()
@@ -113,6 +123,7 @@ struct AccountsView: View {
 struct AccountCard: View {
     let account: Account
     let isPrimary: Bool
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small + 4) {
@@ -125,7 +136,7 @@ struct AccountCard: View {
                     .foregroundStyle(isPrimary ? Color.onHero.opacity(0.75) : Color.muted)
                     .monospacedDigit()
             }
-            Text(account.balance.formatted(.currency(code: account.currency)))
+            Text(account.balance.formatted(.currency(code: account.currency).locale(locale)))
                 .font(.display(27, relativeTo: .title))
                 .monospacedDigit()
                 .minimumScaleFactor(0.6)
@@ -164,10 +175,13 @@ struct AccountCard: View {
 
 /// "20 · Cargando": the logo, a line of text and grey blocks shaped like the content.
 struct AccountsLoadingView: View {
+    /// Off in snapshot tests, which capture the first frame.
+    var animated = true
+
     var body: some View {
         VStack(spacing: Spacing.medium - 2) {
             HStack(spacing: 10) {
-                CoinFlipLogo(height: 34, showsWordmark: false, animated: true)
+                CoinFlipLogo(height: 34, showsWordmark: false, animated: animated)
                 Text(LocalizedStringResource.accounts("accounts.loading"))
                     .font(.text(14, weight: .semibold))
                     .foregroundStyle(Color.ink.opacity(0.8))
@@ -236,5 +250,13 @@ struct LoadFailedView: View {
         }
         .multilineTextAlignment(.center)
         .padding(Spacing.medium)
+    }
+}
+
+extension ViewState {
+    /// `true` once there is content to scroll through.
+    var isLoaded: Bool {
+        if case .loaded = self { return true }
+        return false
     }
 }

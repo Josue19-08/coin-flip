@@ -18,6 +18,13 @@ public final class AccountsViewModel {
         self.onSessionExpired = onSessionExpired
     }
 
+    /// A model fixed in one state, for snapshot tests and previews.
+    init(state: ViewState<AccountsSummary>) {
+        self.state = state
+        loadAccounts = LoadAccountsUseCase(repository: NoAccounts())
+        onSessionExpired = {}
+    }
+
     /// First load and "try again". Pull-to-refresh keeps the accounts on screen while it reloads.
     public func load() async {
         if case .loaded = state {} else { state = .loading }
@@ -33,5 +40,13 @@ public final class AccountsViewModel {
         } catch {
             state = .failed(AppError.unexpected.feedback)
         }
+    }
+}
+
+/// Used by the fixed-state model: never asked, because that model never loads.
+private struct NoAccounts: AccountsRepository {
+    func accounts() async throws -> [Account] { [] }
+    func transactions(accountID: String, query: TransactionQuery, cursor: String?) async throws -> Page<Transaction> {
+        Page(items: [], nextCursor: nil)
     }
 }

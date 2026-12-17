@@ -78,13 +78,45 @@ struct AccountsViewModelTests {
     }
 
     @Test func showsLoadingWhileTheFirstLoadRuns() async {
-        let model = makeModel(.success([.everyday]))
+        let repository = GatedAccounts()
+        let model = AccountsViewModel(loadAccounts: LoadAccountsUseCase(repository: repository))
 
         let task = Task { await model.load() }
-        await Task.yield()
+        await repository.waitUntilAsked()
         let during = model.state
+        await repository.open()
         await task.value
 
         #expect(during == .loading)
+        #expect(model.state == .loaded(AccountsSummary(accounts: [.everyday])))
+    }
+}
+
+/// Holds the answer until the test opens it, so "while loading" is a moment the test controls.
+actor GatedAccounts: AccountsRepository {
+    private var asked: CheckedContinuation<Void, Never>?
+    private var gate: CheckedContinuation<Void, Never>?
+    private var wasAsked = false
+
+    func accounts() async throws -> [Account] {
+        wasAsked = true
+        asked?.resume()
+        asked = nil
+        await withCheckedContinuation { gate = $0 }
+        return [.everyday]
+    }
+
+    func transactions(accountID: String, query: TransactionQuery, cursor: String?) async throws -> Page<Transaction> {
+        Page(items: [], nextCursor: nil)
+    }
+
+    func waitUntilAsked() async {
+        if wasAsked { return }
+        await withCheckedContinuation { asked = $0 }
+    }
+
+    func open() {
+        gate?.resume()
+        gate = nil
     }
 }

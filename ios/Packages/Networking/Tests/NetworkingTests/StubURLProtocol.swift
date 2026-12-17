@@ -10,6 +10,8 @@ final class StubURLProtocol: URLProtocol {
     typealias Answer = Result<(status: Int, body: String), URLError>
 
     nonisolated(unsafe) static var answer: Answer = .success((200, "{}"))
+    /// Answers used one per request, before falling back to `answer`.
+    nonisolated(unsafe) static var queued: [Answer] = []
     nonisolated(unsafe) static var requests: [URLRequest] = []
     nonisolated(unsafe) static var lastBody: Data?
 
@@ -27,7 +29,8 @@ final class StubURLProtocol: URLProtocol {
         Self.requests.append(request)
         Self.lastBody = request.httpBodyStream.map(Self.read)
 
-        switch Self.answer {
+        let answer = Self.queued.isEmpty ? Self.answer : Self.queued.removeFirst()
+        switch answer {
         case .failure(let error):
             client?.urlProtocol(self, didFailWithError: error)
         case .success(let reply):

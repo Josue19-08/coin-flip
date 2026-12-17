@@ -30,7 +30,7 @@ struct SessionRefresherTests {
 
     private func makeStore() async throws -> SessionTokenStore {
         let store = SessionTokenStore(secrets: InMemorySecretStore(), biometricKeys: InMemoryBiometricKeyStore())
-        try await store.save(tokens)
+        try await store.startSession(tokens, username: "alex.demo")
         return store
     }
 

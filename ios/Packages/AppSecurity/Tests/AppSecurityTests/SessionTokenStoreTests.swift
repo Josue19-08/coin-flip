@@ -1,12 +1,16 @@
 import Core
+import CryptoKit
 import Foundation
 import Testing
 
 @testable import AppSecurity
 
-/// The session vault (ADR-013): sealed refresh token, Face ID and PIN copies of the key.
+/// The session vault (ADR-013): token sealed to a key pair whose private key Face ID and the PIN keep.
 struct SessionTokenStoreTests {
+    typealias Face = InMemoryBiometricKeyStore.Face
+
     private let tokens = AuthTokens(accessToken: "access-1", refreshToken: "refresh-1", accessTokenLifetime: 900)
+    private let refreshed = AuthTokens(accessToken: "access-2", refreshToken: "refresh-2", accessTokenLifetime: 900)
     private let secrets = InMemorySecretStore()
     private let faceID = InMemoryBiometricKeyStore()
 
@@ -14,9 +18,9 @@ struct SessionTokenStoreTests {
         SessionTokenStore(secrets: secrets, biometricKeys: faceID)
     }
 
-    @Test func save_makesBothTokensAvailableWhileOpen() async throws {
+    @Test func aSignIn_opensASessionInMemory() async throws {
         let store = makeStore()
-        try await store.save(tokens)
+        try await store.startSession(tokens, username: "alex.demo")
 
         #expect(await store.accessToken() == "access-1")
         #expect(try await store.refreshToken() == "refresh-1")
@@ -24,16 +28,15 @@ struct SessionTokenStoreTests {
     }
 
     @Test func theRefreshTokenIsNeverStoredReadable() async throws {
-        try await makeStore().save(tokens)
+        try await makeStore().startSession(tokens, username: "alex.demo")
 
         let sealed = try #require(try secrets.value(for: SessionTokenStore.sealedTokenKey))
         #expect(sealed.range(of: Data("refresh-1".utf8)) == nil)
-        #expect(secrets.keys == [SessionTokenStore.sealedTokenKey])
         #expect(faceID.hasKey)
     }
 
     @Test func afterRelaunch_theVaultIsLockedUntilFaceID() async throws {
-        try await makeStore().save(tokens)
+        try await makeStore().startSession(tokens, username: "alex.demo")
         let relaunched = makeStore()
 
         #expect(try await relaunched.hasSession())
@@ -44,11 +47,9 @@ struct SessionTokenStoreTests {
         #expect(try await relaunched.refreshToken() == "refresh-1")
     }
 
-    typealias Face = InMemoryBiometricKeyStore.Face
-
     @Test(arguments: [(Face.cancel, VaultUnlock.cancelled), (Face.noMatch, VaultUnlock.failed)])
     func faceIDThatDoesNotMatch_leavesTheVaultLocked(face: Face, expected: VaultUnlock) async throws {
-        try await makeStore().save(tokens)
+        try await makeStore().startSession(tokens, username: "alex.demo")
         let relaunched = makeStore()
         faceID.setFace(face)
 
@@ -57,7 +58,7 @@ struct SessionTokenStoreTests {
     }
 
     @Test func aNewFaceInSettings_invalidatesTheVault() async throws {
-        try await makeStore().save(tokens)
+        try await makeStore().startSession(tokens, username: "alex.demo")
         faceID.enrollNewFace()
 
         #expect(await makeStore().unlockWithBiometrics(reason: "Unlock") == .invalidated)
@@ -65,48 +66,70 @@ struct SessionTokenStoreTests {
 
     @Test func thePinCopyOfTheKey_opensTheVault() async throws {
         let store = makeStore()
-        try await store.save(tokens)
+        try await store.startSession(tokens, username: "alex.demo")
         let key = try #require(await store.currentKey())
-        let relaunched = makeStore()
 
+        let relaunched = makeStore()
         try await relaunched.unlock(withKey: key)
 
         #expect(try await relaunched.refreshToken() == "refresh-1")
     }
 
     @Test func aWrongKey_doesNotOpenTheVault() async throws {
-        try await makeStore().save(tokens)
+        try await makeStore().startSession(tokens, username: "alex.demo")
+        let stranger = Curve25519.KeyAgreement.PrivateKey().rawRepresentation
 
-        await #expect(throws: (any Error).self) { try await makeStore().unlock(withKey: Data(repeating: 7, count: 32)) }
+        await #expect(throws: (any Error).self) { try await makeStore().unlock(withKey: stranger) }
     }
 
-    @Test func aRefreshWhileOpen_keepsTheSameKey() async throws {
+    @Test func aRefresh_resealsWithoutAskingForTheFace() async throws {
         let store = makeStore()
-        try await store.save(tokens)
-        let key = await store.currentKey()
+        try await store.startSession(tokens, username: "alex.demo")
 
-        try await store.save(AuthTokens(accessToken: "access-2", refreshToken: "refresh-2", accessTokenLifetime: 900))
+        try await store.save(refreshed)
 
-        #expect(await store.currentKey() == key)
         #expect(faceID.reads == 0)
         #expect(try await store.refreshToken() == "refresh-2")
+        let relaunched = makeStore()
+        #expect(await relaunched.unlockWithBiometrics(reason: "Unlock") == .unlocked)
+        #expect(try await relaunched.refreshToken() == "refresh-2")
     }
 
-    @Test func aPasswordSignInWhileLocked_startsANewVault() async throws {
+    @Test func thePasswordForTheRememberedAccount_keepsFaceIDAndThePin() async throws {
         let store = makeStore()
-        try await store.save(tokens)
-        let oldKey = await store.currentKey()
+        try await store.startSession(tokens, username: "alex.demo")
+        let pinCopy = try #require(await store.currentKey())
         await store.lock()
 
-        try await store.save(AuthTokens(accessToken: "access-9", refreshToken: "refresh-9", accessTokenLifetime: 900))
+        try await store.startSession(refreshed, username: "alex.demo")
 
-        #expect(await store.currentKey() != oldKey)
-        #expect(try await store.refreshToken() == "refresh-9")
+        #expect(await store.lastSignInKeptKeys)
+        #expect(faceID.reads == 0)
+        let byFace = makeStore()
+        #expect(await byFace.unlockWithBiometrics(reason: "Unlock") == .unlocked)
+        #expect(try await byFace.refreshToken() == "refresh-2")
+        let byPin = makeStore()
+        try await byPin.unlock(withKey: pinCopy)
+        #expect(try await byPin.refreshToken() == "refresh-2")
     }
 
-    @Test func lock_forgetsTheKeyButKeepsTheAccountRemembered() async throws {
+    @Test func anotherAccount_startsANewVault() async throws {
         let store = makeStore()
-        try await store.save(tokens)
+        try await store.startSession(tokens, username: "alex.demo")
+        let alexKey = try #require(await store.currentKey())
+        try await store.saveProfile(UserProfile(displayName: "Alex Demo"))
+        await store.lock()
+
+        try await store.startSession(refreshed, username: "sam.demo")
+
+        #expect(await !store.lastSignInKeptKeys)
+        #expect(try await store.profile() == nil)
+        await #expect(throws: (any Error).self) { try await makeStore().unlock(withKey: alexKey) }
+    }
+
+    @Test func lock_forgetsMemoryButKeepsTheAccountRemembered() async throws {
+        let store = makeStore()
+        try await store.startSession(tokens, username: "alex.demo")
         try await store.saveProfile(UserProfile(displayName: "Alex Demo"))
 
         await store.lock()
@@ -119,7 +142,7 @@ struct SessionTokenStoreTests {
 
     @Test func clear_forgetsEverything() async throws {
         let store = makeStore()
-        try await store.save(tokens)
+        try await store.startSession(tokens, username: "alex.demo")
         try await store.saveProfile(UserProfile(displayName: "Alex Demo"))
 
         try await store.clear()
@@ -136,10 +159,12 @@ struct SessionTokenStoreTests {
         #expect(try await store.refreshToken() == nil)
     }
 
-    @Test func save_whenTheDeviceRefuses_throwsAndKeepsNoAccessToken() async throws {
+    @Test func aSignInWhenTheDeviceRefuses_throwsAndKeepsNoAccessToken() async throws {
         let store = SessionTokenStore(secrets: RefusingSecretStore(), biometricKeys: faceID)
 
-        await #expect(throws: SecretStoreError.self) { try await store.save(tokens) }
+        await #expect(throws: SecretStoreError.self) {
+            try await store.startSession(tokens, username: "alex.demo")
+        }
         #expect(await store.accessToken() == nil)
     }
 }

@@ -29,7 +29,7 @@ let package = Package(
             dependencies: ["LoginFeature", "Core", "AppSecurity", "DesignSystem"]
         ),
         .target(name: "AccountsFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
-        .testTarget(name: "AccountsFeatureTests", dependencies: ["AccountsFeature"]),
+        .testTarget(name: "AccountsFeatureTests", dependencies: ["AccountsFeature", "Core"]),
         .target(name: "TransfersFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
         .testTarget(name: "TransfersFeatureTests", dependencies: ["TransfersFeature"]),
         .target(name: "CardsFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),

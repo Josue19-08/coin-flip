@@ -103,8 +103,11 @@ public final class PinningSessionDelegate: NSObject, URLSessionDelegate, Sendabl
 public extension URLSession {
     /// A session that only talks to servers whose public key is in `evaluator`'s pins.
     static func pinned(_ evaluator: PinEvaluator) -> URLSession {
-        URLSession(
-            configuration: .ephemeral,
+        let configuration = URLSessionConfiguration.ephemeral
+        // Fail in 15 s instead of the default 60, so an unreachable server shows "Try again" soon.
+        configuration.timeoutIntervalForRequest = 15
+        return URLSession(
+            configuration: configuration,
             delegate: PinningSessionDelegate(evaluator: evaluator),
             delegateQueue: nil
         )

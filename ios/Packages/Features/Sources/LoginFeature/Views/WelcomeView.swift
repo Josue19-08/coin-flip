@@ -16,12 +16,16 @@ struct WelcomeView: View {
             CardStack()
                 .frame(maxWidth: .infinity)
             Spacer()
+            // Texts never get cut: they keep their height and the card stack gives way instead.
             Text(LocalizedStringResource.login("welcome.title"))
                 .font(.display(40, relativeTo: .largeTitle))
                 .foregroundStyle(Color.onHero)
+                .minimumScaleFactor(0.75)
+                .fixedSize(horizontal: false, vertical: true)
             Text(LocalizedStringResource.login("welcome.subtitle"))
                 .font(.text(17))
                 .foregroundStyle(Color.onHero.opacity(0.8))
+                .fixedSize(horizontal: false, vertical: true)
             Button(action: onSignIn) {
                 HStack(spacing: Spacing.small) {
                     Text(LocalizedStringResource.login("welcome.sign-in"))
@@ -52,6 +56,7 @@ struct WelcomeView: View {
 private struct CardStack: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var fanned = false
+    @State private var scale: CGFloat = 1
 
     private static let cardSize = CGSize(width: 250, height: 156)
 
@@ -67,7 +72,15 @@ private struct CardStack: View {
                 .rotationEffect(.degrees(fanned ? 5 : 0))
                 .offset(x: fanned ? 14 : 0, y: fanned ? 12 : 0)
         }
-        .frame(height: 260)
+        .frame(width: Self.cardSize.width, height: 260)
+        // On short screens the stack shrinks to the space left, keeping its proportions.
+        .scaleEffect(scale, anchor: .center)
+        .frame(minHeight: 120, maxHeight: 260)
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.height
+        } action: { height in
+            scale = min(1, height / 260)
+        }
         .accessibilityHidden(true)
         .task {
             guard !reduceMotion else {

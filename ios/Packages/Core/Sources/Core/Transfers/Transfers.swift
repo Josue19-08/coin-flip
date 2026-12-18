@@ -89,7 +89,7 @@ public struct ScheduledTransfer: Identifiable, Equatable, Sendable {
 }
 
 /// Why a transfer or a beneficiary change was refused.
-public enum TransferError: Error, Equatable, Sendable {
+public enum TransferError: Error, Hashable, Sendable {
     case amount(AmountError)
     case sameAccount
     /// The account or beneficiary does not exist (or is not the user's).

@@ -96,6 +96,11 @@ export function createSeed(): Data {
       ...history('acc-sam-main', 10),
     ],
     sessions: [],
+    transfers: [],
+    scheduledTransfers: [],
+    idempotency: [],
+    // Off until switched on (ADR-003): `POST /v1/dev/flags` in development.
+    flags: { scheduledTransfers: false },
     beneficiaries: [
       {
         id: 'ben-alex-1',

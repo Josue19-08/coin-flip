@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { DevModule } from './dev/dev.module';
 import { HealthModule } from './health/health.module';
 import { StoreModule } from './store/store.module';
+import { TransfersModule } from './transfers/transfers.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { StoreModule } from './store/store.module';
     DevModule,
     AuthModule,
     AccountsModule,
+    TransfersModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

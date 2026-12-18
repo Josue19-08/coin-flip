@@ -53,6 +53,45 @@ export interface Session {
   usedAt?: number;
 }
 
+export interface Transfer {
+  id: string;
+  userId: string;
+  fromAccountId: string;
+  /** Number of the account that received the money. */
+  toAccountNumber: string;
+  toName: string;
+  amountMinor: number;
+  currency: 'USD';
+  note?: string;
+  /** ISO 8601, UTC. */
+  createdAt: string;
+}
+
+export interface ScheduledTransfer {
+  id: string;
+  userId: string;
+  fromAccountId: string;
+  toAccountNumber: string;
+  toName: string;
+  amountMinor: number;
+  currency: 'USD';
+  /** Day it will run, YYYY-MM-DD. */
+  executeOn: string;
+}
+
+/** A transfer request already handled, by its Idempotency-Key. */
+export interface IdempotencyRecord {
+  key: string;
+  userId: string;
+  /** SHA-256 of the request body: the same key with another body is refused. */
+  requestHash: string;
+  transferId: string;
+}
+
+export interface Flags {
+  scheduledTransfers: boolean;
+}
+
 export interface Data {
   users: User[];
   accounts: Account[];
@@ -60,4 +99,8 @@ export interface Data {
   transactions: Transaction[];
   beneficiaries: Beneficiary[];
   sessions: Session[];
+  transfers: Transfer[];
+  scheduledTransfers: ScheduledTransfer[];
+  idempotency: IdempotencyRecord[];
+  flags: Flags;
 }

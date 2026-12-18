@@ -71,6 +71,22 @@ extension StubbedNetwork {
             await #expect(throws: expected) { try await repository.send(intent) }
         }
 
+        @Test func schedule_sendsTheDayAndReadsTheAnswer() async throws {
+            let json = #"""
+                {"id":"sch-1","fromAccountId":"acc-1","toName":"Sam","amount":"50.00","currency":"USD",
+                "executeOn":"2099-01-01"}
+                """#
+            let repository = try makeRepository([.success((201, json))])
+            let day = try Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day().parse("2099-01-01")
+
+            let scheduled = try await repository.schedule(intent.request, on: day)
+
+            #expect(scheduled.id == "sch-1")
+            let body = try #require(StubURLProtocol.lastBody)
+            let sent = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+            #expect(sent["executeOn"] as? String == "2099-01-01")
+        }
+
         @Test func removeBeneficiary_acceptsAnEmptyAnswer() async throws {
             let repository = try makeRepository([.success((204, ""))])
 

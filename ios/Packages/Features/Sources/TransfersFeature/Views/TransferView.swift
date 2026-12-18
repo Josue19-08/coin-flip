@@ -40,61 +40,61 @@ public struct TransfersTab: View {
 struct TransferView: View {
     let flow: TransfersFlow
     @Bindable var model: TransferModel
-    @Environment(\.locale) private var locale
-    @FocusState private var amountFocused: Bool
+    @Environment(\.locale) var locale
+    @Environment(\.colorScheme) var colorScheme
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
+    @FocusState var amountFocused: Bool
 
     var body: some View {
-        Form {
-            Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.medium) {
                 frequentRow
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-            }
-            Section {
-                fromPicker
-                toPicker
-            }
-            Section {
-                amountField
-                quickAmounts
-            } footer: {
-                if let from = model.fromAccount {
-                    Text(LocalizedStringResource.transfers("transfer.available \(money(from.balance, from.currency))"))
+                GroupCard {
+                    fromPicker
+                    GroupDivider()
+                    toPicker
                 }
-            }
-            Section {
-                TextField(text: $model.note) {
-                    Text(LocalizedStringResource.transfers("transfer.note"))
-                }
-                if model.canSchedule {
-                    Toggle(isOn: $model.isScheduled) {
-                        Text(LocalizedStringResource.transfers("transfer.schedule"))
-                    }
-                    if model.isScheduled {
-                        DatePicker(
-                            selection: $model.scheduledDay,
-                            in: tomorrow...,
-                            displayedComponents: .date
-                        ) {
-                            Text(LocalizedStringResource.transfers("transfer.schedule.day"))
+                amountCard
+                GroupCard {
+                    noteRow
+                    if model.canSchedule {
+                        GroupDivider()
+                        scheduleRow
+                        if model.isScheduled {
+                            GroupDivider()
+                            DatePicker(selection: $model.scheduledDay, in: tomorrow..., displayedComponents: .date) {
+                                Text(LocalizedStringResource.transfers("transfer.schedule.day"))
+                                    .font(.text(16))
+                                    .foregroundStyle(Color.muted)
+                            }
+                            .padding(.vertical, 12)
                         }
                     }
                 }
-            }
-            Section {
                 if let error = model.formError ?? model.loadError {
-                    Text(error.text).foregroundStyle(Color.danger)
+                    Text(error.text)
+                        .font(.text(14))
+                        .foregroundStyle(Color.danger)
+                        .padding(.horizontal, Spacing.small)
                 }
-                Button {
-                    amountFocused = false
-                    flow.review(locale: locale)
-                } label: {
-                    Text(LocalizedStringResource.transfers("transfer.continue"))
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
             }
+            .padding(.horizontal, Spacing.medium)
+            .padding(.bottom, Spacing.large)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Color.background.ignoresSafeArea())
+        // "Continue" stays above the tab bar, as in the mockup.
+        .safeAreaInset(edge: .bottom) {
+            Button {
+                amountFocused = false
+                flow.review(locale: locale)
+            } label: {
+                Text(LocalizedStringResource.transfers("transfer.continue"))
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .padding(.horizontal, Spacing.medium)
+            .padding(.vertical, Spacing.small)
+            .background(Color.background)
         }
         .navigationTitle(Text(LocalizedStringResource.transfers("transfer.title")))
         .toolbar {
@@ -121,129 +121,13 @@ struct TransferView: View {
         .refreshable { await model.load() }
     }
 
-    // MARK: Pieces
-
-    /// "New", the saved beneficiaries as initials and "My accounts", like the mockup's frequent row.
-    @ViewBuilder private var frequentRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: Spacing.medium) {
-                circle(systemImage: "plus", title: .transfers("transfer.new")) {
-                    flow.path.append(.beneficiaries)
-                }
-                ForEach(model.beneficiaries) { beneficiary in
-                    circle(
-                        initials: initials(of: beneficiary.name),
-                        title: LocalizedStringResource(stringLiteral: firstWord(of: beneficiary.name)),
-                        isOn: model.destination == .beneficiary(id: beneficiary.id)
-                    ) {
-                        model.destination = .beneficiary(id: beneficiary.id)
-                    }
-                }
-            }
-            .padding(.vertical, Spacing.small)
-        }
-    }
-
-    @ViewBuilder
-    private func circle(
-        systemImage: String? = nil,
-        initials: String? = nil,
-        title: LocalizedStringResource,
-        isOn: Bool = false,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            VStack(spacing: 6) {
-                Group {
-                    if let systemImage {
-                        Image(systemName: systemImage).font(.system(size: 18, weight: .semibold))
-                    } else {
-                        Text(verbatim: initials ?? "").font(.text(16, weight: .bold))
-                    }
-                }
-                .foregroundStyle(isOn ? Color.onAccent : Color.ink)
-                // The circle keeps its size, so its content stops growing before it overflows.
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                .frame(width: 52, height: 52)
-                .background(isOn ? Color.accent : Color.surface, in: Circle())
-                Text(title)
-                    .font(.text(12, weight: .medium))
-                    .foregroundStyle(Color.ink)
-                    .lineLimit(1)
-            }
-            .frame(width: 64)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-
-    @ViewBuilder private var fromPicker: some View {
-        Picker(selection: $model.fromAccountID) {
-            ForEach(model.accounts) { account in
-                Text(verbatim: "\(account.name) · \(money(account.balance, account.currency))")
-                    .tag(Optional(account.id))
-            }
-        } label: {
-            Text(LocalizedStringResource.transfers("transfer.from"))
-        }
-    }
-
-    @ViewBuilder private var toPicker: some View {
-        Picker(selection: $model.destination) {
-            Text(LocalizedStringResource.transfers("transfer.to.choose")).tag(TransferDestination?.none)
-            ForEach(model.otherAccounts) { account in
-                Text(verbatim: account.name).tag(Optional(TransferDestination.ownAccount(id: account.id)))
-            }
-            ForEach(model.beneficiaries) { beneficiary in
-                Text(verbatim: "\(beneficiary.name) •••• \(beneficiary.accountNumber.suffix(4))")
-                    .tag(Optional(TransferDestination.beneficiary(id: beneficiary.id)))
-            }
-        } label: {
-            Text(LocalizedStringResource.transfers("transfer.to"))
-        }
-    }
-
-    @ViewBuilder private var amountField: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(LocalizedStringResource.transfers("transfer.amount"))
-                .font(.text(13))
-                .foregroundStyle(Color.muted)
-            TextField(text: $model.amountText) {
-                Text(verbatim: "0")
-            }
-            .font(.display(40, relativeTo: .largeTitle))
-            .keyboardType(.decimalPad)
-            .focused($amountFocused)
-            .monospacedDigit()
-        }
-        .padding(.vertical, Spacing.small)
-    }
-
-    @ViewBuilder private var quickAmounts: some View {
-        // Four in a row; with large text they wrap onto more rows instead of being cut.
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: Spacing.small)], spacing: Spacing.small) {
-            ForEach(TransferModel.quickAmounts, id: \.self) { amount in
-                Button {
-                    model.setAmount(amount, locale: locale)
-                } label: {
-                    Text(money(amount, model.fromAccount?.currency ?? "USD", whole: true))
-                        .font(.text(14, weight: .semibold))
-                        .padding(.vertical, 6)
-                        .frame(maxWidth: .infinity, minHeight: 34)
-                        .background(Color.soft, in: Capsule())
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
     // MARK: Helpers
 
-    private var tomorrow: Date {
+    var tomorrow: Date {
         Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: Date())) ?? Date()
     }
 
-    private func money(_ amount: Decimal, _ currency: String, whole: Bool = false) -> String {
+    func money(_ amount: Decimal, _ currency: String, whole: Bool = false) -> String {
         amount.formatted(
             .currency(code: currency).precision(.fractionLength(whole ? 0 : 2)).locale(locale)
         )

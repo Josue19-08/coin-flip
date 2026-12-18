@@ -38,6 +38,9 @@ public struct APIClient: Sendable {
         guard (200..<300).contains(response.statusCode) else {
             throw NetworkError.api(status: response.statusCode, code: Self.errorCode(in: data))
         }
+        if data.isEmpty, let empty = EmptyResponse() as? DTO {
+            return map(empty)
+        }
         do {
             return map(try JSONDecoder().decode(DTO.self, from: data))
         } catch {
@@ -52,6 +55,9 @@ public struct APIClient: Sendable {
         urlRequest.httpMethod = request.method.rawValue
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.setValue(requestID, forHTTPHeaderField: Self.requestIDHeader)
+        for (name, value) in request.headers {
+            urlRequest.setValue(value, forHTTPHeaderField: name)
+        }
         if let accessToken = request.accessToken {
             urlRequest.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         }

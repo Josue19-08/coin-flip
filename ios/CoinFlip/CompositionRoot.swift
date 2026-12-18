@@ -31,6 +31,8 @@ struct CompositionRoot {
     let stepUp: StepUpController
     /// Feature flags (ADR-003): refreshed when signed in and on returning to the foreground.
     let flags: FeatureFlagStore
+    /// The public dollar rate, shared by the sign-in ticker and the quick panel.
+    let rates: ExchangeRateModel
     private let accounts: any AccountsRepository
     private let transfers: any TransfersRepository
     private let cards: any CardsRepository
@@ -52,6 +54,7 @@ struct CompositionRoot {
         cards = RemoteCardsRepository(api: api)
         let flagsSource = RemoteFlagsSource(api: api)
         flags = FeatureFlagStore(fetch: { try await flagsSource.fetch() })
+        rates = ExchangeRateModel(provider: RemoteExchangeRateProvider(client: client))
         sessionFlow = SessionFlow(
             store: store,
             refresher: refresher,

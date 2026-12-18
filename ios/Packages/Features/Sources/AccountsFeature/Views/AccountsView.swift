@@ -138,6 +138,8 @@ struct AccountsView: View {
                     .monospacedDigit()
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
+                    // "Hide balances" redacts every view marked like this (`.redacted(reason: .privacy)`).
+                    .privacySensitive()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -169,6 +171,7 @@ struct AccountCard: View {
                 .monospacedDigit()
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
+                .privacySensitive()
             Text(LocalizedStringResource.accounts("accounts.available"))
                 .font(.text(12))
                 .foregroundStyle(isPrimary ? Color.onHero.opacity(0.75) : Color.muted)

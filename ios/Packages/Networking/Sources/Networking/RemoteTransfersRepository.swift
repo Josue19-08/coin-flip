@@ -34,6 +34,27 @@ struct TransferReceiptDTO: Decodable, Sendable {
     let createdAt: String
 }
 
+struct ScheduledTransferDTO: Decodable, Sendable {
+    let id: String
+    let toName: String
+    let amount: String
+    let currency: String
+    let executeOn: String
+}
+
+struct ScheduledTransferListDTO: Decodable, Sendable {
+    let items: [ScheduledTransferDTO]
+}
+
+private struct ScheduleRequestDTO: Encodable {
+    let fromAccountId: String
+    let toAccountId: String?
+    let beneficiaryId: String?
+    let amount: String
+    let note: String?
+    let executeOn: String
+}
+
 struct FlagsDTO: Decodable, Sendable {
     let scheduledTransfers: Bool
 }
@@ -79,7 +100,44 @@ public struct RemoteTransfersRepository: TransfersRepository {
         return receipt
     }
 
+    public func scheduledTransfers() async throws -> [ScheduledTransfer] {
+        let list: [ScheduledTransfer?] = try await call {
+            try await api.send(Request<ScheduledTransferListDTO>.get("transfers/scheduled")) {
+                $0.items.map(Self.scheduled)
+            }
+        }
+        return list.compactMap(\.self)
+    }
+
+    public func schedule(_ request: TransferRequest, on day: Date) async throws -> ScheduledTransfer {
+        let body = ScheduleRequestDTO(
+            fromAccountId: request.fromAccountID,
+            toAccountId: request.destination.ownAccountID,
+            beneficiaryId: request.destination.beneficiaryID,
+            amount: request.amount.contractString,
+            note: request.note,
+            executeOn: Self.day.format(day)
+        )
+        let created: ScheduledTransfer? = try await call {
+            try await api.send(
+                try Request<ScheduledTransferDTO>.post("transfers/scheduled", body: body), map: Self.scheduled)
+        }
+        guard let created else { throw TransferError.failed(.unexpected) }
+        return created
+    }
+
     // MARK: Mapping
+
+    /// `YYYY-MM-DD` in UTC, as the API writes days.
+    private static let day = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()
+
+    private static func scheduled(_ dto: ScheduledTransferDTO) -> ScheduledTransfer? {
+        guard let amount = RemoteAccountsRepository.strictDecimal(dto.amount),
+            let date = try? day.parse(dto.executeOn)
+        else { return nil }
+        return ScheduledTransfer(
+            id: dto.id, toName: dto.toName, amount: amount, currency: dto.currency, executeOn: date)
+    }
 
     private func call<Value: Sendable>(_ request: () async throws -> Value) async throws -> Value {
         do {
@@ -142,6 +200,7 @@ extension TransferError {
         "own_account": .ownAccount,
         "already_saved": .alreadySaved,
         "feature_disabled": .featureDisabled,
+        "date_not_in_future": .dateNotInFuture,
     ]
 
     /// The server's stable codes become domain errors; anything else is the matching `AppError`.

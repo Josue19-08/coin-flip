@@ -70,6 +70,24 @@ public struct TransferReceipt: Equatable, Sendable {
     }
 }
 
+/// A transfer that will run on a future day (RF-09, behind the `scheduledTransfers` flag).
+public struct ScheduledTransfer: Identifiable, Equatable, Sendable {
+    public let id: String
+    public let toName: String
+    public let amount: Decimal
+    public let currency: String
+    /// Day it will run, in UTC.
+    public let executeOn: Date
+
+    public init(id: String, toName: String, amount: Decimal, currency: String, executeOn: Date) {
+        self.id = id
+        self.toName = toName
+        self.amount = amount
+        self.currency = currency
+        self.executeOn = executeOn
+    }
+}
+
 /// Why a transfer or a beneficiary change was refused.
 public enum TransferError: Error, Equatable, Sendable {
     case amount(AmountError)
@@ -80,6 +98,7 @@ public enum TransferError: Error, Equatable, Sendable {
     case ownAccount
     case alreadySaved
     case featureDisabled
+    case dateNotInFuture
     case failed(AppError)
 }
 
@@ -89,6 +108,8 @@ public protocol TransfersRepository: Sendable {
     func addBeneficiary(name: String, accountNumber: String) async throws -> Beneficiary
     func removeBeneficiary(id: String) async throws
     func send(_ intent: TransferIntent) async throws -> TransferReceipt
+    func scheduledTransfers() async throws -> [ScheduledTransfer]
+    func schedule(_ request: TransferRequest, on day: Date) async throws -> ScheduledTransfer
 }
 
 /// Sends a confirmed transfer, retrying network failures with the **same** idempotency key, so a

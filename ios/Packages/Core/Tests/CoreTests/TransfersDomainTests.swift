@@ -18,6 +18,11 @@ private actor ScriptedTransfers: TransfersRepository {
     }
     func removeBeneficiary(id: String) async throws {}
 
+    func scheduledTransfers() async throws -> [ScheduledTransfer] { [] }
+    func schedule(_ request: TransferRequest, on day: Date) async throws -> ScheduledTransfer {
+        ScheduledTransfer(id: "s", toName: "x", amount: request.amount, currency: "USD", executeOn: day)
+    }
+
     func send(_ intent: TransferIntent) async throws -> TransferReceipt {
         keys.append(intent.idempotencyKey)
         return try results.removeFirst().get()

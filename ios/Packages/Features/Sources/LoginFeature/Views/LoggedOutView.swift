@@ -19,6 +19,14 @@ public struct LoggedOutView: View {
                         }
                     case .unlock:
                         UnlockView(flow: flow)
+                    case .blockCard:
+                        if let model = flow.blockCard {
+                            BlockCardView(
+                                model: model,
+                                onSignIn: { flow.showSignIn() },
+                                onClose: { flow.closeBlockCard() }
+                            )
+                        }
                     case .pin:
                         if let model = flow.pinUnlock {
                             PinEntryView(flow: flow, model: model)

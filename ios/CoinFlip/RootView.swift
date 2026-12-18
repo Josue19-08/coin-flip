@@ -1,4 +1,5 @@
 import AccountsFeature
+import CardsFeature
 import Core
 import LoginFeature
 import SwiftUI
@@ -25,7 +26,10 @@ struct RootView: View {
                     CreatePinView(model: model)
                 }
             case .ready:
-                SignedInView(accounts: root.makeAccountsFlow(), transfers: root.makeTransfersFlow(), flow: flow)
+                SignedInView(
+                    accounts: root.makeAccountsFlow(), cards: root.makeCardsModel(),
+                    transfers: root.makeTransfersFlow(), flow: flow
+                )
             }
         }
         .animation(.default, value: flow.route)
@@ -53,18 +57,25 @@ struct RootView: View {
 /// The tabs once signed in. Its models live as long as this view, which leaves on sign-out or lock.
 private struct SignedInView: View {
     @State private var accounts: AccountsFlow
+    @State private var cards: CardsModel
     @State private var transfers: TransfersFlow
     let flow: SessionFlow
 
-    init(accounts: @autoclosure () -> AccountsFlow, transfers: @autoclosure () -> TransfersFlow, flow: SessionFlow) {
+    init(
+        accounts: @autoclosure () -> AccountsFlow,
+        cards: @autoclosure () -> CardsModel,
+        transfers: @autoclosure () -> TransfersFlow,
+        flow: SessionFlow
+    ) {
         _accounts = State(initialValue: accounts())
+        _cards = State(initialValue: cards())
         _transfers = State(initialValue: transfers())
         self.flow = flow
     }
 
     var body: some View {
         TabView {
-            AccountsTab(flow: accounts)
+            AccountsTab(flow: accounts) { CardsView(model: cards) }
             TransfersTab(flow: transfers)
             SignedInPlaceholderView(flow: flow)
         }

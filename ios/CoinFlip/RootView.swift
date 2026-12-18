@@ -33,6 +33,7 @@ struct RootView: View {
             }
         }
         .animation(.default, value: flow.route)
+        .environment(root.rates)
         // Sees every touch without taking it from buttons or scroll views.
         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in flow.userDidInteract() })
         .onChange(of: scenePhase) { _, phase in
@@ -59,7 +60,14 @@ private struct SignedInView: View {
     @State private var accounts: AccountsFlow
     @State private var cards: CardsModel
     @State private var transfers: TransfersFlow
+    @State private var tab = AppTab.accounts
+    /// "Hide balances" in the quick panel; resets with the session.
+    @State private var balancesHidden = false
     let flow: SessionFlow
+
+    enum AppTab: Hashable {
+        case accounts, transfers, profile
+    }
 
     init(
         accounts: @autoclosure () -> AccountsFlow,
@@ -74,10 +82,24 @@ private struct SignedInView: View {
     }
 
     var body: some View {
-        TabView {
-            AccountsTab(flow: accounts) { CardsView(model: cards) }
-            TransfersTab(flow: transfers)
-            SignedInPlaceholderView(flow: flow)
+        TabView(selection: $tab) {
+            AccountsTab(flow: accounts) { CardsView(model: cards) }.tag(AppTab.accounts)
+            TransfersTab(flow: transfers).tag(AppTab.transfers)
+            SignedInPlaceholderView(flow: flow).tag(AppTab.profile)
         }
+        // Only views marked `.privacySensitive()` (the balances) are hidden.
+        .redacted(reason: balancesHidden ? .privacy : [])
+        .quickAccessPanel(
+            balancesHidden: balancesHidden,
+            actions: QuickPanelActions(
+                transfer: { tab = .transfers },
+                toggleBalances: { balancesHidden.toggle() },
+                lockApp: { flow.lock() },
+                history: {
+                    tab = .accounts
+                    accounts.showHistory()
+                }
+            )
+        )
     }
 }

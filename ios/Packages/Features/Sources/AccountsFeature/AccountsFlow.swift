@@ -37,4 +37,11 @@ public final class AccountsFlow {
         }
         path.append(.transactions(accountID: account.id))
     }
+
+    /// "History" in the quick panel: the first account's transactions, once accounts have loaded.
+    public func showHistory() {
+        guard case .loaded(let summary) = accounts.state, let first = summary.accounts.first else { return }
+        path = []
+        showTransactions(of: first)
+    }
 }

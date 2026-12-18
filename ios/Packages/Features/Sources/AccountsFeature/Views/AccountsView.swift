@@ -9,6 +9,7 @@ public struct AccountsTab<Cards: View>: View {
     @Bindable private var flow: AccountsFlow
     private let cards: Cards
     @State private var section = Section.accounts
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum Section: Hashable {
         case accounts
@@ -20,20 +21,27 @@ public struct AccountsTab<Cards: View>: View {
         self.cards = cards()
     }
 
+    /// Accounts come from the left and Cards from the right, like turning pages.
+    private func slide(from edge: Edge) -> AnyTransition {
+        reduceMotion ? .opacity : .move(edge: edge).combined(with: .opacity)
+    }
+
     public var body: some View {
         NavigationStack(path: $flow.path) {
-            Group {
+            ZStack {
                 switch section {
                 case .accounts:
                     AccountsView(model: flow.accounts) { flow.showTransactions(of: $0) }
+                        .transition(slide(from: .leading))
                 case .cards:
                     cards
                         .navigationTitle(Text(LocalizedStringResource.accounts("accounts.title")))
-                        .background(Color.background.ignoresSafeArea())
+                        .transition(slide(from: .trailing))
                 }
             }
+            .background(Color.background.ignoresSafeArea())
             .safeAreaInset(edge: .top, spacing: 0) {
-                Picker(selection: $section) {
+                Picker(selection: $section.animation(reduceMotion ? nil : .snappy(duration: 0.32))) {
                     Text(LocalizedStringResource.accounts("accounts.segment.accounts")).tag(Section.accounts)
                     Text(LocalizedStringResource.accounts("accounts.segment.cards")).tag(Section.cards)
                 } label: {

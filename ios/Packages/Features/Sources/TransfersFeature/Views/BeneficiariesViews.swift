@@ -47,6 +47,8 @@ struct BeneficiariesView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.background.ignoresSafeArea())
         .navigationTitle(Text(LocalizedStringResource.transfers("beneficiaries.title")))
         .task { await model.load() }
         .refreshable { await model.load() }
@@ -99,6 +101,8 @@ struct NewBeneficiarySheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.background.ignoresSafeArea())
             .navigationTitle(Text(LocalizedStringResource.transfers("beneficiary.new")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -171,6 +175,8 @@ struct ScheduledTransfersView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.background.ignoresSafeArea())
         .navigationTitle(Text(LocalizedStringResource.transfers("scheduled.title")))
         .task { await model.load() }
         .refreshable { await model.load() }

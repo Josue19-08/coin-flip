@@ -1,7 +1,7 @@
 import Foundation
 
 /// Why an amount typed by the user cannot be sent (RF-05). Each case has its own message.
-public enum AmountError: Error, Equatable, Sendable {
+public enum AmountError: Error, Hashable, Sendable {
     case empty
     /// Not a number in the user's language ("12,5,0", "abc").
     case invalidFormat

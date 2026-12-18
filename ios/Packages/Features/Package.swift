@@ -60,8 +60,12 @@ let package = Package(
             ],
             exclude: ["__Snapshots__"]
         ),
-        .target(name: "CardsFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
-        .testTarget(name: "CardsFeatureTests", dependencies: ["CardsFeature"]),
+        .target(
+            name: "CardsFeature",
+            dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(name: "CardsFeatureTests", dependencies: ["CardsFeature", "Core", "AppSecurity"]),
         .target(name: "SettingsFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
         .testTarget(name: "SettingsFeatureTests", dependencies: ["SettingsFeature"]),
     ]

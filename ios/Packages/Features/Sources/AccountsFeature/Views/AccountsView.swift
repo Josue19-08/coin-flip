@@ -2,25 +2,55 @@ import Core
 import DesignSystem
 import SwiftUI
 
-/// The Accounts tab: its navigation stack, the dashboard and the transactions screens.
-public struct AccountsTab: View {
+/// The Accounts tab: its navigation stack, the "Accounts | Cards" selector (mockups 06 and 09),
+/// the dashboard and the transactions screens. The app hands in the cards screen, because one
+/// feature never imports another.
+public struct AccountsTab<Cards: View>: View {
     @Bindable private var flow: AccountsFlow
+    private let cards: Cards
+    @State private var section = Section.accounts
 
-    public init(flow: AccountsFlow) {
+    enum Section: Hashable {
+        case accounts
+        case cards
+    }
+
+    public init(flow: AccountsFlow, @ViewBuilder cards: () -> Cards) {
         self.flow = flow
+        self.cards = cards()
     }
 
     public var body: some View {
         NavigationStack(path: $flow.path) {
-            AccountsView(model: flow.accounts) { flow.showTransactions(of: $0) }
-                .navigationDestination(for: AccountsRoute.self) { route in
-                    switch route {
-                    case .transactions(let accountID):
-                        if let model = flow.transactions[accountID] {
-                            TransactionsView(model: model)
-                        }
+            Group {
+                switch section {
+                case .accounts:
+                    AccountsView(model: flow.accounts) { flow.showTransactions(of: $0) }
+                case .cards:
+                    cards
+                        .navigationTitle(Text(LocalizedStringResource.accounts("accounts.title")))
+                        .background(Color.background.ignoresSafeArea())
+                }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Picker(selection: $section) {
+                    Text(LocalizedStringResource.accounts("accounts.segment.accounts")).tag(Section.accounts)
+                    Text(LocalizedStringResource.accounts("accounts.segment.cards")).tag(Section.cards)
+                } label: {
+                    EmptyView()
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, Spacing.medium)
+                .padding(.bottom, Spacing.small)
+            }
+            .navigationDestination(for: AccountsRoute.self) { route in
+                switch route {
+                case .transactions(let accountID):
+                    if let model = flow.transactions[accountID] {
+                        TransactionsView(model: model)
                     }
                 }
+            }
         }
         .tabItem {
             Label {

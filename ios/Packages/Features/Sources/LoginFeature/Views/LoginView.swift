@@ -170,29 +170,33 @@ struct LoginView: View {
 }
 
 /// The four shortcuts under the sign-in card: icons floating over the page, no boxes.
+/// "Open account", "ATMs" and "Help" (RF-15, RF-16): each pushes its screen onto the sign-in stack.
 private struct QuickActions: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            item("person.badge.plus", "login.quick.open-account") {}
-            item("mappin.and.ellipse", "login.quick.atms") {}
-            item("headphones", "login.quick.help") {}
+            item("person.badge.plus", "login.quick.open-account", .openAccount)
+            item("mappin.and.ellipse", "login.quick.atms", nil)
+            item("headphones", "login.quick.help", .help)
         }
     }
 
-    private func item(
-        _ systemImage: String, _ key: String.LocalizationValue, action: @escaping () -> Void
+    @ViewBuilder private func item(
+        _ systemImage: String, _ key: String.LocalizationValue, _ route: LoggedOutRoute?
     ) -> some View {
-        Button(action: action) {
-            VStack(spacing: Spacing.small) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 22, weight: .regular))
-                    .frame(height: 28)
-                Text(LocalizedStringResource.login(key))
-                    .font(.text(13, weight: .medium))
-                    .multilineTextAlignment(.center)
-            }
-            .foregroundStyle(Color.ink)
-            .frame(maxWidth: .infinity, minHeight: TouchTarget.minimum)
+        let label = VStack(spacing: Spacing.small) {
+            Image(systemName: systemImage)
+                .font(.system(size: 22, weight: .regular))
+                .frame(height: 28)
+            Text(LocalizedStringResource.login(key))
+                .font(.text(13, weight: .medium))
+                .multilineTextAlignment(.center)
+        }
+        .foregroundStyle(Color.ink)
+        .frame(maxWidth: .infinity, minHeight: TouchTarget.minimum)
+        if let route {
+            NavigationLink(value: route) { label }
+        } else {
+            label
         }
     }
 }

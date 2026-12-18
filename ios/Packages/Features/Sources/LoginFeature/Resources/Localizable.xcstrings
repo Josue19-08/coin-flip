@@ -451,24 +451,6 @@
         }
       }
     },
-    "login.ticker.eur": {
-      "comment": "Ticker item: euro exchange rate.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Euro"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Euro"
-          }
-        }
-      }
-    },
     "login.ticker.sample": {
       "comment": "Tag that marks the exchange rates as sample values.",
       "extractionState": "manual",
@@ -1065,6 +1047,294 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abriendo tu sesión…"
+          }
+        }
+      }
+    },
+    "login.ticker.unavailable": {
+      "comment": "Ticker item when the exchange rate could not load.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exchange rate unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de cambio no disponible"
+          }
+        }
+      }
+    },
+    "help.title": {
+      "comment": "Title of the Help screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda"
+          }
+        }
+      }
+    },
+    "help.search": {
+      "comment": "Search field prompt on Help.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search help"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar en la ayuda"
+          }
+        }
+      }
+    },
+    "help.section": {
+      "comment": "Header above the questions on Help.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequent questions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntas frecuentes"
+          }
+        }
+      }
+    },
+    "help.block-card.question": {
+      "comment": "Help question.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do I block my card?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo bloqueo mi tarjeta?"
+          }
+        }
+      }
+    },
+    "help.block-card.answer": {
+      "comment": "Answer to the help question.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in, go to Accounts, then Cards, and turn on Temporarily block. Face ID or your PIN confirms it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión, ve a Cuentas, luego Tarjetas, y activa Bloquear temporalmente. Lo confirmas con Face ID o tu PIN."
+          }
+        }
+      }
+    },
+    "help.face-id.question": {
+      "comment": "Help question.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why does it ask for Face ID again?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Por qué me pide Face ID otra vez?"
+          }
+        }
+      }
+    },
+    "help.face-id.answer": {
+      "comment": "Answer to the help question.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfers and card changes ask again, and so does the app after 30 seconds in the background or 5 minutes without use. It protects your money if someone else picks up your iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las transferencias y los cambios de tarjeta lo piden otra vez, y también la app tras 30 segundos en segundo plano o 5 minutos sin uso. Protege tu dinero si otra persona toma tu iPhone."
+          }
+        }
+      }
+    },
+    "help.duplicate.question": {
+      "comment": "Help question.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can a transfer go out twice?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Se puede duplicar una transferencia?"
+          }
+        }
+      }
+    },
+    "help.duplicate.answer": {
+      "comment": "Answer to the help question.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No. Each confirmed transfer carries its own key. If the connection drops and the app tries again, the bank recognises it and sends the money once."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No. Cada transferencia confirmada lleva su propia clave. Si se corta la conexión y la app lo intenta de nuevo, el banco la reconoce y envía el dinero una sola vez."
+          }
+        }
+      }
+    },
+    "help.forgot-pin.question": {
+      "comment": "Help question.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What if I forget my PIN?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Y si olvido mi PIN?"
+          }
+        }
+      }
+    },
+    "help.forgot-pin.answer": {
+      "comment": "Answer to the help question.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After three wrong PINs the app forgets this iPhone. Sign in again with your username and password and create a new PIN."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tras tres PIN incorrectos, la app olvida este iPhone. Inicia sesión de nuevo con tu usuario y contraseña y crea un PIN nuevo."
+          }
+        }
+      }
+    },
+    "open-account.badge": {
+      "comment": "Badge on the Open account screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COMING SOON"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRÓXIMAMENTE"
+          }
+        }
+      }
+    },
+    "open-account.title": {
+      "comment": "Headline of the Open account screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We're getting your first account ready"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estamos preparando tu primera cuenta"
+          }
+        }
+      }
+    },
+    "open-account.message": {
+      "comment": "Text under the Open account headline.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soon you'll open it from the app, with no paperwork and no branch visit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto podrás abrirla desde la app, sin papeles y sin ir a una sucursal."
+          }
+        }
+      }
+    },
+    "open-account.back": {
+      "comment": "Button that leaves the Open account screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver"
           }
         }
       }

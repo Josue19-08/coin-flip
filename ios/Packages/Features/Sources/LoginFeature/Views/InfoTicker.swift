@@ -1,16 +1,19 @@
+import Core
 import DesignSystem
 import SwiftUI
 
-/// One line at the bottom of the sign-in screen that rotates through: encrypted connection,
-/// dollar rate and euro rate. The rates are sample values and say so.
+/// One line at the bottom of the sign-in screen that rotates between "encrypted connection" and
+/// the dollar's sample rate (RF-11). Without a rate it says so quietly; sign-in never waits for it.
 struct InfoTicker: View {
+    @Environment(ExchangeRateModel.self) private var rates: ExchangeRateModel?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.locale) private var locale
     @State private var index = 0
 
     private static let interval: Duration = .seconds(3.5)
 
     private enum Item: CaseIterable {
-        case secure, dollar, euro
+        case secure, dollar
     }
 
     var body: some View {
@@ -36,6 +39,7 @@ struct InfoTicker: View {
         // VoiceOver reads every item at once instead of chasing the rotation.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(accessibilitySummary))
+        .task { await rates?.load() }
         .task { await rotate() }
     }
 
@@ -48,25 +52,31 @@ struct InfoTicker: View {
                 Image(systemName: "checkmark.shield")
             }
         case .dollar:
-            rate(symbol: "$", name: .login("login.ticker.usd"), buy: "512.40", sell: "518.90")
-        case .euro:
-            rate(symbol: "€", name: .login("login.ticker.eur"), buy: "556.10", sell: "571.30")
+            if let rate = rates?.rate {
+                dollar(rate)
+            } else {
+                Label {
+                    Text(LocalizedStringResource.login("login.ticker.unavailable"))
+                } icon: {
+                    Image(systemName: "dollarsign.circle")
+                }
+            }
         }
     }
 
-    private func rate(symbol: String, name: LocalizedStringResource, buy: String, sell: String) -> some View {
+    private func dollar(_ rate: ExchangeRate) -> some View {
         HStack(spacing: 5) {
-            Text(verbatim: symbol)
+            Text(verbatim: "$")
                 .font(.text(12, weight: .bold))
                 .foregroundStyle(Color.ink)
                 .frame(width: 20, height: 20)
                 .background(Color.soft, in: Circle())
-            Text(name).foregroundStyle(Color.ink)
+            Text(LocalizedStringResource.login("login.ticker.usd")).foregroundStyle(Color.ink)
             Text(LocalizedStringResource.login("login.rate.buy"))
-            Text(verbatim: buy).font(.text(13, weight: .bold)).foregroundStyle(Color.ink)
+            Text(verbatim: amount(rate.buy)).font(.text(13, weight: .bold)).foregroundStyle(Color.ink)
             Text(verbatim: "·")
             Text(LocalizedStringResource.login("login.rate.sell"))
-            Text(verbatim: sell).font(.text(13, weight: .bold)).foregroundStyle(Color.ink)
+            Text(verbatim: amount(rate.sell)).font(.text(13, weight: .bold)).foregroundStyle(Color.ink)
             Text(LocalizedStringResource.login("login.ticker.sample"))
                 .font(.text(11, weight: .semibold))
                 .padding(.horizontal, 6)
@@ -79,14 +89,21 @@ struct InfoTicker: View {
         .minimumScaleFactor(0.8)
     }
 
+    private func amount(_ value: Decimal) -> String {
+        value.formatted(.number.precision(.fractionLength(2)).locale(locale))
+    }
+
     private var accessibilitySummary: String {
         let secure = String(localized: LocalizedStringResource.login("login.ticker.secure"))
+        guard let rate = rates?.rate else {
+            let unavailable = String(localized: LocalizedStringResource.login("login.ticker.unavailable"))
+            return "\(secure). \(unavailable)."
+        }
         let usd = String(localized: LocalizedStringResource.login("login.ticker.usd"))
-        let eur = String(localized: LocalizedStringResource.login("login.ticker.eur"))
         let buy = String(localized: LocalizedStringResource.login("login.rate.buy"))
         let sell = String(localized: LocalizedStringResource.login("login.rate.sell"))
         let sample = String(localized: LocalizedStringResource.login("login.ticker.sample"))
-        return "\(secure). \(usd): \(buy) 512.40, \(sell) 518.90. \(eur): \(buy) 556.10, \(sell) 571.30 (\(sample))."
+        return "\(secure). \(usd): \(buy) \(amount(rate.buy)), \(sell) \(amount(rate.sell)) (\(sample))."
     }
 
     private func rotate() async {

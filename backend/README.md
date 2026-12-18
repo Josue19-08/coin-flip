@@ -64,6 +64,14 @@ Another user's account answers 404 `not_found`, like a missing one, so the answe
 - **Rules:** amount above 0, at most 5,000.00 per transfer and within the balance (`invalid_amount`, `over_limit`, `insufficient_funds`); accounts and beneficiaries of other users answer 404.
 - **Flags:** `scheduledTransfers` starts off. Switch it locally with `curl -X POST http://localhost:8080/v1/dev/flags -H 'Content-Type: application/json' -d '{"scheduledTransfers":true}'` (404 in production).
 
+## Cards
+
+| Route | Auth | Body | Answer |
+|---|---|---|---|
+| `GET /v1/cards` | `accounts:read` | — | `items`: `id`, `accountId`, `last4`, `blocked` (never the full number) |
+| `POST /v1/cards/:id/block` and `/unblock` | `cards:write` | — | the card; another user's card is 404 |
+| `POST /v1/cards/block` | **none** | `username`, `last4` | always 202 `{"status":"received"}`; blocks only if both match; 5 tries a minute per IP; there is no unblock without a session |
+
 ## Security controls
 
 - **Rate limits** per minute: 100 per IP and route; login 5 and refresh 10; signed-in routes are also counted per user. Over the limit: 429 `too_many_requests`.

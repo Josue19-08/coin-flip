@@ -353,6 +353,89 @@ paths:
       summary: Feature flags for the app (ADR-003)
       tags:
         - flags
+  /v1/cards:
+    get:
+      operationId: CardsController_list
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardListResponse"
+        "401":
+          description: invalid_token, token_expired
+      security:
+        - bearer: []
+      summary: The signed-in user's cards (last 4 digits only)
+      tags: &a12
+        - cards
+  /v1/cards/block:
+    post:
+      operationId: CardsController_blockWithoutSession
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicBlockRequest"
+      responses:
+        "202":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicBlockResponse"
+        "429":
+          description: too_many_requests
+      summary: "Block a card without signing in: username + last 4 digits"
+      tags: *a12
+  /v1/cards/{id}/block:
+    post:
+      operationId: CardsController_block
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardResponse"
+        "404":
+          description: not_found (also for other users’ cards)
+      security:
+        - bearer: []
+      summary: Block one of the signed-in user’s cards
+      tags: *a12
+  /v1/cards/{id}/unblock:
+    post:
+      operationId: CardsController_unblock
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardResponse"
+        "404":
+          description: not_found (also for other users’ cards)
+      security:
+        - bearer: []
+      summary: "Unblock a card: only with a session, never pre-login"
+      tags: *a12
 info:
   title: Coin Flip API
   description: Mock banking API for the Coin Flip iOS app (fictional data).
@@ -675,3 +758,54 @@ components:
           description: Scheduled transfers (RF-09)
       required:
         - scheduledTransfers
+    CardResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          example: card-alex
+        accountId:
+          type: string
+          example: acc-alex-main
+        last4:
+          type: string
+          example: "1234"
+          description: "Only the last 4 digits: the full number never leaves the server"
+        blocked:
+          type: boolean
+      required:
+        - id
+        - accountId
+        - last4
+        - blocked
+    CardListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardResponse"
+      required:
+        - items
+    PublicBlockRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          example: alex.demo
+        last4:
+          type: string
+          example: "1234"
+      required:
+        - username
+        - last4
+    PublicBlockResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: received
+          description: Always the same answer, whether or not the data matched (no
+            enumeration)
+      required:
+        - status

@@ -70,7 +70,6 @@ Another user's account answers 404 `not_found`, like a missing one, so the answe
 |---|---|---|---|
 | `GET /v1/cards` | `accounts:read` | — | `items`: `id`, `accountId`, `last4`, `blocked` (never the full number) |
 | `POST /v1/cards/:id/block` and `/unblock` | `cards:write` | — | the card; another user's card is 404 |
-| `POST /v1/cards/block` | **none** | `username`, `last4` | always 202 `{"status":"received"}`; blocks only if both match; 5 tries a minute per IP; there is no unblock without a session |
 
 ## Exchange rate
 

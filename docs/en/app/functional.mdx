@@ -29,7 +29,7 @@ description: "Refined requirements RF-01 to RF-17 (phase 2). IDs keep the Spanis
 | ID | Priority | Requirement |
 | ---- | ---------- | ------------- |
 | RF-13 | Medium | "Cards" section: see the card (masked number), block and unblock it. |
-| RF-14 | Medium | **Block card from the login screen**: needs username + last 4 digits of the card; can only block, never unblock; rate limited. |
+| RF-14 | — | ~~Block card from the login screen~~. **Dropped (2026-12-18):** removed to keep the app simple. Cards are blocked from "Cards" after signing in (RF-13). |
 
 ## Login extras and quick access
 
@@ -49,6 +49,6 @@ description: "Refined requirements RF-01 to RF-17 (phase 2). IDs keep the Spanis
 
 ## Rules that apply to all
 
-- Login shows **at most 4 secondary options**, light, below the form (RF-14, RF-15, RF-16 and Help/ATMs).
+- Login shows **at most 4 secondary options**, light, below the form: Open account, ATMs and Help (RF-15, RF-16).
 - Sensitive operations (transfer, block/unblock card) require step-up confirmation (Face ID or PIN).
 - The UI is **light mode only** in v1; dark mode is a future improvement.

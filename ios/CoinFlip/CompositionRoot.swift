@@ -60,8 +60,7 @@ struct CompositionRoot {
             device: LocalDeviceSecurity(),
             biometrics: LocalBiometrics(),
             profiles: RemoteProfileRepository(client: client),
-            pins: pins,
-            cardBlocker: RemotePublicCardBlocker(client: client)
+            pins: pins
         )
         let flow = sessionFlow
         stepUp = StepUpController(biometrics: VaultBiometrics(vault: store), pins: pins) { await flow.lockOut() }

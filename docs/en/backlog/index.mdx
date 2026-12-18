@@ -78,10 +78,10 @@ description: "9 epics and 61 stories with dependencies and acceptance criteria."
 
 | ID | Part | Story | Depends on | Done when | Covers |
 | --- | --- | --- | --- | --- | --- |
-| E5-01 | Backend | Cards endpoints (list, block, unblock) and pre-login block (username + last 4, rate limited, block-only) | E3-01 | e2e tests for each rule, including unblock refused pre-login | RF-13, RF-14 |
+| E5-01 | Backend | Cards endpoints (list, block, unblock) | E3-01 | e2e tests for each rule, including other users' cards (404) | RF-13 |
 | E5-02 | iOS | Cards section with masked numbers | E5-01, E3-02 | Number masked in UI and logs | RF-13 |
 | E5-03 | iOS | Block and unblock with step-up confirmation | E5-02, E2-06 | Cannot change a card without Face ID or PIN | RF-13 |
-| E5-04 | iOS | Block card from the login screen | E5-01, E1-08 | Works without a session; unblock not offered | RF-14 |
+| E5-04 | iOS | ~~Block card from the login screen~~ (dropped 2026-12-18, see RF-14) | — | — | RF-14 |
 
 ## E6 · Quick access
 

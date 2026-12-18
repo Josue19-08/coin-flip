@@ -21,7 +21,6 @@ public final class LoginViewModel {
     private let signIn: SignInUseCase
     private let device: any DeviceSecurity
     private let onUseBiometrics: @MainActor () -> Void
-    private let onBlockCard: @MainActor () -> Void
     private let onSignedIn: @MainActor () async -> Void
 
     public init(
@@ -30,7 +29,6 @@ public final class LoginViewModel {
         greetingName: String? = nil,
         biometricKind: BiometricKind = .none,
         onUseBiometrics: @escaping @MainActor () -> Void = {},
-        onBlockCard: @escaping @MainActor () -> Void = {},
         onSignedIn: @escaping @MainActor () async -> Void
     ) {
         self.signIn = signIn
@@ -38,7 +36,6 @@ public final class LoginViewModel {
         self.greetingName = greetingName
         self.biometricKind = biometricKind
         self.onUseBiometrics = onUseBiometrics
-        self.onBlockCard = onBlockCard
         self.onSignedIn = onSignedIn
         checkDevice()
     }
@@ -74,11 +71,6 @@ public final class LoginViewModel {
     /// Shows a message that came from elsewhere, such as "too many wrong PINs".
     func show(_ notice: FeedbackMessage?) {
         error = notice
-    }
-
-    /// The "Block card" shortcut.
-    public func blockCard() {
-        onBlockCard()
     }
 
     /// The Face ID button: opens the unlock screen for the saved session.

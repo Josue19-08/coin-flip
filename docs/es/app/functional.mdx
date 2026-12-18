@@ -29,7 +29,7 @@ description: "Requerimientos afinados RF-01 a RF-17 (fase 2). Los IDs conservan 
 | ID | Prioridad | Requerimiento |
 | ---- | ----------- | --------------- |
 | RF-13 | Media | Sección "Tarjetas": ver la tarjeta (número enmascarado), bloquearla y desbloquearla. |
-| RF-14 | Media | **Bloquear tarjeta desde el login**: pide usuario + últimos 4 dígitos de la tarjeta; solo puede bloquear, nunca desbloquear; con límite de intentos. |
+| RF-14 | — | ~~Bloquear tarjeta desde el login~~. **Descartado (2026-12-18):** se quitó para mantener la app simple. Las tarjetas se bloquean desde "Tarjetas" tras iniciar sesión (RF-13). |
 
 ## Extras del login y acceso rápido
 
@@ -49,6 +49,6 @@ description: "Requerimientos afinados RF-01 a RF-17 (fase 2). Los IDs conservan 
 
 ## Reglas que aplican a todo
 
-- El login muestra **como máximo 4 opciones secundarias**, ligeras, debajo del formulario (Bloquear tarjeta, Ayuda, Cajeros y Abrir cuenta).
+- El login muestra **como máximo 4 opciones secundarias**, ligeras, debajo del formulario: Abrir cuenta, Cajeros y Ayuda (RF-15, RF-16).
 - Las operaciones sensibles (transferir, bloquear o desbloquear tarjeta) exigen confirmación reforzada (Face ID o PIN).
 - La interfaz es **solo modo claro** en la v1; el modo oscuro es una mejora futura.

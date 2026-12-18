@@ -23,15 +23,3 @@ public protocol CardsRepository: Sendable {
     func cards() async throws -> [Card]
     func setBlocked(_ blocked: Bool, cardID: String) async throws -> Card
 }
-
-public enum PublicBlockError: Error, Equatable, Sendable {
-    /// The server limits tries without a session (OWASP API4).
-    case tooManyAttempts
-    case failed(AppError)
-}
-
-/// Blocks a card without a session (RF-14). The answer never says whether the data matched.
-public protocol PublicCardBlocking: Sendable {
-    /// Throws `PublicBlockError`.
-    func blockCard(username: String, last4: String) async throws
-}

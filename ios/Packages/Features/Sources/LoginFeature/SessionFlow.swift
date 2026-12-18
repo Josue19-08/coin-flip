@@ -22,8 +22,6 @@ public enum LoggedOutRoute: Hashable, Sendable {
     case unlock
     /// The PIN keypad, offered when Face ID does not get in.
     case pin
-    /// Block a card without a session (RF-14).
-    case blockCard
 }
 
 /// The root router (ADR-002): owns the session state and decides which screen shows.
@@ -56,8 +54,6 @@ public final class SessionFlow {
     public private(set) var pinCreation: CreatePinModel?
     /// The PIN keypad's model while `.pin` is on screen.
     public private(set) var pinUnlock: PinUnlockModel?
-    /// The block-a-card screen's model while it is on screen.
-    public private(set) var blockCard: BlockCardModel?
 
     static let backgroundLockDelay: TimeInterval = 30
     static let idleLockDelay: TimeInterval = 5 * 60
@@ -70,7 +66,6 @@ public final class SessionFlow {
     private let biometrics: any BiometricAuthenticating
     private let profiles: any ProfileRepository
     private let pins: PinStore
-    private let cardBlocker: any PublicCardBlocking
     let time: any TimeSource
     var backgroundedAt: Date?
     var lastInteraction: Date
@@ -84,7 +79,6 @@ public final class SessionFlow {
         biometrics: any BiometricAuthenticating,
         profiles: any ProfileRepository,
         pins: PinStore,
-        cardBlocker: any PublicCardBlocking,
         time: any TimeSource = SystemTimeSource()
     ) {
         self.store = store
@@ -95,7 +89,6 @@ public final class SessionFlow {
         self.biometrics = biometrics
         self.profiles = profiles
         self.pins = pins
-        self.cardBlocker = cardBlocker
         self.time = time
         lastInteraction = time.now()
     }
@@ -119,7 +112,6 @@ public final class SessionFlow {
             greetingName: hasSavedSession ? profile?.firstName : nil,
             biometricKind: hasSavedSession ? biometricKind : .none,
             onUseBiometrics: { [weak self] in self?.showUnlock() },
-            onBlockCard: { [weak self] in self?.showBlockCard() },
             onSignedIn: { [weak self] in await self?.didSignIn() }
         )
         login?.show(notice)
@@ -133,18 +125,6 @@ public final class SessionFlow {
         unlockAttemptFailed = false
         unlockError = nil
         loggedOutPath = [.signIn, .unlock]
-    }
-
-    /// "Block card" under the sign-in form: only blocking, no session needed.
-    func showBlockCard() {
-        blockCard = BlockCardModel(blocker: cardBlocker)
-        loggedOutPath.append(.blockCard)
-    }
-
-    /// "Back to home" on the block result.
-    public func closeBlockCard() {
-        blockCard = nil
-        loggedOutPath = []
     }
 
     /// "Back" on the unlock screen, "Cancel" on the PIN keypad.

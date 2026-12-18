@@ -55,21 +55,6 @@ final class FakeTime: TimeSource, @unchecked Sendable {
     func advance(_ seconds: TimeInterval) { current += seconds }
 }
 
-/// Records public block requests; `result` decides the answer.
-actor FakeCardBlocker: PublicCardBlocking {
-    private(set) var requests: [(String, String)] = []
-    private let tooMany: Bool
-
-    init(tooMany: Bool = false) {
-        self.tooMany = tooMany
-    }
-
-    func blockCard(username: String, last4: String) async throws {
-        requests.append((username, last4))
-        if tooMany { throw PublicBlockError.tooManyAttempts }
-    }
-}
-
 struct FakeRefresh: AccessTokenRefreshing {
     var result: Result<AuthTokens, AppError> = .success(.sample)
     func refreshTokens(using refreshToken: String) async throws -> AuthTokens { try result.get() }
@@ -98,7 +83,6 @@ struct FlowHarness {
         profiles: FakeProfiles = FakeProfiles(),
         pins: PinStore = PinStore(secrets: InMemorySecretStore(), iterations: 1_000),
         time: FakeTime = FakeTime(),
-        cardBlocker: FakeCardBlocker = FakeCardBlocker(),
         launchedBefore: Bool = true
     ) {
         if launchedBefore {
@@ -124,7 +108,6 @@ struct FlowHarness {
             biometrics: biometrics,
             profiles: profiles,
             pins: pins,
-            cardBlocker: cardBlocker,
             time: time
         )
     }

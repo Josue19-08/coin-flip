@@ -43,23 +43,5 @@ extension StubbedNetwork {
             #expect(StubURLProtocol.requests.first?.url?.path == "/v1/cards/c1/block")
         }
 
-        @Test func publicBlock_sendsNoTokenAndAcceptsTheNeutralAnswer() async throws {
-            let blocker = RemotePublicCardBlocker(client: try client([.success((202, #"{"status":"received"}"#))]))
-
-            try await blocker.blockCard(username: "alex.demo", last4: "1234")
-
-            let request = try #require(StubURLProtocol.requests.first)
-            #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
-            #expect(request.url?.path == "/v1/cards/block")
-        }
-
-        @Test func publicBlock_tooManyTries() async throws {
-            let blocker = RemotePublicCardBlocker(
-                client: try client([.success((429, #"{"code":"too_many_requests"}"#))]))
-
-            await #expect(throws: PublicBlockError.tooManyAttempts) {
-                try await blocker.blockCard(username: "alex.demo", last4: "1234")
-            }
-        }
     }
 }

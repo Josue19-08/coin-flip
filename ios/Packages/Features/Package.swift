@@ -47,8 +47,19 @@ let package = Package(
             ],
             exclude: ["__Snapshots__"]
         ),
-        .target(name: "TransfersFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
-        .testTarget(name: "TransfersFeatureTests", dependencies: ["TransfersFeature"]),
+        .target(
+            name: "TransfersFeature",
+            dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(
+            name: "TransfersFeatureTests",
+            dependencies: [
+                "TransfersFeature", "Core", "AppSecurity", "DesignSystem",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
+            exclude: ["__Snapshots__"]
+        ),
         .target(name: "CardsFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),
         .testTarget(name: "CardsFeatureTests", dependencies: ["CardsFeature"]),
         .target(name: "SettingsFeature", dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"]),

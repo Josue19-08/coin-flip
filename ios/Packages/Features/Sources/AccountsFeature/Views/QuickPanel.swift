@@ -29,81 +29,92 @@ extension View {
     }
 }
 
+/// Which screen edge holds the quick panel's tab. The user picks it in Settings.
+public enum QuickAccessEdge: String, CaseIterable, Sendable {
+    case leading, trailing
+
+    /// The `@AppStorage` key shared by the panel and Settings.
+    public static let storageKey = "quickAccess.edge"
+}
+
 /// The edge tab and the panel it opens.
 ///
-/// Dragging the tab up or down moves it (the place is remembered); a tap or a swipe towards the
-/// centre opens the panel. VoiceOver gets the same: the tab is a button, and swiping up or down
-/// on it (adjustable) moves it.
+/// There is one tab: it slides out with the panel and back, keeping the height the user chose.
+/// Dragging it up or down moves it (the place is remembered); a tap, or a swipe towards the
+/// centre, opens the panel, and a swipe back closes it. The drag is measured on the screen, not
+/// on the tab, because the tab itself moves under the finger. VoiceOver: the tab is a button,
+/// and swiping up or down on it (adjustable) moves it.
 struct QuickAccessModifier: ViewModifier {
     let balancesHidden: Bool
     let actions: QuickPanelActions
 
     @AppStorage("quickAccess.tabPosition") private var position = 0.55
+    @AppStorage(QuickAccessEdge.storageKey) private var edge = QuickAccessEdge.trailing
     @State private var isOpen = false
     @State private var dragStart: Double?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     static let positionRange = 0.15...0.85
-    private static let tabSize = CGSize(width: 30, height: 92)
+    static let tabSize = CGSize(width: 32, height: 104)
 
     func body(content: Content) -> some View {
         content.overlay {
             GeometryReader { proxy in
-                ZStack(alignment: .trailing) {
+                let panelWidth = min(proxy.size.width * 0.86, 420)
+                ZStack(alignment: edge == .trailing ? .trailing : .leading) {
                     if isOpen {
                         Color.black.opacity(0.35)
                             .ignoresSafeArea()
                             .onTapGesture { setOpen(false) }
                             .accessibilityHidden(true)
                             .transition(.opacity)
-                        QuickPanel(balancesHidden: balancesHidden, actions: actions) { setOpen(false) }
-                            .frame(width: min(proxy.size.width * 0.86, 420))
-                            .transition(.move(edge: .trailing))
-                    } else {
-                        tab(height: proxy.size.height)
-                            .position(
-                                x: proxy.size.width - Self.tabSize.width / 2,
-                                y: proxy.size.height * position
-                            )
+                        QuickPanel(balancesHidden: balancesHidden, edge: edge, actions: actions) { setOpen(false) }
+                            .frame(width: panelWidth)
+                            .transition(.move(edge: edge == .trailing ? .trailing : .leading))
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: edge == .trailing ? .trailing : .leading)
+
+                tab(height: proxy.size.height)
+                    .position(x: tabX(width: proxy.size.width, panelWidth: panelWidth), y: proxy.size.height * position)
             }
         }
     }
 
+    /// At the screen edge when closed; at the panel's inner edge when open.
+    private func tabX(width: CGFloat, panelWidth: CGFloat) -> CGFloat {
+        let half = Self.tabSize.width / 2
+        let inset = isOpen ? panelWidth : 0
+        return edge == .trailing ? width - inset - half : inset + half
+    }
+
+    /// Towards the centre of the screen: negative on the right edge, positive on the left.
+    private var inward: CGFloat { edge == .trailing ? -1 : 1 }
+
     private func tab(height: CGFloat) -> some View {
-        Image(systemName: "chevron.left")
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(Color.ink)
-            .frame(width: Self.tabSize.width, height: Self.tabSize.height)
-            .background(
-                UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 16)
-                    .fill(Color.surface)
-                    .shadow(color: .black.opacity(0.15), radius: 8, x: -2)
-            )
+        QuickAccessTab(edge: edge, isOpen: isOpen)
             .contentShape(Rectangle())
-            .onTapGesture { setOpen(true) }
+            .onTapGesture { setOpen(!isOpen) }
             .gesture(
-                DragGesture(minimumDistance: 6)
+                DragGesture(minimumDistance: 6, coordinateSpace: .global)
                     .onChanged { value in
                         let start = dragStart ?? position
                         dragStart = start
-                        guard abs(value.translation.height) > abs(value.translation.width) else { return }
+                        guard !isOpen, abs(value.translation.height) > abs(value.translation.width) else { return }
                         position = Self.clamped(start + value.translation.height / max(height, 1))
                     }
                     .onEnded { value in
                         dragStart = nil
-                        if value.translation.width < -40, abs(value.translation.width) > abs(value.translation.height) {
-                            setOpen(true)
-                        }
+                        let sideways = value.translation.width * inward
+                        guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                        if sideways > 40 { setOpen(true) } else if sideways < -40 { setOpen(false) }
                     }
             )
             .accessibilityElement()
-            .accessibilityLabel(Text(LocalizedStringResource.accounts("quick.tab")))
+            .accessibilityLabel(Text(LocalizedStringResource.accounts(isOpen ? "quick.close" : "quick.tab")))
             .accessibilityHint(Text(LocalizedStringResource.accounts("quick.tab.hint")))
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { setOpen(true) }
+            .accessibilityAction { setOpen(!isOpen) }
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: position = Self.clamped(position - 0.1)
@@ -118,13 +129,50 @@ struct QuickAccessModifier: ViewModifier {
     }
 
     private func setOpen(_ open: Bool) {
-        withAnimation(reduceMotion ? .none : .spring(duration: 0.35)) { isOpen = open }
+        withAnimation(reduceMotion ? .none : .spring(duration: 0.38, bounce: 0.12)) { isOpen = open }
+    }
+}
+
+/// The tab itself (dashboard mockup): dark, rounded towards the centre, the lime "$" between two
+/// blue marks; open, it shows a chevron that points back to the edge.
+struct QuickAccessTab: View {
+    let edge: QuickAccessEdge
+    let isOpen: Bool
+
+    var body: some View {
+        VStack(spacing: 8) {
+            if isOpen {
+                Image(systemName: edge == .trailing ? "chevron.right" : "chevron.left")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(Color.accent)
+            } else {
+                Capsule().fill(Color.info).frame(width: 3, height: 18)
+                Text(verbatim: "$")
+                    .font(.text(20, weight: .bold))
+                    .foregroundStyle(Color.accent)
+                Capsule().fill(Color.info).frame(width: 3, height: 18)
+            }
+        }
+        .frame(width: QuickAccessModifier.tabSize.width, height: QuickAccessModifier.tabSize.height)
+        .background(
+            UnevenRoundedRectangle(
+                topLeadingRadius: edge == .trailing ? 16 : 0,
+                bottomLeadingRadius: edge == .trailing ? 16 : 0,
+                bottomTrailingRadius: edge == .leading ? 16 : 0,
+                topTrailingRadius: edge == .leading ? 16 : 0,
+                style: .continuous
+            )
+            .fill(Color.hero)
+            .shadow(color: .black.opacity(0.2), radius: 10, x: edge == .trailing ? -2 : 2)
+        )
+        .accessibilityHidden(true)
     }
 }
 
 /// "Panel rápido": the dollar rate, a small converter and four shortcuts.
 struct QuickPanel: View {
     let balancesHidden: Bool
+    let edge: QuickAccessEdge
     let actions: QuickPanelActions
     let onClose: () -> Void
 
@@ -154,28 +202,19 @@ struct QuickPanel: View {
         }
         .frame(maxHeight: .infinity)
         .background(
-            UnevenRoundedRectangle(topLeadingRadius: 32, bottomLeadingRadius: 32)
-                .fill(Color.surface)
-                .ignoresSafeArea()
+            UnevenRoundedRectangle(
+                topLeadingRadius: edge == .trailing ? 32 : 0,
+                bottomLeadingRadius: edge == .trailing ? 32 : 0,
+                bottomTrailingRadius: edge == .leading ? 32 : 0,
+                topTrailingRadius: edge == .leading ? 32 : 0,
+                style: .continuous
+            )
+            .fill(Color.surface)
+            .ignoresSafeArea()
         )
-        .overlay(alignment: .leading) { closeTab }
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape, onClose)
         .task { await rates?.load() }
-    }
-
-    private var closeTab: some View {
-        Button(action: onClose) {
-            Image(systemName: "chevron.right")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Color.ink)
-                .frame(width: 30, height: 92)
-                .background(
-                    UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 16).fill(Color.surface)
-                )
-        }
-        .offset(x: -30)
-        .accessibilityLabel(Text(LocalizedStringResource.accounts("quick.close")))
     }
 
     @ViewBuilder private var rateCard: some View {

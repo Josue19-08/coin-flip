@@ -33,6 +33,7 @@ struct CompositionRoot {
     let flags: FeatureFlagStore
     private let accounts: any AccountsRepository
     private let transfers: any TransfersRepository
+    private let cards: any CardsRepository
 
     init() {
         #if DEBUG
@@ -48,6 +49,7 @@ struct CompositionRoot {
         let api = AuthorizedAPIClient(client: client, tokens: refresher)
         accounts = RemoteAccountsRepository(api: api)
         transfers = RemoteTransfersRepository(api: api)
+        cards = RemoteCardsRepository(api: api)
         let flagsSource = RemoteFlagsSource(api: api)
         flags = FeatureFlagStore(fetch: { try await flagsSource.fetch() })
         sessionFlow = SessionFlow(
@@ -58,7 +60,8 @@ struct CompositionRoot {
             device: LocalDeviceSecurity(),
             biometrics: LocalBiometrics(),
             profiles: RemoteProfileRepository(client: client),
-            pins: pins
+            pins: pins,
+            cardBlocker: RemotePublicCardBlocker(client: client)
         )
         let flow = sessionFlow
         stepUp = StepUpController(biometrics: VaultBiometrics(vault: store), pins: pins) { await flow.lockOut() }
@@ -68,6 +71,12 @@ struct CompositionRoot {
     func makeAccountsFlow() -> AccountsFlow {
         let flow = sessionFlow
         return AccountsFlow(repository: accounts) { await flow.sessionDidExpire() }
+    }
+
+    /// A fresh cards section for each signed-in session.
+    func makeCardsModel() -> CardsModel {
+        let flow = sessionFlow
+        return CardsModel(cards: cards, stepUp: stepUp) { await flow.sessionDidExpire() }
     }
 
     /// A fresh Transfer tab for each signed-in session.

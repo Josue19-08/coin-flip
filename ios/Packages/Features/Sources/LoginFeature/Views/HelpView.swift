@@ -32,44 +32,97 @@ struct HelpTopic: Identifiable, Equatable {
     }
 }
 
-/// "Help" from the sign-in screen: searchable questions with their answers.
+/// "Help" from the sign-in screen (mockup "Ayuda"): a search field, then the questions in one
+/// white card; tapping a question opens its answer.
 struct HelpView: View {
     @State private var query = ""
     @State private var expanded: HelpTopic.ID? = HelpTopic.all.first?.id
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let topics = HelpTopic.matching(query, locale: locale)
-        List {
-            Section {
-                ForEach(topics) { topic in
-                    DisclosureGroup(
-                        isExpanded: Binding(
-                            get: { expanded == topic.id },
-                            set: { expanded = $0 ? topic.id : nil }
-                        )
-                    ) {
-                        Text(topic.answer)
-                            .font(.text(15))
-                            .foregroundStyle(Color.muted)
-                    } label: {
-                        Text(topic.question)
-                            .font(.text(16, weight: .semibold))
-                            .foregroundStyle(Color.ink)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.medium) {
+                searchField
+                if topics.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                        .padding(.top, Spacing.large)
+                } else {
+                    GroupHeader(.login("help.section"))
+                        .padding(.top, Spacing.small)
+                    GroupCard {
+                        ForEach(Array(topics.enumerated()), id: \.element.id) { index, topic in
+                            if index > 0 { GroupDivider() }
+                            row(topic)
+                        }
                     }
                 }
-            } header: {
-                Text(LocalizedStringResource.login("help.section"))
             }
+            .padding(.horizontal, Spacing.medium)
+            .padding(.bottom, Spacing.large)
         }
-        .overlay {
-            if topics.isEmpty {
-                ContentUnavailableView.search(text: query)
-            }
-        }
-        .searchable(text: $query, prompt: Text(LocalizedStringResource.login("help.search")))
+        .scrollDismissesKeyboard(.interactively)
+        .background(Color.background.ignoresSafeArea())
         .navigationTitle(Text(LocalizedStringResource.login("help.title")))
         .navigationBarTitleDisplayMode(.large)
         .toolbar(.visible, for: .navigationBar)
+    }
+
+    private var searchField: some View {
+        HStack(spacing: Spacing.small) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(Color.muted)
+                .accessibilityHidden(true)
+            TextField(text: $query) {
+                Text(LocalizedStringResource.login("help.search"))
+            }
+            .font(.text(17))
+            .autocorrectionDisabled()
+            .submitLabel(.search)
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Color.muted)
+                }
+                .accessibilityLabel(Text(LocalizedStringResource.login("help.clear")))
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 48)
+        .background(Color.soft, in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
+    }
+
+    private func row(_ topic: HelpTopic) -> some View {
+        let isOpen = expanded == topic.id
+        return VStack(alignment: .leading, spacing: Spacing.small) {
+            Button {
+                withAnimation(reduceMotion ? .none : .snappy) { expanded = isOpen ? nil : topic.id }
+            } label: {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(topic.question)
+                        .font(.text(17, weight: isOpen ? .semibold : .regular))
+                        .foregroundStyle(Color.ink)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: Spacing.small)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Color.muted)
+                        .rotationEffect(.degrees(isOpen ? 90 : 0))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(LocalizedStringResource.login(isOpen ? "help.expanded" : "help.collapsed")))
+            if isOpen {
+                Text(topic.answer)
+                    .font(.text(15))
+                    .foregroundStyle(Color.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .transition(.opacity)
+            }
+        }
+        .padding(.vertical, 16)
     }
 }

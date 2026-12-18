@@ -72,6 +72,12 @@ Another user's account answers 404 `not_found`, like a missing one, so the answe
 | `POST /v1/cards/:id/block` and `/unblock` | `cards:write` | — | the card; another user's card is 404 |
 | `POST /v1/cards/block` | **none** | `username`, `last4` | always 202 `{"status":"received"}`; blocks only if both match; 5 tries a minute per IP; there is no unblock without a session |
 
+## Exchange rate
+
+| Route | Auth | Answer |
+|---|---|---|
+| `GET /v1/rates/usd` | **none** | `currency`, `buy`, `sell`, `changePercent` (decimal strings), `updatedAt`, `sample: true`; sample values, cached 60 s |
+
 ## Security controls
 
 - **Rate limits** per minute: 100 per IP and route; login 5 and refresh 10; signed-in routes are also counted per user. Over the limit: 429 `too_many_requests`.

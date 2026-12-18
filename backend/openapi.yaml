@@ -436,6 +436,20 @@ paths:
         - bearer: []
       summary: "Unblock a card: only with a session, never pre-login"
       tags: *a12
+  /v1/rates/usd:
+    get:
+      operationId: RatesController_usd
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsdRateResponse"
+      summary: Sample USD exchange rate, without signing in
+      tags:
+        - rates
 info:
   title: Coin Flip API
   description: Mock banking API for the Coin Flip iOS app (fictional data).
@@ -809,3 +823,37 @@ components:
             enumeration)
       required:
         - status
+    UsdRateResponse:
+      type: object
+      properties:
+        currency:
+          type: string
+          enum:
+            - USD
+          example: USD
+        buy:
+          type: string
+          example: "512.40"
+          description: Local currency the bank pays for 1 USD
+        sell:
+          type: string
+          example: "518.90"
+          description: Local currency the bank charges for 1 USD
+        changePercent:
+          type: string
+          example: "0.3"
+          description: Change since yesterday, in percent
+        updatedAt:
+          type: string
+          example: 2026-12-18T14:00:00.000Z
+        sample:
+          type: boolean
+          example: true
+          description: "Always true: sample values, not market data"
+      required:
+        - currency
+        - buy
+        - sell
+        - changePercent
+        - updatedAt
+        - sample

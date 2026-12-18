@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { CardsModule } from './cards/cards.module';
 import { DevModule } from './dev/dev.module';
 import { HealthModule } from './health/health.module';
+import { RatesModule } from './rates/rates.module';
 import { StoreModule } from './store/store.module';
 import { TransfersModule } from './transfers/transfers.module';
 
@@ -21,6 +22,7 @@ import { TransfersModule } from './transfers/transfers.module';
     AccountsModule,
     TransfersModule,
     CardsModule,
+    RatesModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

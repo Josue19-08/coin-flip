@@ -49,6 +49,21 @@ All need `Authorization: Bearer <accessToken>` with the `accounts:read` scope. M
 
 Another user's account answers 404 `not_found`, like a missing one, so the answer never confirms that an id exists (BOLA). A cursor the server did not make answers 400 `invalid_cursor`.
 
+## Beneficiaries, transfers and flags
+
+| Route | Scope | Body or header | Answer |
+|---|---|---|---|
+| `GET /v1/beneficiaries` | `accounts:read` | — | `items`: `id`, `name`, `accountNumber` |
+| `POST /v1/beneficiaries` | `transfer:write` | `name`, `accountNumber` (`CF` + 12 digits) | the beneficiary; `unknown_account`, `own_account`, `already_saved` |
+| `DELETE /v1/beneficiaries/:id` | `transfer:write` | — | 204 |
+| `POST /v1/transfers` | `transfer:write` | header `Idempotency-Key` (UUID); `fromAccountId`, `toAccountId` **or** `beneficiaryId`, `amount` (`"50.00"`), `note` | the transfer |
+| `GET`/`POST /v1/transfers/scheduled` | `transfer:write` | `executeOn` (future `YYYY-MM-DD`) plus the transfer fields | only while the flag is on, else 403 `feature_disabled` |
+| `GET /v1/flags` | `accounts:read` | — | `scheduledTransfers` |
+
+- **Idempotency:** the same `Idempotency-Key` with the same body returns the first transfer and moves no money; with another body it answers 422 `idempotency_key_reused`. Without a UUID key: 400 `idempotency_key_required`.
+- **Rules:** amount above 0, at most 5,000.00 per transfer and within the balance (`invalid_amount`, `over_limit`, `insufficient_funds`); accounts and beneficiaries of other users answer 404.
+- **Flags:** `scheduledTransfers` starts off. Switch it locally with `curl -X POST http://localhost:8080/v1/dev/flags -H 'Content-Type: application/json' -d '{"scheduledTransfers":true}'` (404 in production).
+
 ## Security controls
 
 - **Rate limits** per minute: 100 per IP and route; login 5 and refresh 10; signed-in routes are also counted per user. Over the limit: 429 `too_many_requests`.

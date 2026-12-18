@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   HttpCode,
   HttpStatus,
@@ -7,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { InMemoryStore } from '../store/in-memory.store';
+import { SetFlagsRequest } from '../transfers/transfers.dto';
 import { DevOnlyGuard } from './dev-only.guard';
 
 @ApiTags('dev')
@@ -23,5 +25,15 @@ export class DevController {
   @ApiNoContentResponse()
   reset(): void {
     this.store.reset();
+  }
+
+  @Post('flags')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Switch feature flags (not available in production)',
+  })
+  @ApiNoContentResponse()
+  setFlags(@Body() body: SetFlagsRequest): void {
+    this.store.data.flags = { scheduledTransfers: body.scheduledTransfers };
   }
 }

@@ -33,9 +33,9 @@ describe('seed data', () => {
   });
 
   it('uses unique ids and whole minor units', () => {
-    const ids = Object.values(seed).flatMap((list: { id: string }[]) =>
-      list.map((record) => record.id),
-    );
+    const ids = Object.values(seed)
+      .filter((value): value is { id: string }[] => Array.isArray(value))
+      .flatMap((list) => list.map((record) => record.id));
     expect(new Set(ids).size).toBe(ids.length);
     for (const account of seed.accounts) {
       expect(Number.isInteger(account.balanceMinor)).toBe(true);

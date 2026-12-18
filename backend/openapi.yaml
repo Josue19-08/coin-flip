@@ -22,8 +22,23 @@ paths:
         "204":
           description: ""
       summary: Restore the seed data (not available in production)
-      tags:
+      tags: &a1
         - dev
+  /v1/dev/flags:
+    post:
+      operationId: DevController_setFlags
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetFlagsRequest"
+      responses:
+        "204":
+          description: ""
+      summary: Switch feature flags (not available in production)
+      tags: *a1
   /v1/auth/login:
     post:
       operationId: AuthController_login
@@ -46,7 +61,7 @@ paths:
         "429":
           description: too_many_requests
       summary: Sign in with username and password
-      tags: &a1
+      tags: &a2
         - auth
   /v1/auth/refresh:
     post:
@@ -68,7 +83,7 @@ paths:
         "401":
           description: invalid_token, token_expired
       summary: Get new tokens; the refresh token sent stops working (rotation)
-      tags: *a1
+      tags: *a2
   /v1/auth/me:
     get:
       operationId: AuthController_me
@@ -85,7 +100,7 @@ paths:
       security:
         - bearer: []
       summary: Who is signed in
-      tags: *a1
+      tags: *a2
   /v1/accounts:
     get:
       operationId: AccountsController_list
@@ -97,12 +112,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AccountListResponse"
-        "401": &a2
+        "401": &a3
           description: invalid_token, token_expired
-      security: &a3
+      security: &a4
         - bearer: []
       summary: The signed-in user's accounts
-      tags: &a4
+      tags: &a5
         - accounts
   /v1/accounts/{id}:
     get:
@@ -120,12 +135,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AccountResponse"
-        "401": *a2
+        "401": *a3
         "404":
           description: not_found (also for other users’ accounts)
-      security: *a3
+      security: *a4
       summary: One account of the signed-in user
-      tags: *a4
+      tags: *a5
   /v1/accounts/{id}/transactions:
     get:
       operationId: AccountsController_transactions
@@ -176,12 +191,168 @@ paths:
                 $ref: "#/components/schemas/TransactionPageResponse"
         "400":
           description: validation_failed, invalid_cursor
-        "401": *a2
+        "401": *a3
         "404":
           description: not_found (also for other users’ accounts)
-      security: *a3
+      security: *a4
       summary: Transactions of one account, newest first, by cursor
-      tags: *a4
+      tags: *a5
+  /v1/beneficiaries:
+    get:
+      operationId: BeneficiariesController_list
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BeneficiaryListResponse"
+        "401": &a6
+          description: invalid_token, token_expired
+      security: &a7
+        - bearer: []
+      summary: The signed-in user's saved beneficiaries
+      tags: &a8
+        - beneficiaries
+    post:
+      operationId: BeneficiariesController_add
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBeneficiaryRequest"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BeneficiaryResponse"
+        "401": *a6
+        "409":
+          description: already_saved
+        "422":
+          description: unknown_account, own_account
+      security: *a7
+      summary: Save a beneficiary by account number
+      tags: *a8
+  /v1/beneficiaries/{id}:
+    delete:
+      operationId: BeneficiariesController_remove
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "204":
+          description: ""
+        "401": *a6
+        "404":
+          description: not_found (also for other users’ beneficiaries)
+      security: *a7
+      summary: Remove a saved beneficiary
+      tags: *a8
+  /v1/transfers:
+    post:
+      operationId: TransfersController_transfer
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: A UUID per transfer, reused on retries
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferRequest"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferResponse"
+        "400":
+          description: idempotency_key_required, validation_failed
+        "401": &a9
+          description: invalid_token, token_expired
+        "404":
+          description: not_found (accounts and beneficiaries of other users too)
+        "422":
+          description: invalid_amount, over_limit, insufficient_funds, same_account,
+            idempotency_key_reused
+      security: &a10
+        - bearer: []
+      summary: Move money; the same Idempotency-Key never moves it twice
+      tags: &a11
+        - transfers
+  /v1/transfers/scheduled:
+    get:
+      operationId: TransfersController_scheduled
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduledTransferListResponse"
+        "401": *a9
+        "403":
+          description: feature_disabled
+      security: *a10
+      summary: Scheduled transfers (only while the scheduledTransfers flag is on)
+      tags: *a11
+    post:
+      operationId: TransfersController_schedule
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduledTransferRequest"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduledTransferResponse"
+        "401": *a9
+        "403":
+          description: feature_disabled
+        "422":
+          description: date_not_in_future and the transfer errors
+      security: *a10
+      summary: Schedule a transfer for a future day (flag scheduledTransfers)
+      tags: *a11
+  /v1/flags:
+    get:
+      operationId: FlagsController_flags
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlagsResponse"
+        "401":
+          description: invalid_token, token_expired
+      security:
+        - bearer: []
+      summary: Feature flags for the app (ADR-003)
+      tags:
+        - flags
 info:
   title: Coin Flip API
   description: Mock banking API for the Coin Flip iOS app (fictional data).
@@ -206,6 +377,13 @@ components:
           example: ok
       required:
         - status
+    SetFlagsRequest:
+      type: object
+      properties:
+        scheduledTransfers:
+          type: boolean
+      required:
+        - scheduledTransfers
     LoginRequest:
       type: object
       properties:
@@ -330,3 +508,170 @@ components:
       required:
         - items
         - nextCursor
+    BeneficiaryResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          example: ben-alex-1
+        name:
+          type: string
+          example: Sam Sample
+        accountNumber:
+          type: string
+          example: CF000000000003
+      required:
+        - id
+        - name
+        - accountNumber
+    BeneficiaryListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BeneficiaryResponse"
+      required:
+        - items
+    CreateBeneficiaryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Sam Sample
+        accountNumber:
+          type: string
+          example: CF000000000003
+          description: CF followed by 12 digits
+      required:
+        - name
+        - accountNumber
+    TransferRequest:
+      type: object
+      properties:
+        fromAccountId:
+          type: string
+          example: acc-alex-main
+        toAccountId:
+          type: string
+          description: Another account of the same user
+        beneficiaryId:
+          type: string
+          description: A saved beneficiary
+        amount:
+          type: string
+          example: "50.00"
+          description: Decimal string, up to two decimals
+        note:
+          type: string
+          example: Dinner
+      required:
+        - fromAccountId
+        - amount
+    TransferResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          example: trf-1
+        fromAccountId:
+          type: string
+          example: acc-alex-main
+        toName:
+          type: string
+          example: Sam Sample
+        toAccountNumber:
+          type: string
+          example: CF000000000003
+        amount:
+          type: string
+          example: "50.00"
+        currency:
+          type: string
+          example: USD
+        note:
+          type: string
+          example: Dinner
+        createdAt:
+          type: string
+          example: 2026-01-31T12:00:00.000Z
+      required:
+        - id
+        - fromAccountId
+        - toName
+        - toAccountNumber
+        - amount
+        - currency
+        - createdAt
+    ScheduledTransferResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          example: sch-1
+        fromAccountId:
+          type: string
+          example: acc-alex-main
+        toName:
+          type: string
+          example: Sam Sample
+        amount:
+          type: string
+          example: "50.00"
+        currency:
+          type: string
+          example: USD
+        executeOn:
+          type: string
+          example: 2026-12-31
+      required:
+        - id
+        - fromAccountId
+        - toName
+        - amount
+        - currency
+        - executeOn
+    ScheduledTransferListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduledTransferResponse"
+      required:
+        - items
+    ScheduledTransferRequest:
+      type: object
+      properties:
+        fromAccountId:
+          type: string
+          example: acc-alex-main
+        toAccountId:
+          type: string
+          description: Another account of the same user
+        beneficiaryId:
+          type: string
+          description: A saved beneficiary
+        amount:
+          type: string
+          example: "50.00"
+          description: Decimal string, up to two decimals
+        note:
+          type: string
+          example: Dinner
+        executeOn:
+          type: string
+          example: 2026-12-31
+          description: A future day, YYYY-MM-DD
+      required:
+        - fromAccountId
+        - amount
+        - executeOn
+    FlagsResponse:
+      type: object
+      properties:
+        scheduledTransfers:
+          type: boolean
+          description: Scheduled transfers (RF-09)
+      required:
+        - scheduledTransfers

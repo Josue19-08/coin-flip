@@ -29,7 +29,10 @@ struct CompositionRoot {
     let integrityNotice: IntegrityNotice
     /// Handed to every feature that needs a confirmation before a sensitive action (E2-06).
     let stepUp: StepUpController
+    /// Feature flags (ADR-003): refreshed when signed in and on returning to the foreground.
+    let flags: FeatureFlagStore
     private let accounts: any AccountsRepository
+    private let transfers: any TransfersRepository
 
     init() {
         #if DEBUG
@@ -42,7 +45,11 @@ struct CompositionRoot {
         let store = SessionTokenStore(biometricKeys: KeychainBiometricKeyStore())
         let pins = PinStore()
         let refresher = SessionRefresher(store: store, remote: RemoteAccessTokenRefresher(client: client))
-        accounts = RemoteAccountsRepository(api: AuthorizedAPIClient(client: client, tokens: refresher))
+        let api = AuthorizedAPIClient(client: client, tokens: refresher)
+        accounts = RemoteAccountsRepository(api: api)
+        transfers = RemoteTransfersRepository(api: api)
+        let flagsSource = RemoteFlagsSource(api: api)
+        flags = FeatureFlagStore(fetch: { try await flagsSource.fetch() })
         sessionFlow = SessionFlow(
             store: store,
             refresher: refresher,
@@ -61,6 +68,15 @@ struct CompositionRoot {
     func makeAccountsFlow() -> AccountsFlow {
         let flow = sessionFlow
         return AccountsFlow(repository: accounts) { await flow.sessionDidExpire() }
+    }
+
+    /// A fresh Transfer tab for each signed-in session.
+    func makeTransfersFlow() -> TransfersFlow {
+        let flow = sessionFlow
+        return TransfersFlow(
+            accounts: accounts, transfers: transfers, stepUp: stepUp, flags: flags,
+            onSessionExpired: { await flow.sessionDidExpire() }
+        )
     }
 }
 

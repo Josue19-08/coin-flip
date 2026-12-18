@@ -23,20 +23,6 @@ export class CardsService {
     card.blocked = blocked;
     return toCardResponse(card);
   }
-
-  /**
-   * Pre-login block (RF-14): blocks only when the username and the last 4 digits match, and says
-   * nothing either way, so the answer never tells whether a user or a card exists.
-   */
-  blockWithoutSession(username: string, last4: string): void {
-    const user = this.store.data.users.find((u) => u.username === username);
-    if (!user) return;
-    for (const card of this.store.data.cards) {
-      if (card.userId === user.id && card.number.endsWith(last4)) {
-        card.blocked = true;
-      }
-    }
-  }
 }
 
 function toCardResponse(card: Card): CardResponse {

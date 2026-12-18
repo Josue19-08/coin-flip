@@ -371,27 +371,6 @@ paths:
       summary: The signed-in user's cards (last 4 digits only)
       tags: &a12
         - cards
-  /v1/cards/block:
-    post:
-      operationId: CardsController_blockWithoutSession
-      parameters: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/PublicBlockRequest"
-      responses:
-        "202":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PublicBlockResponse"
-        "429":
-          description: too_many_requests
-      summary: "Block a card without signing in: username + last 4 digits"
-      tags: *a12
   /v1/cards/{id}/block:
     post:
       operationId: CardsController_block
@@ -434,7 +413,7 @@ paths:
           description: not_found (also for other users’ cards)
       security:
         - bearer: []
-      summary: "Unblock a card: only with a session, never pre-login"
+      summary: Unblock one of the signed-in user’s cards
       tags: *a12
   /v1/rates/usd:
     get:
@@ -801,28 +780,6 @@ components:
             $ref: "#/components/schemas/CardResponse"
       required:
         - items
-    PublicBlockRequest:
-      type: object
-      properties:
-        username:
-          type: string
-          example: alex.demo
-        last4:
-          type: string
-          example: "1234"
-      required:
-        - username
-        - last4
-    PublicBlockResponse:
-      type: object
-      properties:
-        status:
-          type: string
-          example: received
-          description: Always the same answer, whether or not the data matched (no
-            enumeration)
-      required:
-        - status
     UsdRateResponse:
       type: object
       properties:

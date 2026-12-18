@@ -78,10 +78,10 @@ description: "9 épicas y 61 historias con dependencias y criterios de aceptaci�
 
 | ID | Parte | Historia | Depende de | Listo cuando | Cubre |
 | --- | --- | --- | --- | --- | --- |
-| E5-01 | Backend | Endpoints de tarjetas (listar, bloquear, desbloquear) y bloqueo previo al login (usuario + últimos 4, con límite, solo bloquear) | E3-01 | Pruebas e2e de cada regla, incluido rechazar desbloquear antes del login | RF-13, RF-14 |
+| E5-01 | Backend | Endpoints de tarjetas (listar, bloquear, desbloquear) | E3-01 | Pruebas e2e de cada regla, incluidas las tarjetas de otros usuarios (404) | RF-13 |
 | E5-02 | iOS | Sección de tarjetas con números enmascarados | E5-01, E3-02 | Número enmascarado en la UI y en los logs | RF-13 |
 | E5-03 | iOS | Bloquear y desbloquear con confirmación reforzada | E5-02, E2-06 | No se puede cambiar una tarjeta sin Face ID o PIN | RF-13 |
-| E5-04 | iOS | Bloquear tarjeta desde la pantalla de login | E5-01, E1-08 | Funciona sin sesión; no ofrece desbloquear | RF-14 |
+| E5-04 | iOS | ~~Bloquear tarjeta desde la pantalla de login~~ (descartado el 2026-12-18, ver RF-14) | — | — | RF-14 |
 
 ## E6 · Acceso rápido
 

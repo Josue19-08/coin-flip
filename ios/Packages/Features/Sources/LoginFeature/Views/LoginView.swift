@@ -45,7 +45,7 @@ struct LoginView: View {
                 card
                     .padding(.top, -(Spacing.extraLarge + Spacing.medium))
                 Spacer(minLength: Spacing.small)
-                QuickActions { model.blockCard() }
+                QuickActions()
                 InfoTicker()
             }
             .padding(.horizontal, Spacing.medium)
@@ -171,14 +171,10 @@ struct LoginView: View {
 
 /// The four shortcuts under the sign-in card: icons floating over the page, no boxes.
 private struct QuickActions: View {
-    /// Opens "Block card" (RF-14). The other shortcuts arrive with iteration 7.
-    let onBlockCard: () -> Void
-
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             item("person.badge.plus", "login.quick.open-account") {}
             item("mappin.and.ellipse", "login.quick.atms") {}
-            item("lock.shield", "login.quick.block-card", action: onBlockCard)
             item("headphones", "login.quick.help") {}
         }
     }

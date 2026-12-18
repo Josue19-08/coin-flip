@@ -1,5 +1,4 @@
 import {
-  Body,
   Controller,
   Get,
   HttpCode,
@@ -10,26 +9,18 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
-  ApiAcceptedResponse,
   ApiBearerAuth,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
-  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
 import { AccessTokenGuard } from '../auth/access-token.guard';
 import type { AuthenticatedRequest } from '../auth/access-token.guard';
 import { RequireScopes } from '../auth/scopes';
 import { UserThrottlerGuard } from '../common/user-throttler.guard';
-import {
-  CardListResponse,
-  CardResponse,
-  PublicBlockRequest,
-  PublicBlockResponse,
-} from './cards.dto';
+import { CardListResponse, CardResponse } from './cards.dto';
 import { CardsService } from './cards.service';
 
 @ApiTags('cards')
@@ -46,20 +37,6 @@ export class CardsController {
   @ApiUnauthorizedResponse({ description: 'invalid_token, token_expired' })
   list(@Req() request: AuthenticatedRequest): CardListResponse {
     return { items: this.cards.list(request.userId ?? '') };
-  }
-
-  /** Without a session: only blocking, always the same answer, 5 tries a minute (OWASP API2/API4/API6). */
-  @Post('block')
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @HttpCode(HttpStatus.ACCEPTED)
-  @ApiOperation({
-    summary: 'Block a card without signing in: username + last 4 digits',
-  })
-  @ApiAcceptedResponse({ type: PublicBlockResponse })
-  @ApiTooManyRequestsResponse({ description: 'too_many_requests' })
-  blockWithoutSession(@Body() body: PublicBlockRequest): PublicBlockResponse {
-    this.cards.blockWithoutSession(body.username, body.last4);
-    return { status: 'received' };
   }
 
   @Post(':id/block')
@@ -84,9 +61,7 @@ export class CardsController {
   @UseGuards(AccessTokenGuard, UserThrottlerGuard)
   @RequireScopes('cards:write')
   @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Unblock a card: only with a session, never pre-login',
-  })
+  @ApiOperation({ summary: 'Unblock one of the signed-in user’s cards' })
   @ApiOkResponse({ type: CardResponse })
   @ApiNotFoundResponse({
     description: 'not_found (also for other users’ cards)',

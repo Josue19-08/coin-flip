@@ -22,6 +22,10 @@ public enum LoggedOutRoute: Hashable, Sendable {
     case unlock
     /// The PIN keypad, offered when Face ID does not get in.
     case pin
+    /// "Help": fixed questions and answers (RF-15).
+    case help
+    /// "Open account": a "coming soon" screen (RF-16).
+    case openAccount
 }
 
 /// The root router (ADR-002): owns the session state and decides which screen shows.
@@ -233,8 +237,9 @@ public final class SessionFlow {
         showSignIn(notice: AppError.sessionExpired.feedback)
     }
 
-    /// Back to the sign-in screen; the saved session stays for Face ID or the PIN.
-    func lock() {
+    /// Back to the sign-in screen; the saved session stays for Face ID or the PIN. Also "Lock app"
+    /// in the quick panel.
+    public func lock() {
         Task { await store.lock() }
         pinUnlock = nil
         unlockError = nil

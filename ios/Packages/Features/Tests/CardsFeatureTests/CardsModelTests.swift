@@ -33,14 +33,14 @@ struct CardsModelTests {
         return (model, repository)
     }
 
-    private func card(_ model: CardsModel) -> Card? {
+    private func firstCard(_ model: CardsModel) -> Card? {
         if case .loaded(let list) = model.state { return list.first }
         return nil
     }
 
     @Test func blocking_asksInADialogFirst() async throws {
         let (model, repository) = await loaded()
-        let card = try #require(card(model))
+        let card = try #require(firstCard(model))
 
         await model.requestChange(card, block: true)
 
@@ -50,27 +50,27 @@ struct CardsModelTests {
 
     @Test func confirmingTheDialog_andFaceID_blocks() async throws {
         let (model, repository) = await loaded()
-        await model.requestChange(try #require(card(model)), block: true)
+        await model.requestChange(try #require(firstCard(model)), block: true)
 
         await model.confirmPendingBlock()
 
         #expect(await repository.changes == [true])
-        #expect(card(model)?.blocked == true)
+        #expect(firstCard(model)?.blocked == true)
     }
 
     @Test(arguments: [StepUpResult.cancelled, .lockedOut])
     func withoutFaceIDOrThePin_nothingChanges(result: StepUpResult) async throws {
         let (model, repository) = await loaded(result)
-        await model.requestChange(try #require(card(model)), block: true)
+        await model.requestChange(try #require(firstCard(model)), block: true)
         await model.confirmPendingBlock()
-        await model.requestChange(try #require(card(model)), block: false)
+        await model.requestChange(try #require(firstCard(model)), block: false)
 
         #expect(await repository.changes.isEmpty)
     }
 
     @Test func unblocking_skipsTheDialogButNotFaceID() async throws {
         let (model, repository) = await loaded()
-        let card = try #require(card(model))
+        let card = try #require(firstCard(model))
 
         await model.requestChange(card, block: false)
 

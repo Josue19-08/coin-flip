@@ -584,13 +584,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Local currency per 1 USD · sample values"
+            "value": "Colones (₡) per 1 USD · sample values"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moneda local por 1 USD · valores de ejemplo"
+            "value": "Colones (₡) por 1 USD · valores de ejemplo"
           }
         }
       }
@@ -613,24 +613,6 @@
         }
       }
     },
-    "quick.local-currency": {
-      "comment": "Name for the local currency in the converter.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "local currency"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "moneda local"
-          }
-        }
-      }
-    },
     "quick.converter.swap": {
       "comment": "VoiceOver label of the swap button.",
       "extractionState": "manual",
@@ -645,6 +627,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cambiar de moneda"
+          }
+        }
+      }
+    },
+    "quick.converter.amount %@": {
+      "comment": "Converter field label: the currency code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount in %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monto en %@"
+          }
+        }
+      }
+    },
+    "quick.converter.done": {
+      "comment": "Closes the keyboard.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
           }
         }
       }

@@ -142,7 +142,7 @@ extension TransferView {
     @ViewBuilder var toPicker: some View {
         pickerRow(
             .transfers("transfer.to"),
-            value: model.destinationName ?? String(localized: LocalizedStringResource.transfers("transfer.to.choose")),
+            value: model.destinationName ?? LocalizedStringResource.transfers("transfer.to.choose").string(in: locale),
             detail: destinationDetail
         ) {
             Picker(selection: $model.destination) {

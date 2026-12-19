@@ -10,6 +10,7 @@ struct PinLayout<Footer: View>: View {
     let subtitle: Text
     let input: PinInput
     let error: FeedbackMessage?
+    @Environment(\.locale) private var locale
     /// The PIN is being checked or saved: the coin flips where messages go.
     var isBusy = false
     var biometricKind: BiometricKind = .none
@@ -68,8 +69,8 @@ struct PinLayout<Footer: View>: View {
 
     private var biometricLabel: String? {
         switch biometricKind {
-        case .faceID: String(localized: LocalizedStringResource.login("pin.use-face-id"))
-        case .touchID: String(localized: LocalizedStringResource.login("pin.use-touch-id"))
+        case .faceID: LocalizedStringResource.login("pin.use-face-id").string(in: locale)
+        case .touchID: LocalizedStringResource.login("pin.use-touch-id").string(in: locale)
         case .none: nil
         }
     }

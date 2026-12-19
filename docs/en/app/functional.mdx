@@ -1,6 +1,6 @@
 ---
 title: "Functional requirements"
-description: "Refined requirements RF-01 to RF-17 (phase 2). IDs keep the Spanish prefix RF for traceability."
+description: "Refined requirements RF-01 to RF-18 (phase 2). IDs keep the Spanish prefix RF for traceability."
 ---
 
 <Note>Refined in phase 2 and approved by the developer.</Note>
@@ -12,7 +12,8 @@ description: "Refined requirements RF-01 to RF-17 (phase 2). IDs keep the Spanis
 | RF-01 | High | Login with **username** and password against the mock, which returns an access and a refresh token. The app draws the sign-in screen following the [visual design](/en/standards/visual-design); no browser ([ADR-009](/en/architecture/adr/009-native-sign-in)). Tokens in Keychain; the session is restored on reopen. |
 | RF-02 | High | Face ID unlock when returning to the app, and lock after inactivity. If it fails, a PIN is offered; if that fails too, back to login. |
 | RF-06 | Medium | PIN keypad in UIKit embedded in SwiftUI, used in unlock and in transfer confirmation. |
-| RF-10 | Low | Settings: sign out (clears tokens and in-memory data), language and security. |
+| RF-10 | Low | Settings: sign out (clears tokens and in-memory data), forget this iPhone, language (switches at once, no restart; also from the "ES"/"EN" button on the sign-in screens), the side of the quick panel tab, and security information (Face ID, PIN, auto-lock). |
+| RF-18 | Medium | Home tab ("Your money"): greeting, total balance with the main accounts, shortcuts (transfer, history, accounts) and the latest movements. The tab bar is Home, Accounts, Transfer, Settings. |
 
 ## Money
 

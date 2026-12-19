@@ -1,18 +1,18 @@
+import Core
 import DesignSystem
 import SwiftUI
-import UIKit
 
-/// The language button of the design ("ES"/"EN"). It opens the app's own language setting in iOS
-/// (Settings › Coin Flip › Language), so iOS keeps the choice and the whole app follows it.
+/// The language button of the design ("ES"/"EN"). One tap swaps the language and the whole app
+/// redraws in it, with no restart; the choice is remembered (and can also be set in Settings).
 struct LanguageButton: View {
     var onDark = false
-    @Environment(\.openURL) private var openURL
+    @Environment(AppPreferences.self) private var preferences: AppPreferences?
 
     var body: some View {
         Button {
-            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            withAnimation(.easeInOut(duration: 0.2)) { preferences?.toggleLanguage() }
         } label: {
-            Text(verbatim: Self.currentCode)
+            Text(verbatim: code)
                 .font(.text(15, weight: .bold))
                 .foregroundStyle(onDark ? Color.onHero : Color.ink)
                 .frame(minWidth: TouchTarget.minimum, minHeight: TouchTarget.minimum)
@@ -20,13 +20,12 @@ struct LanguageButton: View {
                 .background(onDark ? Color.clear : Color.surface, in: Capsule())
         }
         .accessibilityLabel(Text(LocalizedStringResource.login("common.language")))
-        .accessibilityValue(Text(verbatim: Self.currentCode))
+        .accessibilityValue(Text(verbatim: code))
     }
 
     /// The language the app is showing right now, e.g. "ES".
-    private static var currentCode: String {
-        let code = Bundle.main.preferredLocalizations.first ?? "en"
-        return String(code.prefix(2)).uppercased()
+    private var code: String {
+        preferences?.languageCode ?? String((Bundle.main.preferredLocalizations.first ?? "en").prefix(2)).uppercased()
     }
 }
 

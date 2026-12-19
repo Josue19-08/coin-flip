@@ -75,7 +75,7 @@ struct LoginView: View {
         VStack(alignment: .leading, spacing: Spacing.large) {
             HStack(spacing: Spacing.small) {
                 CircleIconButton(systemImage: "chevron.left", label: .login("common.back")) { dismiss() }
-                CoinFlipLogo(height: 30)
+                CoinFlipLogo(height: 30, animated: true)
             }
             Text(title)
                 .font(.display(40, relativeTo: .largeTitle))

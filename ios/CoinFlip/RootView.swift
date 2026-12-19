@@ -2,6 +2,7 @@ import AccountsFeature
 import CardsFeature
 import Core
 import LoginFeature
+import SettingsFeature
 import SwiftUI
 import TransfersFeature
 
@@ -60,13 +61,13 @@ private struct SignedInView: View {
     @State private var accounts: AccountsFlow
     @State private var cards: CardsModel
     @State private var transfers: TransfersFlow
-    @State private var tab = AppTab.accounts
+    @State private var tab = AppTab.home
     /// "Hide balances" in the quick panel; resets with the session.
     @State private var balancesHidden = false
     let flow: SessionFlow
 
     enum AppTab: Hashable {
-        case accounts, transfers, profile
+        case home, accounts, transfers, settings
     }
 
     init(
@@ -83,9 +84,24 @@ private struct SignedInView: View {
 
     var body: some View {
         TabView(selection: $tab) {
+            HomeTab(
+                flow: accounts, greetingName: flow.profile?.firstName,
+                actions: HomeActions(
+                    transfer: { tab = .transfers },
+                    accounts: { tab = .accounts },
+                    history: {
+                        tab = .accounts
+                        accounts.showHistory()
+                    }
+                )
+            ).tag(AppTab.home)
             AccountsTab(flow: accounts) { CardsView(model: cards) }.tag(AppTab.accounts)
             TransfersTab(flow: transfers).tag(AppTab.transfers)
-            SignedInPlaceholderView(flow: flow).tag(AppTab.profile)
+            SettingsTab(
+                profile: flow.profile, biometricKind: flow.biometricKind, hasPin: flow.hasPin,
+                onSignOut: { await flow.signOut() },
+                onForgetDevice: { await flow.forgetDevice() }
+            ).tag(AppTab.settings)
         }
         // Only views marked `.privacySensitive()` (the balances) are hidden.
         .redacted(reason: balancesHidden ? .privacy : [])

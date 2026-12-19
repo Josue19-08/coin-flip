@@ -13,6 +13,8 @@ public enum AccountsRoute: Hashable, Sendable {
 public final class AccountsFlow {
     public var path: [AccountsRoute] = []
     public let accounts: AccountsViewModel
+    /// The latest movements for the home tab.
+    public let recent: RecentActivityModel
     private(set) var transactions: [String: TransactionsViewModel] = [:]
 
     private let repository: any AccountsRepository
@@ -25,6 +27,7 @@ public final class AccountsFlow {
             loadAccounts: LoadAccountsUseCase(repository: repository),
             onSessionExpired: onSessionExpired
         )
+        recent = RecentActivityModel(repository: repository, onSessionExpired: onSessionExpired)
     }
 
     public func showTransactions(of account: Account) {

@@ -181,42 +181,6 @@
         }
       }
     },
-    "session.signed-in": {
-      "comment": "Placeholder home until the accounts screen exists.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You are signed in"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sesión iniciada"
-          }
-        }
-      }
-    },
-    "session.sign-out": {
-      "comment": "Button that ends the session and wipes the tokens.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sign out"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cerrar sesión"
-          }
-        }
-      }
-    },
     "login.forgot-username": {
       "comment": "Link under the sign-in fields.",
       "extractionState": "manual",
@@ -957,60 +921,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirma con tu PIN"
-          }
-        }
-      }
-    },
-    "tab.settings": {
-      "comment": "Title of the Settings tab.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Settings"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajustes"
-          }
-        }
-      }
-    },
-    "session.forget-device": {
-      "comment": "Button that removes the remembered account from this iPhone.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Forget this iPhone"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Olvidar este iPhone"
-          }
-        }
-      }
-    },
-    "session.forget-device.footnote": {
-      "comment": "Explains what forgetting this iPhone does.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Removes your saved session, PIN and Face ID access from this iPhone. You will sign in with your password."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Borra de este iPhone tu sesión guardada, tu PIN y el acceso con Face ID. Entrarás con tu contraseña."
           }
         }
       }

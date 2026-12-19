@@ -60,7 +60,7 @@ struct TransferView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.medium) {
+            VStack(alignment: .leading, spacing: 12) {
                 frequentRow
                 GroupCard {
                     fromPicker
@@ -92,8 +92,11 @@ struct TransferView: View {
                 }
             }
             .padding(.horizontal, Spacing.medium)
-            .padding(.bottom, Spacing.large)
+            .padding(.bottom, Spacing.small)
         }
+        // Everything fits on one screen, so there is nothing to scroll and no bar to show.
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
         // The decimal pad has no return key, so the keyboard gets its own "Done".
         .toolbar {

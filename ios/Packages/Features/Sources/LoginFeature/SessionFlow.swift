@@ -98,11 +98,16 @@ public final class SessionFlow {
     }
 
     /// Called once by the splash: the welcome screen, or the sign-in screen if a session is saved.
-    public func start() async {
+    /// `minimumDuration` keeps the splash up long enough for its coin to be seen flipping.
+    public func start(minimumDuration: Duration = .zero) async {
+        let clock = ContinuousClock()
+        let started = clock.now
         try? await launchGuard.clearLeftoversIfFirstLaunch()
         hasSavedSession = (try? await store.hasSession()) ?? false
         profile = hasSavedSession ? try? await store.profile() : nil
         hasPin = (try? await pins.hasPin()) ?? false
+        let remaining = minimumDuration - (clock.now - started)
+        if remaining > .zero { try? await Task.sleep(for: remaining) }
         route = .loggedOut
         if hasSavedSession { showSignIn() }
     }

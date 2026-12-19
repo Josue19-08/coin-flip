@@ -6,18 +6,21 @@ import SwiftUI
 public struct CoinFlipLoader: View {
     private let size: CGFloat
     private let foreground: Color
+    private let showsWordmark: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var turns = 0.0
 
-    /// `foreground` colours the "C"; the coin keeps its own colours.
-    public init(size: CGFloat = 28, foreground: Color = .ink) {
+    /// `foreground` colours the "C" and the wordmark; the coin keeps its own colours.
+    /// `showsWordmark` adds "coin flip" beside the mark, for full-screen loading.
+    public init(size: CGFloat = 28, foreground: Color = .ink, showsWordmark: Bool = false) {
         self.size = size
         self.foreground = foreground
+        self.showsWordmark = showsWordmark
     }
 
     public var body: some View {
-        CoinFlipLogo(height: size, foreground: foreground, showsWordmark: false, coinTurns: turns)
+        CoinFlipLogo(height: size, foreground: foreground, showsWordmark: showsWordmark, coinTurns: turns)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("common.loading", bundle: .module))
             .accessibilityRemoveTraits(.isHeader)

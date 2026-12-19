@@ -29,14 +29,6 @@ extension View {
     }
 }
 
-/// Which screen edge holds the quick panel's tab. The user picks it in Settings.
-public enum QuickAccessEdge: String, CaseIterable, Sendable {
-    case leading, trailing
-
-    /// The `@AppStorage` key shared by the panel and Settings.
-    public static let storageKey = "quickAccess.edge"
-}
-
 /// The edge tab and the panel it opens.
 ///
 /// There is one tab: it slides out with the panel and back, keeping the height the user chose.

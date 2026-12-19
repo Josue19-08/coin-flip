@@ -148,13 +148,13 @@ struct TransferSummaryView: View {
     private func details(note: String?) -> String {
         var parts: [String] = []
         if let note { parts.append(note) }
-        parts.append(String(localized: LocalizedStringResource.transfers("summary.no-fee")))
+        parts.append(LocalizedStringResource.transfers("summary.no-fee").string(in: locale))
         if model.isScheduled, model.canSchedule {
             parts.append(
                 model.scheduledDay.formatted(
                     Date.FormatStyle(date: .long, time: .omitted, locale: locale, timeZone: timeZone)))
         } else {
-            parts.append(String(localized: LocalizedStringResource.transfers("summary.instant")))
+            parts.append(LocalizedStringResource.transfers("summary.instant").string(in: locale))
         }
         return parts.joined(separator: " · ")
     }
@@ -227,7 +227,7 @@ struct ReceiptView: View {
             ShareLink(
                 item: sharedReceipt.picture,
                 preview: SharePreview(
-                    String(localized: LocalizedStringResource.transfers("receipt.title")),
+                    LocalizedStringResource.transfers("receipt.title").string(in: locale),
                     image: sharedReceipt.preview)
             ) { label }
         } else {
@@ -342,8 +342,8 @@ struct ReceiptView: View {
     }
 
     private func shareText(_ receipt: TransferReceipt) -> String {
-        String(
-            localized: LocalizedStringResource.transfers(
-                "receipt.share.text \(money(receipt)) \(receipt.toName) \(receipt.id)"))
+        LocalizedStringResource.transfers(
+            "receipt.share.text \(money(receipt)) \(receipt.toName) \(receipt.id)"
+        ).string(in: locale)
     }
 }

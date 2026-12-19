@@ -33,6 +33,8 @@ struct CompositionRoot {
     let flags: FeatureFlagStore
     /// The public dollar rate, shared by the sign-in ticker and the quick panel.
     let rates: ExchangeRateModel
+    /// Language and the quick panel side: what Settings changes and the app remembers.
+    let preferences = AppPreferences()
     private let accounts: any AccountsRepository
     private let transfers: any TransfersRepository
     private let cards: any CardsRepository

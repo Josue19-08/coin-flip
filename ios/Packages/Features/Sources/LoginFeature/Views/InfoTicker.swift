@@ -94,15 +94,15 @@ struct InfoTicker: View {
     }
 
     private var accessibilitySummary: String {
-        let secure = String(localized: LocalizedStringResource.login("login.ticker.secure"))
+        let secure = LocalizedStringResource.login("login.ticker.secure").string(in: locale)
         guard let rate = rates?.rate else {
-            let unavailable = String(localized: LocalizedStringResource.login("login.ticker.unavailable"))
+            let unavailable = LocalizedStringResource.login("login.ticker.unavailable").string(in: locale)
             return "\(secure). \(unavailable)."
         }
-        let usd = String(localized: LocalizedStringResource.login("login.ticker.usd"))
-        let buy = String(localized: LocalizedStringResource.login("login.rate.buy"))
-        let sell = String(localized: LocalizedStringResource.login("login.rate.sell"))
-        let sample = String(localized: LocalizedStringResource.login("login.ticker.sample"))
+        let usd = LocalizedStringResource.login("login.ticker.usd").string(in: locale)
+        let buy = LocalizedStringResource.login("login.rate.buy").string(in: locale)
+        let sell = LocalizedStringResource.login("login.rate.sell").string(in: locale)
+        let sample = LocalizedStringResource.login("login.ticker.sample").string(in: locale)
         return "\(secure). \(usd): \(buy) \(amount(rate.buy)), \(sell) \(amount(rate.sell)) (\(sample))."
     }
 

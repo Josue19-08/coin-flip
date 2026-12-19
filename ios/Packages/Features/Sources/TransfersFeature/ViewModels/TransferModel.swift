@@ -78,6 +78,15 @@ public final class TransferModel {
         }
     }
 
+    /// The destination's full number; screens show only its last four digits.
+    public var destinationNumber: String? {
+        switch destination {
+        case .ownAccount(let id): accounts.first { $0.id == id }?.number
+        case .beneficiary(let id): beneficiaries.first { $0.id == id }?.accountNumber
+        case nil: nil
+        }
+    }
+
     // MARK: Actions
 
     public func load() async {

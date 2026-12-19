@@ -43,6 +43,22 @@ public final class TransfersFlow {
         if transfer.review(locale: locale) { path.append(.summary) }
     }
 
+    /// True while the "sending" screen covers the tab: while the transfer is on its way and for a
+    /// short hold after it succeeds, so the screen never flashes by on a fast network.
+    public var showsProcessing: Bool { transfer.isSending || isHoldingProcessing }
+    private var isHoldingProcessing = false
+
+    /// "Confirm and send" on the summary: Face ID, the send, then the receipt behind the "sending"
+    /// screen, which fades out once the receipt is in place.
+    public func send(reason: String, hold: Duration = .milliseconds(1200)) async {
+        await transfer.confirm(reason: reason)
+        guard transfer.receipt != nil || transfer.scheduled != nil else { return }
+        isHoldingProcessing = true
+        try? await Task.sleep(for: hold)
+        showResult()
+        isHoldingProcessing = false
+    }
+
     /// After a successful send or schedule.
     public func showResult() {
         if transfer.scheduled != nil {

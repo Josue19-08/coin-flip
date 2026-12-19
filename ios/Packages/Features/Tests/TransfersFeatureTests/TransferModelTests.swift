@@ -189,4 +189,36 @@ struct TransfersFlowTests {
         #expect(flow.path.isEmpty)
         #expect(flow.transfer.amountText.isEmpty)
     }
+
+    @Test func sending_showsTheReceiptAndThenHidesTheSendingScreen() async {
+        let flow = TransfersFlow(
+            accounts: FakeAccounts(), transfers: FakeTransfers(), stepUp: FakeStepUp(), flags: FakeFlags(),
+            onSessionExpired: {}
+        )
+        await flow.transfer.load()
+        flow.transfer.destination = .beneficiary(id: "ben-1")
+        flow.transfer.amountText = "50"
+        flow.review(locale: Locale(identifier: "en_US"))
+
+        await flow.send(reason: "Send", hold: .zero)
+
+        #expect(flow.path == [.summary, .receipt])
+        #expect(!flow.showsProcessing)
+    }
+
+    @Test func aCancelledFaceID_staysOnTheSummary() async {
+        let flow = TransfersFlow(
+            accounts: FakeAccounts(), transfers: FakeTransfers(), stepUp: FakeStepUp(.cancelled),
+            flags: FakeFlags(), onSessionExpired: {}
+        )
+        await flow.transfer.load()
+        flow.transfer.destination = .beneficiary(id: "ben-1")
+        flow.transfer.amountText = "50"
+        flow.review(locale: Locale(identifier: "en_US"))
+
+        await flow.send(reason: "Send", hold: .zero)
+
+        #expect(flow.path == [.summary])
+        #expect(!flow.showsProcessing)
+    }
 }

@@ -78,7 +78,7 @@ struct TransfersSnapshotTests {
         let flow = await filledFlow()
         flow.transfer.review(locale: Self.locale)
         await flow.transfer.confirm(reason: "Send")
-        assertScreen(ReceiptView(flow: flow), named: "light")
-        assertScreen(ReceiptView(flow: flow), dark: true, named: "dark")
+        assertScreen(ReceiptView(flow: flow, printsIn: false), named: "light")
+        assertScreen(ReceiptView(flow: flow, printsIn: false), dark: true, named: "dark")
     }
 }

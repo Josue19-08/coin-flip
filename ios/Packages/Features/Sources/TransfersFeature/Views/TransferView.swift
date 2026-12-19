@@ -5,6 +5,7 @@ import SwiftUI
 /// The Transfer tab: its navigation stack, the form ("11 · Transferir") and the pushed screens.
 public struct TransfersTab: View {
     @Bindable private var flow: TransfersFlow
+    @Environment(\.locale) private var locale
 
     public init(flow: TransfersFlow) {
         self.flow = flow
@@ -22,6 +23,17 @@ public struct TransfersTab: View {
                     }
                 }
         }
+        .overlay {
+            if flow.showsProcessing, let request = flow.transfer.request {
+                TransferProcessingView(
+                    amount: request.amount.formatted(
+                        .currency(code: flow.transfer.fromAccount?.currency ?? "USD").locale(locale)),
+                    destination: flow.transfer.destinationName ?? ""
+                )
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.35), value: flow.showsProcessing)
         .sheet(isPresented: $flow.isAddingBeneficiary) {
             NewBeneficiarySheet(model: flow.beneficiaries) { flow.isAddingBeneficiary = false }
         }

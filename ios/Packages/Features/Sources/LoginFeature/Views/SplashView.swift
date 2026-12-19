@@ -12,8 +12,9 @@ public struct SplashView: View {
     public var body: some View {
         ZStack {
             Color.hero.ignoresSafeArea()
-            CoinFlipLogo(height: 56, foreground: .onHero, animated: true)
+            // The full logo, its coin flipping for as long as the app is getting ready.
+            CoinFlipLoader(size: 56, foreground: .onHero, showsWordmark: true)
         }
-        .task { await flow.start() }
+        .task { await flow.start(minimumDuration: .milliseconds(1400)) }
     }
 }

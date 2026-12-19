@@ -1,5 +1,22 @@
 import DesignSystem
 import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
+
+/// The receipt as a PNG, ready for the share sheet.
+struct ReceiptPicture: Transferable {
+    let png: Data
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .png) { $0.png }
+    }
+}
+
+/// What the share button needs: the file and a thumbnail for the sheet.
+struct RenderedReceipt {
+    let picture: ReceiptPicture
+    let preview: Image
+}
 
 /// "Completed" with a check, in the brand's lime.
 struct StatusPill: View {

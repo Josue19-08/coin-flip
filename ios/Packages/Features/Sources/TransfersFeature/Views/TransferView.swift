@@ -56,6 +56,7 @@ struct TransferView: View {
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @FocusState var amountFocused: Bool
+    @FocusState var noteFocused: Bool
 
     var body: some View {
         ScrollView {
@@ -94,11 +95,22 @@ struct TransferView: View {
             .padding(.bottom, Spacing.large)
         }
         .scrollDismissesKeyboard(.interactively)
+        // The decimal pad has no return key, so the keyboard gets its own "Done".
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button(LocalizedStringResource.transfers("common.done")) {
+                    amountFocused = false
+                    noteFocused = false
+                }
+            }
+        }
         .background(Color.background.ignoresSafeArea())
         // "Continue" stays above the tab bar, as in the mockup.
         .safeAreaInset(edge: .bottom) {
             Button {
                 amountFocused = false
+                noteFocused = false
                 flow.review(locale: locale)
             } label: {
                 Text(LocalizedStringResource.transfers("transfer.continue"))

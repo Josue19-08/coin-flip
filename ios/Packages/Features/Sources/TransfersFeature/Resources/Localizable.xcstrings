@@ -1081,6 +1081,24 @@
         }
       }
     },
+    "common.done": {
+      "comment": "Closes the keyboard.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        }
+      }
+    },
     "scheduled.title": {
       "comment": "Screen title.",
       "extractionState": "manual",

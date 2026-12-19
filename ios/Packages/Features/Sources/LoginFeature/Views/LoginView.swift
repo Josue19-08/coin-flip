@@ -8,6 +8,22 @@ struct LoginView: View {
     @Bindable var model: LoginViewModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
+    /// Which field has the keyboard; nil closes it.
+    @State private var field: Field?
+
+    private enum Field { case username, password }
+
+    private var usernameFocus: Binding<Bool> { focus(.username) }
+    private var passwordFocus: Binding<Bool> { focus(.password) }
+
+    private func focus(_ target: Field) -> Binding<Bool> {
+        Binding(
+            get: { field == target },
+            set: { isFocused in
+                if isFocused { field = target } else if field == target { field = nil }
+            }
+        )
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -88,19 +104,27 @@ struct LoginView: View {
                 .login("login.username"),
                 text: $model.username,
                 systemImage: "person",
-                showsTitle: false
+                showsTitle: false,
+                focus: usernameFocus
             )
             .textContentType(.username)
+            .submitLabel(.next)
+            .onSubmit { field = .password }
             CoinFlipTextField(
                 .login("login.password"),
                 text: $model.password,
                 systemImage: "lock",
                 isSecure: true,
-                showsTitle: false
+                showsTitle: false,
+                focus: passwordFocus
             )
             .textContentType(.password)
             .submitLabel(.go)
-            .onSubmit { Task { await model.submit() } }
+            .onSubmit {
+                // The last field: the keyboard closes and the sign-in starts.
+                field = nil
+                Task { await model.submit() }
+            }
             HStack {
                 Button(LocalizedStringResource.login("login.forgot-username")) {}
                 Spacer()

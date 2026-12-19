@@ -77,6 +77,9 @@ struct BeneficiariesView: View {
 struct NewBeneficiarySheet: View {
     @Bindable var model: BeneficiariesModel
     let close: () -> Void
+    @FocusState private var field: Field?
+
+    private enum Field { case name, account }
 
     var body: some View {
         NavigationStack {
@@ -86,12 +89,19 @@ struct NewBeneficiarySheet: View {
                         Text(LocalizedStringResource.transfers("beneficiary.name"))
                     }
                     .textContentType(.name)
+                    .focused($field, equals: .name)
+                    .submitLabel(.next)
+                    .onSubmit { field = .account }
                     TextField(text: $model.newAccountNumber) {
                         Text(LocalizedStringResource.transfers("beneficiary.account"))
                     }
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .monospacedDigit()
+                    .focused($field, equals: .account)
+                    // The last field: the keyboard closes so Save is in reach.
+                    .submitLabel(.done)
+                    .onSubmit { field = nil }
                 } footer: {
                     VStack(alignment: .leading, spacing: Spacing.small) {
                         Text(LocalizedStringResource.transfers("beneficiary.face-id-note"))

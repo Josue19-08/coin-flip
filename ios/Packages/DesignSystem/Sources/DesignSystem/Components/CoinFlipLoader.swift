@@ -9,7 +9,9 @@ public struct CoinFlipLoader: View {
     private let showsWordmark: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var turns = 0.0
+
+    /// Seconds for one full flip of the coin.
+    private static let flipDuration = 0.9
 
     /// `foreground` colours the "C" and the wordmark; the coin keeps its own colours.
     /// `showsWordmark` adds "coin flip" beside the mark, for full-screen loading.
@@ -20,15 +22,22 @@ public struct CoinFlipLoader: View {
     }
 
     public var body: some View {
-        CoinFlipLogo(height: size, foreground: foreground, showsWordmark: showsWordmark, coinTurns: turns)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("common.loading", bundle: .module))
-            .accessibilityRemoveTraits(.isHeader)
-            .task {
-                guard !reduceMotion else { return }
-                // One full flip every 0.9 s, forever, while the loader is on screen.
-                withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: false)) { turns = 1 }
-            }
+        // A clock redraws the coin every frame with its angle for that moment, so the flip keeps
+        // going wherever the loader sits (a transition, a sheet, a screen that is still appearing).
+        TimelineView(.animation(paused: reduceMotion)) { context in
+            CoinFlipLogo(
+                height: size, foreground: foreground, showsWordmark: showsWordmark,
+                coinTurns: reduceMotion ? 0 : Self.turns(at: context.date)
+            )
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("common.loading", bundle: .module))
+        .accessibilityRemoveTraits(.isHeader)
+    }
+
+    /// How far into the current flip `date` is, from 0 to just under 1.
+    static func turns(at date: Date) -> Double {
+        date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: flipDuration) / flipDuration
     }
 }
 

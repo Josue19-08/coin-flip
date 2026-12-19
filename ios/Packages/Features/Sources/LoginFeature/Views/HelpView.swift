@@ -36,6 +36,7 @@ struct HelpTopic: Identifiable, Equatable {
 /// white card; tapping a question opens its answer.
 struct HelpView: View {
     @State private var query = ""
+    @FocusState private var searchFocused: Bool
     @State private var expanded: HelpTopic.ID? = HelpTopic.all.first?.id
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -79,7 +80,9 @@ struct HelpView: View {
             }
             .font(.text(17))
             .autocorrectionDisabled()
+            .focused($searchFocused)
             .submitLabel(.search)
+            .onSubmit { searchFocused = false }
             if !query.isEmpty {
                 Button {
                     query = ""

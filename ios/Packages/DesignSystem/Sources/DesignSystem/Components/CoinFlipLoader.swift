@@ -9,6 +9,8 @@ public struct CoinFlipLoader: View {
     private let showsWordmark: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// When the loader appeared: the coin starts flat and then flips.
+    @State private var start = Date()
 
     /// Seconds for one full flip of the coin.
     private static let flipDuration = 0.9
@@ -27,7 +29,7 @@ public struct CoinFlipLoader: View {
         TimelineView(.animation(paused: reduceMotion)) { context in
             CoinFlipLogo(
                 height: size, foreground: foreground, showsWordmark: showsWordmark,
-                coinTurns: reduceMotion ? 0 : Self.turns(at: context.date)
+                coinTurns: reduceMotion ? 0 : Self.turns(at: context.date, since: start)
             )
         }
         .accessibilityElement(children: .ignore)
@@ -35,9 +37,9 @@ public struct CoinFlipLoader: View {
         .accessibilityRemoveTraits(.isHeader)
     }
 
-    /// How far into the current flip `date` is, from 0 to just under 1.
-    static func turns(at date: Date) -> Double {
-        date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: flipDuration) / flipDuration
+    /// How far into the current flip `date` is, from 0 to just under 1, counting from `start`.
+    static func turns(at date: Date, since start: Date) -> Double {
+        max(0, date.timeIntervalSince(start)).truncatingRemainder(dividingBy: flipDuration) / flipDuration
     }
 }
 

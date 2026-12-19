@@ -649,6 +649,150 @@
         }
       }
     },
+    "summary.faceid.title": {
+      "comment": "Face ID card title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm with Face ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma con Face ID"
+          }
+        }
+      }
+    },
+    "summary.faceid.body %@": {
+      "comment": "Face ID card text: the amount.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look at your iPhone to authorise the transfer of %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira tu iPhone para autorizar la transferencia de %@."
+          }
+        }
+      }
+    },
+    "summary.no-fee": {
+      "comment": "Under the amount.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No fee"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin comisión"
+          }
+        }
+      }
+    },
+    "summary.instant": {
+      "comment": "Under the amount.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al instante"
+          }
+        }
+      }
+    },
+    "processing.title": {
+      "comment": "Sending screen title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending your transfer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando tu transferencia"
+          }
+        }
+      }
+    },
+    "processing.detail %@ %@": {
+      "comment": "Sending screen: amount and destination.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ to %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ para %2$@"
+          }
+        }
+      }
+    },
+    "processing.secure": {
+      "comment": "Sending screen footer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted connection. Keep the app open."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión cifrada. No cierres la app."
+          }
+        }
+      }
+    },
+    "receipt.kind": {
+      "comment": "Label above the receipt title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer receipt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobante de transferencia"
+          }
+        }
+      }
+    },
     "beneficiaries.title": {
       "comment": "Screen title.",
       "extractionState": "manual",

@@ -2,50 +2,119 @@ import Core
 import DesignSystem
 import SwiftUI
 
-/// What will be sent, before Face ID: from, to, amount and note, then "Confirm and send".
+/// "12 · Confirmar": from → to, the amount, and a Face ID card that sends it.
 struct TransferSummaryView: View {
     let flow: TransfersFlow
     @Environment(\.locale) private var locale
     @Environment(\.timeZone) private var timeZone
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var model: TransferModel { flow.transfer }
 
     var body: some View {
-        VStack(spacing: Spacing.medium) {
-            if let request = model.request {
-                Ticket {
-                    Text(money(request.amount))
-                        .font(.display(36, relativeTo: .largeTitle))
-                        .monospacedDigit()
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, Spacing.small)
-                    TicketRow(.transfers("receipt.to"), model.destinationName ?? "")
-                    TicketRow(.transfers("receipt.from"), model.fromAccount?.name ?? "")
-                    if let note = request.note { TicketRow(.transfers("transfer.note"), note) }
-                    if model.isScheduled, model.canSchedule {
-                        TicketRow(
-                            .transfers("transfer.schedule.day"),
-                            model.scheduledDay.formatted(
-                                Date.FormatStyle(date: .long, time: .omitted, locale: locale, timeZone: timeZone)))
+        ScrollView {
+            VStack(spacing: Spacing.large) {
+                if let request = model.request {
+                    route
+                    VStack(spacing: Spacing.small) {
+                        Text(money(request.amount))
+                            .font(.display(44, relativeTo: .largeTitle))
+                            .monospacedDigit()
+                            .minimumScaleFactor(0.6)
+                            .lineLimit(1)
+                        Text(verbatim: details(note: request.note))
+                            .font(.text(15))
+                            .foregroundStyle(Color.muted)
+                            .multilineTextAlignment(.center)
                     }
                 }
             }
-            Spacer()
-            if let error = model.sendError {
-                Text(error.text)
-                    .font(.text(14, weight: .medium))
-                    .foregroundStyle(Color.danger)
-                    .multilineTextAlignment(.center)
+            .padding(Spacing.medium)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) { faceIDCard }
+        .background(Color.background.ignoresSafeArea())
+        .navigationTitle(Text(LocalizedStringResource.transfers("summary.title")))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(flow.showsProcessing ? .hidden : .automatic, for: .navigationBar, .tabBar)
+    }
+
+    /// From on the left, to on the right, a lime arrow between them.
+    private var route: some View {
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.medium))
+            : AnyLayout(HStackLayout(spacing: Spacing.small))
+        return layout {
+            endpoint(
+                .transfers("receipt.from"), model.fromAccount?.name, model.fromAccount?.number, alignment: .leading)
+            Image(systemName: dynamicTypeSize.isAccessibilitySize ? "arrow.down" : "arrow.right")
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(Color.onAccent)
+                .frame(width: 44, height: 44)
+                .background(Color.accent, in: Circle())
+                .accessibilityHidden(true)
+            endpoint(
+                .transfers("receipt.to"), model.destinationName, model.destinationNumber,
+                alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
+        }
+        .padding(Spacing.medium + 4)
+        .frame(maxWidth: .infinity)
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 24))
+        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.line))
+    }
+
+    private func endpoint(
+        _ title: LocalizedStringResource, _ name: String?, _ number: String?, alignment: HorizontalAlignment
+    ) -> some View {
+        VStack(alignment: alignment, spacing: 2) {
+            Text(title)
+                .font(.text(14))
+                .foregroundStyle(Color.muted)
+            Text(verbatim: name ?? "")
+                .font(.text(17, weight: .semibold))
+                .foregroundStyle(Color.ink)
+            if let number {
+                Text(verbatim: "•••• \(number.suffix(4))")
+                    .font(.text(15))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.muted)
             }
-            Button {
-                Task {
-                    await flow.transfer.confirm(reason: reason)
-                    flow.showResult()
+        }
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The bottom card: Face ID, what it authorises, the send button and the no-duplicates note.
+    private var faceIDCard: some View {
+        VStack(spacing: Spacing.medium) {
+            VStack(spacing: Spacing.medium) {
+                Image(systemName: "faceid")
+                    .font(.system(size: 40, weight: .regular))
+                    .foregroundStyle(Color.onHero)
+                    .frame(width: 84, height: 84)
+                    .background(Color.hero, in: RoundedRectangle(cornerRadius: 24))
+                    .padding(6)
+                    .background(Color.soft, in: RoundedRectangle(cornerRadius: 30))
+                    .accessibilityHidden(true)
+                VStack(spacing: Spacing.small) {
+                    Text(LocalizedStringResource.transfers("summary.faceid.title"))
+                        .font(.display(22, relativeTo: .title2))
+                        .multilineTextAlignment(.center)
+                    Text(LocalizedStringResource.transfers("summary.faceid.body \(amountText)"))
+                        .font(.text(15))
+                        .foregroundStyle(Color.muted)
+                        .multilineTextAlignment(.center)
                 }
-            } label: {
-                if model.isSending {
-                    CoinFlipLoader(size: 24, foreground: .onAction)
-                } else {
+                if let error = model.sendError {
+                    Text(error.text)
+                        .font(.text(14, weight: .medium))
+                        .foregroundStyle(Color.danger)
+                        .multilineTextAlignment(.center)
+                }
+                Button {
+                    Task { await flow.send(reason: reason) }
+                } label: {
                     Label {
                         // After a failure the same transfer is tried again with the same key.
                         Text(
@@ -55,20 +124,46 @@ struct TransferSummaryView: View {
                         Image(systemName: "faceid")
                     }
                 }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(flow.showsProcessing)
             }
-            .buttonStyle(PrimaryButtonStyle())
-            .disabled(model.isSending)
+            .padding(Spacing.large)
+            .frame(maxWidth: .infinity)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 32))
+            .overlay(RoundedRectangle(cornerRadius: 32).strokeBorder(Color.line))
+            .shadow(color: .black.opacity(0.06), radius: 20, y: 8)
+            Label {
+                Text(LocalizedStringResource.transfers("receipt.no-duplicates"))
+            } icon: {
+                Image(systemName: "shield")
+            }
+            .font(.text(13))
+            .foregroundStyle(Color.muted)
         }
-        .padding(Spacing.medium)
-        .background(Color.background.ignoresSafeArea())
-        .navigationTitle(Text(LocalizedStringResource.transfers("summary.title")))
-        .navigationBarTitleDisplayMode(.inline)
+        .padding(.horizontal, Spacing.medium)
+        .padding(.bottom, Spacing.small)
     }
 
+    /// "Travel fund · No fee · Instant", or the chosen day when it is scheduled.
+    private func details(note: String?) -> String {
+        var parts: [String] = []
+        if let note { parts.append(note) }
+        parts.append(String(localized: LocalizedStringResource.transfers("summary.no-fee")))
+        if model.isScheduled, model.canSchedule {
+            parts.append(
+                model.scheduledDay.formatted(
+                    Date.FormatStyle(date: .long, time: .omitted, locale: locale, timeZone: timeZone)))
+        } else {
+            parts.append(String(localized: LocalizedStringResource.transfers("summary.instant")))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private var amountText: String { model.request.map { money($0.amount) } ?? "" }
+
     private var reason: String {
-        let amount = model.request.map { money($0.amount) } ?? ""
-        return String(
-            localized: LocalizedStringResource.transfers("summary.reason \(amount) \(model.destinationName ?? "")"))
+        String(
+            localized: LocalizedStringResource.transfers("summary.reason \(amountText) \(model.destinationName ?? "")"))
     }
 
     private func money(_ amount: Decimal) -> String {
@@ -76,55 +171,138 @@ struct TransferSummaryView: View {
     }
 }
 
-/// "14 · Comprobante": the logo's coin, the amount and the details, with share and done.
+/// "14 · Comprobante": a paper receipt that prints in, with share and done below it.
 struct ReceiptView: View {
     let flow: TransfersFlow
+    /// Off in snapshot tests, which capture the first frame.
+    var printsIn = true
     @Environment(\.locale) private var locale
     @Environment(\.timeZone) private var timeZone
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var printed = false
 
     var body: some View {
         if let receipt = flow.transfer.receipt {
-            VStack(spacing: Spacing.medium) {
-                CoinFlipLogo(height: 56, showsWordmark: false, animated: true)
-                    .accessibilityHidden(true)
-                Text(LocalizedStringResource.transfers("receipt.title"))
-                    .font(.display(20, relativeTo: .title2))
-                Ticket {
-                    Text(money(receipt))
-                        .font(.display(36, relativeTo: .largeTitle))
-                        .monospacedDigit()
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, Spacing.small)
-                    TicketRow(.transfers("receipt.to"), "\(receipt.toName) •••• \(receipt.toAccountNumber.suffix(4))")
-                    TicketRow(.transfers("receipt.from"), flow.transfer.fromAccount?.name ?? "")
-                    TicketRow(
-                        .transfers("receipt.date"),
-                        receipt.createdAt.formatted(
-                            Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale, timeZone: timeZone)))
-                    TicketRow(.transfers("receipt.reference"), receipt.id)
-                    TicketRow(
-                        .transfers("receipt.status"),
-                        localized: .transfers("receipt.completed"))
-                }
-                Label {
-                    Text(LocalizedStringResource.transfers("receipt.no-duplicates"))
-                } icon: {
-                    Image(systemName: "checkmark.shield")
-                }
-                .font(.text(13))
-                .foregroundStyle(Color.muted)
-                Spacer()
-                ShareLink(item: shareText(receipt)) {
-                    Text(LocalizedStringResource.transfers("receipt.share"))
-                }
-                .buttonStyle(SecondaryButtonStyle())
-                Button(LocalizedStringResource.transfers("receipt.done")) { flow.finish() }
-                    .buttonStyle(PrimaryButtonStyle())
+            ScrollView {
+                paper(receipt)
+                    .padding(.horizontal, Spacing.medium)
+                    .padding(.top, Spacing.small)
+                    .padding(.bottom, Spacing.large)
+                    // The receipt slides out of the top, like paper from a printer.
+                    .offset(y: isPrinted ? 0 : -40)
+                    .opacity(isPrinted ? 1 : 0)
             }
-            .padding(Spacing.medium)
+            .scrollBounceBehavior(.basedOnSize)
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: Spacing.small + 4) {
+                    ShareLink(item: shareText(receipt)) {
+                        Label {
+                            Text(LocalizedStringResource.transfers("receipt.share"))
+                        } icon: {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                    Button(LocalizedStringResource.transfers("receipt.done")) { flow.finish() }
+                        .buttonStyle(PrimaryButtonStyle())
+                }
+                .padding(.horizontal, Spacing.medium)
+                .padding(.vertical, Spacing.small)
+                .background(Color.background)
+            }
             .background(Color.background.ignoresSafeArea())
             .navigationBarBackButtonHidden()
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                withAnimation(.spring(duration: 0.7, bounce: 0.2).delay(0.1)) { printed = true }
+            }
+        }
+    }
+
+    private var isPrinted: Bool { printed || reduceMotion || !printsIn }
+
+    private func paper(_ receipt: TransferReceipt) -> some View {
+        VStack(spacing: 0) {
+            header(receipt).padding(.vertical, Spacing.large)
+            Perforation()
+            details(receipt).padding(.vertical, Spacing.large)
+            Perforation()
+            footer(receipt)
+                .padding(.top, Spacing.large)
+                .padding(.bottom, Spacing.large + 10)
+        }
+        .padding(.horizontal, Spacing.large)
+        .frame(maxWidth: .infinity)
+        .background(Color.surface, in: ReceiptPaperShape())
+        .compositingGroup()
+        .shadow(color: .black.opacity(0.08), radius: 18, y: 10)
+    }
+
+    /// The logo, "Transfer sent", the amount and its status.
+    private func header(_ receipt: TransferReceipt) -> some View {
+        VStack(spacing: Spacing.small + 4) {
+            CoinFlipLogo(height: 52, showsWordmark: false, animated: printsIn)
+                .accessibilityHidden(true)
+                .padding(.bottom, Spacing.extraSmall)
+            Text(LocalizedStringResource.transfers("receipt.kind"))
+                .font(.text(12, weight: .semibold))
+                .textCase(.uppercase)
+                .tracking(1.2)
+                .foregroundStyle(Color.muted)
+            Text(LocalizedStringResource.transfers("receipt.title"))
+                .font(.display(22, relativeTo: .title2))
+                .multilineTextAlignment(.center)
+            Text(money(receipt))
+                .font(.display(44, relativeTo: .largeTitle))
+                .monospacedDigit()
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+            StatusPill()
+        }
+    }
+
+    /// Who received it, where it came from, the note and when.
+    private func details(_ receipt: TransferReceipt) -> some View {
+        VStack(spacing: Spacing.medium) {
+            TicketRow(.transfers("receipt.to"), receipt.toName, detail: "•••• \(receipt.toAccountNumber.suffix(4))")
+            TicketRow(
+                .transfers("receipt.from"), flow.transfer.fromAccount?.name ?? "",
+                detail: flow.transfer.fromAccount.map { "•••• \($0.number.suffix(4))" })
+            if let note = flow.transfer.request?.note {
+                TicketRow(.transfers("transfer.note"), note)
+            }
+            TicketRow(
+                .transfers("receipt.date"),
+                receipt.createdAt.formatted(
+                    Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale, timeZone: timeZone)))
+        }
+    }
+
+    /// The barcode and the reference, which support asks for.
+    private func footer(_ receipt: TransferReceipt) -> some View {
+        VStack(spacing: Spacing.small + 4) {
+            Barcode(seed: receipt.id)
+                .frame(height: 48)
+                .accessibilityHidden(true)
+            HStack {
+                Text(LocalizedStringResource.transfers("receipt.reference"))
+                    .foregroundStyle(Color.muted)
+                Spacer()
+                Text(verbatim: receipt.id)
+                    .font(.system(size: 14, weight: .medium, design: .monospaced))
+                    .foregroundStyle(Color.ink)
+                    .textSelection(.enabled)
+            }
+            .font(.text(14))
+            .accessibilityElement(children: .combine)
+            Label {
+                Text(LocalizedStringResource.transfers("receipt.no-duplicates"))
+            } icon: {
+                Image(systemName: "checkmark.shield")
+            }
+            .font(.text(12))
+            .foregroundStyle(Color.muted)
+            .padding(.top, Spacing.extraSmall)
         }
     }
 
@@ -136,43 +314,5 @@ struct ReceiptView: View {
         String(
             localized: LocalizedStringResource.transfers(
                 "receipt.share.text \(money(receipt)) \(receipt.toName) \(receipt.id)"))
-    }
-}
-
-/// A white card with rows, like a paper receipt.
-struct Ticket<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        VStack(spacing: Spacing.small + 4) { content }
-            .padding(Spacing.medium + 4)
-            .frame(maxWidth: .infinity)
-            .background(Color.surface, in: RoundedRectangle(cornerRadius: 24))
-    }
-}
-
-struct TicketRow: View {
-    let title: LocalizedStringResource
-    let value: Text
-
-    init(_ title: LocalizedStringResource, _ value: String) {
-        self.title = title
-        self.value = Text(verbatim: value)
-    }
-
-    /// A translated value, resolved in the screen's language.
-    init(_ title: LocalizedStringResource, localized value: LocalizedStringResource) {
-        self.title = title
-        self.value = Text(value)
-    }
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(title).foregroundStyle(Color.muted)
-            Spacer()
-            value.foregroundStyle(Color.ink).multilineTextAlignment(.trailing)
-        }
-        .font(.text(15))
-        .accessibilityElement(children: .combine)
     }
 }

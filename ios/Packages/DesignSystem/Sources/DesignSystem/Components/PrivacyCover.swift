@@ -8,15 +8,17 @@ extension View {
     }
 }
 
-/// The logo on the brand background: what the app switcher shows.
+/// The logo on the brand background: what the app switcher shows, and what sits behind the Face ID
+/// prompt (the app is inactive while it is up). Same logo and place as the splash, coin flipping.
 public struct PrivacyCover: View {
     public init() {}
 
     public var body: some View {
         ZStack {
-            Color.hero.ignoresSafeArea()
-            CoinFlipLogo(height: 40, foreground: .onHero)
+            Color.hero
+            CoinFlipLoader(size: 56, foreground: .onHero, showsWordmark: true)
         }
+        .ignoresSafeArea()
         .accessibilityHidden(true)
     }
 }

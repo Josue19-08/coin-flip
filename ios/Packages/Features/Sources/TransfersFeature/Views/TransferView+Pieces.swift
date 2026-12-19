@@ -254,6 +254,10 @@ extension TransferView {
             }
             .font(.text(17, weight: .medium))
             .foregroundStyle(Color.ink)
+            .focused($noteFocused)
+            // The last field of the form: return closes the keyboard.
+            .submitLabel(.done)
+            .onSubmit { noteFocused = false }
         }
         .padding(.vertical, 16)
     }

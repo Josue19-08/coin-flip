@@ -179,12 +179,14 @@ struct ReceiptView: View {
     @Environment(\.locale) private var locale
     @Environment(\.timeZone) private var timeZone
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
     @State private var printed = false
+    @State private var sharedReceipt: RenderedReceipt?
 
     var body: some View {
         if let receipt = flow.transfer.receipt {
             ScrollView {
-                paper(receipt)
+                paper(receipt, animated: printsIn)
                     .padding(.horizontal, Spacing.medium)
                     .padding(.top, Spacing.small)
                     .padding(.bottom, Spacing.large)
@@ -195,14 +197,8 @@ struct ReceiptView: View {
             .scrollBounceBehavior(.basedOnSize)
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: Spacing.small + 4) {
-                    ShareLink(item: shareText(receipt)) {
-                        Label {
-                            Text(LocalizedStringResource.transfers("receipt.share"))
-                        } icon: {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                    }
-                    .buttonStyle(SecondaryButtonStyle())
+                    shareButton(receipt)
+                        .buttonStyle(SecondaryButtonStyle())
                     Button(LocalizedStringResource.transfers("receipt.done")) { flow.finish() }
                         .buttonStyle(PrimaryButtonStyle())
                 }
@@ -216,14 +212,49 @@ struct ReceiptView: View {
             .onAppear {
                 withAnimation(.spring(duration: 0.7, bounce: 0.2).delay(0.1)) { printed = true }
             }
+            .task { sharedReceipt = renderedReceipt(receipt) }
         }
+    }
+
+    /// Shares the receipt as a picture; until it is drawn (a few milliseconds), as text.
+    @ViewBuilder private func shareButton(_ receipt: TransferReceipt) -> some View {
+        let label = Label {
+            Text(LocalizedStringResource.transfers("receipt.share"))
+        } icon: {
+            Image(systemName: "square.and.arrow.up")
+        }
+        if let sharedReceipt {
+            ShareLink(
+                item: sharedReceipt.picture,
+                preview: SharePreview(
+                    String(localized: LocalizedStringResource.transfers("receipt.title")),
+                    image: sharedReceipt.preview)
+            ) { label }
+        } else {
+            ShareLink(item: shareText(receipt)) { label }
+        }
+    }
+
+    /// The paper on the app's background, always in light colours, drawn as a PNG.
+    private func renderedReceipt(_ receipt: TransferReceipt) -> RenderedReceipt? {
+        let picture = paper(receipt, animated: false)
+            .padding(Spacing.large)
+            .frame(width: 390)
+            .background(Color.background)
+            .environment(\.colorScheme, .light)
+            .environment(\.locale, locale)
+            .environment(\.timeZone, timeZone)
+        let renderer = ImageRenderer(content: picture)
+        renderer.scale = displayScale
+        guard let image = renderer.uiImage, let png = image.pngData() else { return nil }
+        return RenderedReceipt(picture: ReceiptPicture(png: png), preview: Image(uiImage: image))
     }
 
     private var isPrinted: Bool { printed || reduceMotion || !printsIn }
 
-    private func paper(_ receipt: TransferReceipt) -> some View {
+    private func paper(_ receipt: TransferReceipt, animated: Bool) -> some View {
         VStack(spacing: 0) {
-            header(receipt).padding(.vertical, Spacing.large)
+            header(receipt, animated: animated).padding(.vertical, Spacing.large)
             Perforation()
             details(receipt).padding(.vertical, Spacing.large)
             Perforation()
@@ -239,9 +270,9 @@ struct ReceiptView: View {
     }
 
     /// The logo, "Transfer sent", the amount and its status.
-    private func header(_ receipt: TransferReceipt) -> some View {
+    private func header(_ receipt: TransferReceipt, animated: Bool) -> some View {
         VStack(spacing: Spacing.small + 4) {
-            CoinFlipLogo(height: 52, showsWordmark: false, animated: printsIn)
+            CoinFlipLogo(height: 52, showsWordmark: false, animated: animated)
                 .accessibilityHidden(true)
                 .padding(.bottom, Spacing.extraSmall)
             Text(LocalizedStringResource.transfers("receipt.kind"))

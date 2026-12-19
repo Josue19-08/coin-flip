@@ -8,6 +8,8 @@ public struct CoinFlipTextField: View {
     private let isSecure: Bool
     private let showsTitle: Bool
     @Binding private var text: String
+    /// Lets a form move the keyboard from one field to the next, or close it after the last one.
+    private let focus: Binding<Bool>?
     @State private var isRevealed = false
     @FocusState private var isFocused: Bool
 
@@ -16,13 +18,15 @@ public struct CoinFlipTextField: View {
         text: Binding<String>,
         systemImage: String? = nil,
         isSecure: Bool = false,
-        showsTitle: Bool = true
+        showsTitle: Bool = true,
+        focus: Binding<Bool>? = nil
     ) {
         self.title = title
         self._text = text
         self.systemImage = systemImage
         self.isSecure = isSecure
         self.showsTitle = showsTitle
+        self.focus = focus
     }
 
     public var body: some View {
@@ -54,6 +58,10 @@ public struct CoinFlipTextField: View {
             .contentShape(RoundedRectangle(cornerRadius: Radius.field))
             .onTapGesture { isFocused = true }
             .animation(.easeOut(duration: 0.15), value: isFocused)
+        }
+        .onChange(of: isFocused) { _, value in focus?.wrappedValue = value }
+        .onChange(of: focus?.wrappedValue) { _, value in
+            if let value, value != isFocused { isFocused = value }
         }
     }
 

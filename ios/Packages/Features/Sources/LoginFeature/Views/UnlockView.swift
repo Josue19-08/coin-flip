@@ -12,7 +12,7 @@ struct UnlockView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                CoinFlipLogo(height: 28, animated: true)
+                CoinFlipLogo(height: 28, flipsOnce: true)
                 Spacer()
                 LanguageButton()
             }

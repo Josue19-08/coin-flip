@@ -11,10 +11,10 @@ public struct SplashView: View {
 
     public var body: some View {
         // The same logo, at the same size and place, as the system launch screen (a picture of it
-        // on this background), so opening the app reads as one screen whose coin starts to flip.
+        // on this background), so opening the app reads as one screen whose coin flips once.
         ZStack {
             Color.hero
-            CoinFlipLoader(size: 56, foreground: .onHero, showsWordmark: true)
+            CoinFlipLogo(height: 56, foreground: .onHero, flipsOnce: true)
         }
         .ignoresSafeArea()
         .task { await flow.start(minimumDuration: .milliseconds(1400)) }

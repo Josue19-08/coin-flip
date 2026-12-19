@@ -4,12 +4,14 @@ import SwiftUI
 ///
 /// The mark is a template vector, so it takes `foreground` (light on dark screens, dark on light
 /// ones); the coin keeps its own colours. With `animated`, the logo settles in and the coin flips
-/// once, then flips again every few seconds. Reduce Motion turns every movement off.
+/// once, then it rests. With `flipsOnce`, the logo is on screen from the start and only the coin
+/// flips, once. Reduce Motion turns every movement off.
 public struct CoinFlipLogo: View {
     private let height: CGFloat
     private let foreground: Color
     private let showsWordmark: Bool
     private let animated: Bool
+    private let flipsOnce: Bool
     /// Set by `CoinFlipLoader`, which drives the coin itself.
     private let externalTurns: Double?
 
@@ -24,18 +26,21 @@ public struct CoinFlipLogo: View {
     }
 
     private static let markAspectRatio: CGFloat = 549 / 564
-    private static let idleFlipInterval: Duration = .seconds(4)
+    /// Lets the screen show the resting logo for a moment before the coin turns.
+    private static let flipDelay: Duration = .milliseconds(250)
 
     public init(
         height: CGFloat = 30,
         foreground: Color = .ink,
         showsWordmark: Bool = true,
-        animated: Bool = false
+        animated: Bool = false,
+        flipsOnce: Bool = false
     ) {
         self.height = height
         self.foreground = foreground
         self.showsWordmark = showsWordmark
         self.animated = animated
+        self.flipsOnce = flipsOnce
         externalTurns = nil
     }
 
@@ -45,6 +50,7 @@ public struct CoinFlipLogo: View {
         self.foreground = foreground
         self.showsWordmark = showsWordmark
         animated = false
+        flipsOnce = false
         externalTurns = coinTurns
     }
 
@@ -62,7 +68,7 @@ public struct CoinFlipLogo: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "Coin Flip"))
         .accessibilityAddTraits(.isHeader)
-        .task(id: animated) { await runAnimation() }
+        .task(id: animated || flipsOnce) { await runAnimation() }
     }
 
     private var mark: some View {
@@ -92,17 +98,20 @@ public struct CoinFlipLogo: View {
     private var isMoving: Bool { animated && !reduceMotion }
 
     private func runAnimation() async {
+        if flipsOnce {
+            settled = true
+            guard !reduceMotion else { return }
+            try? await Task.sleep(for: Self.flipDelay)
+            guard !Task.isCancelled else { return }
+            withAnimation(.spring(duration: 1.0, bounce: 0.25)) { coinTurns += 1 }
+            return
+        }
         guard isMoving else {
             settled = true
             return
         }
         withAnimation(.easeOut(duration: 0.45)) { settled = true }
         withAnimation(.spring(duration: 1.0, bounce: 0.25).delay(0.15)) { coinTurns += 1 }
-        while !Task.isCancelled {
-            try? await Task.sleep(for: Self.idleFlipInterval)
-            guard !Task.isCancelled else { return }
-            withAnimation(.spring(duration: 0.9, bounce: 0.2)) { coinTurns += 1 }
-        }
     }
 }
 

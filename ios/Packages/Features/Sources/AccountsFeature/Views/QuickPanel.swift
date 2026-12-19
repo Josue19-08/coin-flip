@@ -179,6 +179,8 @@ struct QuickPanel: View {
     @Environment(ExchangeRateModel.self) private var rates: ExchangeRateModel?
     @Environment(\.locale) private var locale
     @State private var fromDollars = true
+    @State private var amountText = "1"
+    @FocusState private var amountFocused: Bool
 
     var body: some View {
         ScrollView {
@@ -266,7 +268,7 @@ struct QuickPanel: View {
     private func price(_ title: LocalizedStringResource, _ value: Decimal) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.text(14)).opacity(0.8)
-            Text(verbatim: number(value, digits: 2))
+            Text(verbatim: "\(CurrencyConverter.colon.symbol)\(number(value, digits: 2))")
                 .font(.display(28, relativeTo: .title))
                 .monospacedDigit()
                 .minimumScaleFactor(0.7)
@@ -274,38 +276,70 @@ struct QuickPanel: View {
         }
     }
 
-    /// $100 at the buy rate, or 100,000 local at the sell rate; the button swaps them.
+    /// Type an amount (one dollar by default) and see it in the other currency. It only shows the
+    /// figure: nothing is exchanged. The button swaps which currency is typed.
     private func converter(_ rate: ExchangeRate) -> some View {
-        let localName = String(localized: LocalizedStringResource.accounts("quick.local-currency"))
-        let dollars = Decimal(100)
-        let local = Decimal(100_000)
-        let usd: (Decimal) -> String = { "\($0.formatted(.currency(code: "USD").locale(locale))) USD" }
-        let lines =
-            fromDollars
-            ? (usd(dollars), "≈ \(number(rate.local(fromUSD: dollars), digits: 2)) \(localName)")
-            : ("\(number(local, digits: 2)) \(localName)", "≈ \(usd(rate.usd(fromLocal: local)))")
-        return HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: lines.0).font(.text(18, weight: .bold)).foregroundStyle(Color.ink)
-                Text(verbatim: lines.1).font(.text(14)).foregroundStyle(Color.muted)
+        let source = fromDollars ? CurrencyConverter.dollar : CurrencyConverter.colon
+        let target = fromDollars ? CurrencyConverter.colon : CurrencyConverter.dollar
+        let result = CurrencyConverter.convert(amountText, fromDollars: fromDollars, rate: rate, locale: locale)
+        return HStack(spacing: Spacing.medium) {
+            VStack(alignment: .leading, spacing: Spacing.extraSmall) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(verbatim: source.symbol)
+                        .font(.text(22, weight: .bold))
+                        .foregroundStyle(Color.ink)
+                    TextField(text: $amountText, prompt: Text(verbatim: "1")) {
+                        Text(LocalizedStringResource.accounts("quick.converter.amount \(source.code)"))
+                    }
+                    .font(.text(22, weight: .bold))
+                    .foregroundStyle(Color.ink)
+                    .keyboardType(.decimalPad)
+                    .focused($amountFocused)
+                    .fixedSize()
+                    .onChange(of: amountText) { _, text in
+                        if text.count > 12 { amountText = String(text.prefix(12)) }
+                    }
+                    Text(verbatim: source.code)
+                        .font(.text(15, weight: .semibold))
+                        .foregroundStyle(Color.muted)
+                }
+                Text(verbatim: "≈ \(target.symbol)\(result.map { number($0, digits: 2) } ?? "—") \(target.code)")
+                    .font(.text(15))
+                    .foregroundStyle(Color.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: result)
             }
             .monospacedDigit()
-            .accessibilityElement(children: .combine)
-            Spacer()
-            Button {
-                fromDollars.toggle()
-            } label: {
-                Image(systemName: "arrow.up.arrow.down")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(Color.ink)
-                    .frame(width: 48, height: 48)
-                    .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.field))
-                    .overlay(RoundedRectangle(cornerRadius: Radius.field).strokeBorder(Color.line))
-            }
-            .accessibilityLabel(Text(LocalizedStringResource.accounts("quick.converter.swap")))
+            Spacer(minLength: 0)
+            swapButton
         }
         .padding(18)
         .background(Color.soft, in: RoundedRectangle(cornerRadius: Radius.card))
+        .contentShape(Rectangle())
+        .onTapGesture { amountFocused = true }
+    }
+
+    /// Swaps the typed currency, or closes the keyboard while the amount is being typed.
+    private var swapButton: some View {
+        Button {
+            if amountFocused {
+                amountFocused = false
+            } else {
+                withAnimation(.snappy) { fromDollars.toggle() }
+                amountText = "1"
+            }
+        } label: {
+            Image(systemName: amountFocused ? "checkmark" : "arrow.up.arrow.down")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Color.ink)
+                .frame(width: 48, height: 48)
+                .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.field))
+                .overlay(RoundedRectangle(cornerRadius: Radius.field).strokeBorder(Color.line))
+        }
+        .accessibilityLabel(
+            Text(LocalizedStringResource.accounts(amountFocused ? "quick.converter.done" : "quick.converter.swap")))
     }
 
     private var shortcuts: some View {

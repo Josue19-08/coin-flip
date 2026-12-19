@@ -24,7 +24,7 @@ public struct CoinFlipLogo: View {
     }
 
     private static let markAspectRatio: CGFloat = 549 / 564
-    private static let idleFlipInterval: Duration = .seconds(6)
+    private static let idleFlipInterval: Duration = .seconds(4)
 
     public init(
         height: CGFloat = 30,

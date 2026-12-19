@@ -59,7 +59,7 @@ extension TransferView {
                 .foregroundStyle(isOn ? (colorScheme == .dark ? Color.background : Color.accent) : Color.ink)
                 // The circle keeps its size, so its content stops growing before it overflows.
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                .frame(width: 56, height: 56)
+                .frame(width: 52, height: 52)
                 .background {
                     if isOn {
                         Circle().fill(Color.ink)
@@ -73,9 +73,10 @@ extension TransferView {
                     .font(.text(13, weight: isOn ? .semibold : .regular))
                     .foregroundStyle(isOn ? Color.ink : Color.muted)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
-            .frame(width: 66)
+            .frame(width: 72)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -179,19 +180,19 @@ extension TransferView {
                 .foregroundStyle(Color.muted)
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(verbatim: currencySymbol)
-                    .font(.display(44, relativeTo: .largeTitle))
+                    .font(.display(40, relativeTo: .largeTitle))
                     .foregroundStyle(model.amountText.isEmpty ? Color.muted : Color.ink)
                 // The field takes the width of what is typed (a hidden copy sizes it), so the
                 // amount stays centred and never shrinks to the placeholder's width.
                 Text(verbatim: model.amountText.isEmpty ? "0" : model.amountText)
-                    .font(.display(44, relativeTo: .largeTitle))
+                    .font(.display(40, relativeTo: .largeTitle))
                     .monospacedDigit()
                     .hidden()
                     .overlay {
                         TextField(text: $model.amountText) {
                             Text(verbatim: "0")
                         }
-                        .font(.display(44, relativeTo: .largeTitle))
+                        .font(.display(40, relativeTo: .largeTitle))
                         .keyboardType(.decimalPad)
                         .focused($amountFocused)
                         .monospacedDigit()
@@ -207,9 +208,9 @@ extension TransferView {
                     .font(.text(14))
                     .foregroundStyle(Color.muted)
             }
-            quickAmounts.padding(.top, Spacing.small)
+            quickAmounts.padding(.top, 4)
         }
-        .padding(.vertical, Spacing.large)
+        .padding(.vertical, Spacing.medium)
         .padding(.horizontal, Spacing.medium)
         .background(FilledBorder(RoundedRectangle(cornerRadius: 28, style: .continuous), fill: Color.surface))
     }
@@ -226,8 +227,8 @@ extension TransferView {
                     Text(money(amount, model.fromAccount?.currency ?? "USD", whole: true))
                         .font(.text(16, weight: .semibold))
                         .foregroundStyle(isOn ? Color.background : Color.ink)
-                        .padding(.vertical, 8)
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .padding(.vertical, 4)
+                        .frame(maxWidth: .infinity, minHeight: 38)
                         .background {
                             if isOn {
                                 Capsule().fill(Color.ink)
@@ -259,7 +260,7 @@ extension TransferView {
             .submitLabel(.done)
             .onSubmit { noteFocused = false }
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, 14)
     }
 
     var scheduleRow: some View {

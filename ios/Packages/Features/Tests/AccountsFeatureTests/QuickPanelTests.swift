@@ -7,7 +7,7 @@ import Testing
 @MainActor
 struct QuickPanelTests {
     @Test func history_opensTheFirstAccount_onceLoaded() async {
-        let flow = AccountsFlow(repository: FakeAccounts(.success([.everyday]))) {}
+        let flow = AccountsFlow(repository: FakeAccounts(.success([.everyday])), masker: FakeMasker()) {}
         flow.showHistory()
         #expect(flow.path.isEmpty)
 

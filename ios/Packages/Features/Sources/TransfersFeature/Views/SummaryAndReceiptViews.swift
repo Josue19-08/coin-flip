@@ -75,7 +75,7 @@ struct TransferSummaryView: View {
                 .font(.text(17, weight: .semibold))
                 .foregroundStyle(Color.ink)
             if let number {
-                Text(verbatim: "•••• \(number.suffix(4))")
+                Text(verbatim: flow.masker.maskedAccountNumber(number))
                     .font(.text(15))
                     .monospacedDigit()
                     .foregroundStyle(Color.muted)
@@ -295,10 +295,12 @@ struct ReceiptView: View {
     /// Who received it, where it came from, the note and when.
     private func details(_ receipt: TransferReceipt) -> some View {
         VStack(spacing: Spacing.medium) {
-            TicketRow(.transfers("receipt.to"), receipt.toName, detail: "•••• \(receipt.toAccountNumber.suffix(4))")
+            TicketRow(
+                .transfers("receipt.to"), receipt.toName,
+                detail: flow.masker.maskedAccountNumber(receipt.toAccountNumber))
             TicketRow(
                 .transfers("receipt.from"), flow.transfer.fromAccount?.name ?? "",
-                detail: flow.transfer.fromAccount.map { "•••• \($0.number.suffix(4))" })
+                detail: flow.transfer.fromAccount.map { flow.masker.maskedAccountNumber($0.number) })
             if let note = flow.transfer.request?.note {
                 TicketRow(.transfers("transfer.note"), note)
             }

@@ -144,7 +144,7 @@ struct TransactionsViewModelTests {
 @MainActor
 struct AccountsFlowTests {
     @Test func selectingAnAccount_pushesItsTransactions() {
-        let flow = AccountsFlow(repository: FakeTransactions()) {}
+        let flow = AccountsFlow(repository: FakeTransactions(), masker: FakeMasker()) {}
 
         flow.showTransactions(of: .everyday)
 

@@ -28,7 +28,7 @@ private final class FakeStepUp: StepUpConfirming {
 struct CardsModelTests {
     private func loaded(_ stepUp: StepUpResult = .confirmed) async -> (CardsModel, FakeCards) {
         let repository = FakeCards()
-        let model = CardsModel(cards: repository, stepUp: FakeStepUp(stepUp))
+        let model = CardsModel(cards: repository, masker: FakeMasker(), stepUp: FakeStepUp(stepUp))
         await model.load()
         return (model, repository)
     }

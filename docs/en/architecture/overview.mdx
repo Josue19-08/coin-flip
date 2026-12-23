@@ -36,7 +36,7 @@ flowchart TD
 | **Networking** | HTTP client, sign-in and tokens, certificate pinning | [005](/en/architecture/adr/005-certificate-pinning) |
 | **AppSecurity** | `TokenStore` (Keychain), biometrics, jailbreak checks | [004](/en/architecture/adr/004-session-storage) |
 | **DesignSystem** | Color, font and spacing tokens, base components (buttons, field, card), common strings | [visual design](/en/standards/visual-design) |
-| **LegacyMasking** | Objective-C masking class | [006](/en/architecture/adr/006-objc-swift-coexistence) |
+| **LegacyMasking** | Objective-C masking class and `AccountMasking`, the Swift adapter behind `AccountMasker` | [006](/en/architecture/adr/006-objc-swift-coexistence) |
 | **Backend** | NestJS mock, token sign-in, OpenAPI | [008](/en/architecture/adr/008-backend-mock), [contract](/en/standards/api-contract) |
 
 Delivery pipeline: [007](/en/architecture/adr/007-distribution-pipeline).

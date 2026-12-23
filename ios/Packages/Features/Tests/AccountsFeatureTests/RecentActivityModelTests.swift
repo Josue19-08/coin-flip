@@ -46,7 +46,7 @@ struct RecentActivityModelTests {
     }
 
     @Test func theFlow_hasItsOwnRecentActivity() {
-        let flow = AccountsFlow(repository: FakeAccounts(.success([.everyday]))) {}
+        let flow = AccountsFlow(repository: FakeAccounts(.success([.everyday])), masker: FakeMasker()) {}
 
         #expect(flow.recent.items.isEmpty)
         #expect(!flow.recent.hasLoaded)

@@ -21,12 +21,14 @@ public final class TransfersFlow {
     public let beneficiaries: BeneficiariesModel
     public let scheduled: ScheduledTransfersModel
     let flags: any FeatureFlags
+    let masker: any AccountMasker
 
     public init(
         accounts: any AccountsRepository,
         transfers: any TransfersRepository,
         stepUp: any StepUpConfirming,
         flags: any FeatureFlags,
+        masker: any AccountMasker,
         onSessionExpired: @escaping @MainActor () async -> Void
     ) {
         let transfer = TransferModel(
@@ -36,6 +38,7 @@ public final class TransfersFlow {
         beneficiaries = BeneficiariesModel(transfers: transfers, stepUp: stepUp) { await transfer.load() }
         scheduled = ScheduledTransfersModel(transfers: transfers)
         self.flags = flags
+        self.masker = masker
     }
 
     /// "Continue" on the form: the summary, if the form is valid.

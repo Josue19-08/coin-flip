@@ -22,6 +22,7 @@ struct TransfersSnapshotTests {
     private func filledFlow() async -> TransfersFlow {
         let flow = TransfersFlow(
             accounts: FakeAccounts(), transfers: FakeTransfers(), stepUp: FakeStepUp(), flags: FakeFlags(),
+            masker: FakeMasker(),
             onSessionExpired: {}
         )
         await flow.transfer.load()

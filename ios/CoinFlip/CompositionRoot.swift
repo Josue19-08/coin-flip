@@ -1,3 +1,4 @@
+import AccountMasking
 import AccountsFeature
 import AppSecurity
 import CardsFeature
@@ -35,6 +36,8 @@ struct CompositionRoot {
     let rates: ExchangeRateModel
     /// Language and the quick panel side: what Settings changes and the app remembers.
     let preferences = AppPreferences()
+    /// Hides account numbers with the Objective-C class behind the protocol (ADR-006).
+    private let masker: any AccountMasker = LegacyAccountMasker()
     private let accounts: any AccountsRepository
     private let transfers: any TransfersRepository
     private let cards: any CardsRepository
@@ -74,20 +77,20 @@ struct CompositionRoot {
     /// A fresh Accounts tab for each signed-in session, so nothing loaded outlives it.
     func makeAccountsFlow() -> AccountsFlow {
         let flow = sessionFlow
-        return AccountsFlow(repository: accounts) { await flow.sessionDidExpire() }
+        return AccountsFlow(repository: accounts, masker: masker) { await flow.sessionDidExpire() }
     }
 
     /// A fresh cards section for each signed-in session.
     func makeCardsModel() -> CardsModel {
         let flow = sessionFlow
-        return CardsModel(cards: cards, stepUp: stepUp) { await flow.sessionDidExpire() }
+        return CardsModel(cards: cards, masker: masker, stepUp: stepUp) { await flow.sessionDidExpire() }
     }
 
     /// A fresh Transfer tab for each signed-in session.
     func makeTransfersFlow() -> TransfersFlow {
         let flow = sessionFlow
         return TransfersFlow(
-            accounts: accounts, transfers: transfers, stepUp: stepUp, flags: flags,
+            accounts: accounts, transfers: transfers, stepUp: stepUp, flags: flags, masker: masker,
             onSessionExpired: { await flow.sessionDidExpire() }
         )
     }

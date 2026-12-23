@@ -96,7 +96,7 @@ public struct CardsView: View {
             VStack(alignment: .leading, spacing: Spacing.medium) {
                 TabView(selection: Binding(get: { current.id }, set: { selectedID = $0 })) {
                     ForEach(cards) { card in
-                        CardArt(card: card)
+                        CardArt(card: card, maskedNumber: model.masker.maskedCardNumber(card.last4))
                             .padding(.horizontal, Spacing.medium)
                             .tag(card.id)
                     }
@@ -124,6 +124,7 @@ public struct CardsView: View {
 /// The card: dark, with the logo's coin and the masked number. Blocked cards show a lock.
 struct CardArt: View {
     let card: Card
+    let maskedNumber: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
@@ -135,7 +136,7 @@ struct CardArt: View {
             }
             Spacer()
             HStack {
-                Text(verbatim: "•••• •••• •••• \(card.last4)")
+                Text(verbatim: maskedNumber)
                     .font(.display(20, relativeTo: .title3))
                     .monospacedDigit()
                 Spacer()

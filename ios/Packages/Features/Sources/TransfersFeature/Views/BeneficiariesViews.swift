@@ -64,7 +64,7 @@ struct BeneficiariesView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: beneficiary.name).font(.text(15, weight: .semibold))
-                Text(verbatim: "•••• \(beneficiary.accountNumber.suffix(4))")
+                Text(verbatim: flow.masker.maskedAccountNumber(beneficiary.accountNumber))
                     .font(.text(13))
                     .foregroundStyle(Color.muted)
             }

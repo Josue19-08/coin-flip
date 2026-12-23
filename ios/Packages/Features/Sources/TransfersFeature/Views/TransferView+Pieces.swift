@@ -150,7 +150,7 @@ extension TransferView {
                     Text(verbatim: account.name).tag(Optional(TransferDestination.ownAccount(id: account.id)))
                 }
                 ForEach(model.beneficiaries) { beneficiary in
-                    Text(verbatim: "\(beneficiary.name) •••• \(beneficiary.accountNumber.suffix(4))")
+                    Text(verbatim: "\(beneficiary.name) \(flow.masker.maskedAccountNumber(beneficiary.accountNumber))")
                         .tag(Optional(TransferDestination.beneficiary(id: beneficiary.id)))
                 }
             } label: {
@@ -162,9 +162,9 @@ extension TransferView {
     var destinationDetail: String? {
         switch model.destination {
         case .beneficiary(let id):
-            model.beneficiaries.first { $0.id == id }.map { "•••• \($0.accountNumber.suffix(4))" }
+            model.beneficiaries.first { $0.id == id }.map { flow.masker.maskedAccountNumber($0.accountNumber) }
         case .ownAccount(let id):
-            model.accounts.first { $0.id == id }.map { "•••• \($0.number.suffix(4))" }
+            model.accounts.first { $0.id == id }.map { flow.masker.maskedAccountNumber($0.number) }
         case nil:
             nil
         }

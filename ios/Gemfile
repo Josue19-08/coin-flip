@@ -1,0 +1,4 @@
+source "https://rubygems.org"
+
+# Build tool only (ADR-007): never linked into the app.
+gem "fastlane", "~> 2.228"

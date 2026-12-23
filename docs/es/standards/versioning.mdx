@@ -9,3 +9,22 @@ description: "Versionado semántico guiado por commits convencionales."
 - La versión sale de los commits: `fix` → parche, `feat` → menor, `!` / `BREAKING CHANGE` → mayor.
 - Las **notas de versión** se generan de los mensajes de los commits, agrupados por tipo.
 - Las versiones son tags de Git `vX.Y.Z` sobre `main`. El número de build de iOS sube solo en cada subida.
+
+## Sacar una versión
+
+Corre a mano el workflow **Release** sobre `main` (Actions › Release › Run workflow). Hace esto:
+
+1. Calcula la versión con los commits desde el último tag (`scripts/next_version.py`). Si no hay `feat`, `fix` ni `perf`, se detiene: no hay nada que publicar.
+2. Crea el tag `vX.Y.Z` y un release de GitHub con las notas, agrupadas en **New**, **Fixed** y **Faster**.
+3. Llama al workflow **TestFlight**, que prueba, archiva y sube ese tag con fastlane ([ADR-007](/es/architecture/adr/007-distribution-pipeline)). El número de build es el número de la ejecución.
+
+Para ver el resultado antes de publicar: `scripts/next_version.py` y `scripts/next_version.py --notes`.
+
+TestFlight necesita la app creada en App Store Connect y cuatro secretos del repositorio. Sin ellos, el workflow se detiene en el primer paso y dice cuál falta.
+
+| Secreto | Qué es |
+|---------|--------|
+| `ASC_KEY_ID` | Id de la llave de la API de App Store Connect (rol **Admin**, necesario para firmar en la nube) |
+| `ASC_ISSUER_ID` | Id del emisor, aparece encima de la lista de llaves |
+| `ASC_KEY_CONTENT` | El archivo `.p8` en base64: `base64 -i AuthKey_XXXX.p8` |
+| `DEVELOPMENT_TEAM` | Id del equipo de Apple Developer |

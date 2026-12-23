@@ -23,6 +23,8 @@ public struct LoggedOutView: View {
                         HelpView()
                     case .openAccount:
                         OpenAccountView()
+                    case .atms:
+                        ATMsView()
                     case .pin:
                         if let model = flow.pinUnlock {
                             PinEntryView(flow: flow, model: model)

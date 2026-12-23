@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Font files bundled with the module (PostScript names).
 public enum FontFile: String, CaseIterable, Sendable {
@@ -44,5 +45,18 @@ extension Font {
         relativeTo style: Font.TextStyle = .body
     ) -> Font {
         .custom(weight.file.rawValue, size: size, relativeTo: style)
+    }
+}
+
+extension UIFont {
+    /// Onest for UIKit views. It grows with Dynamic Type when the label adjusts for it
+    /// (`adjustsFontForContentSizeCategory`).
+    public static func text(
+        _ size: CGFloat,
+        weight: TextWeight = .regular,
+        relativeTo style: UIFont.TextStyle = .body
+    ) -> UIFont {
+        let base = UIFont(name: weight.file.rawValue, size: size) ?? .systemFont(ofSize: size)
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
     }
 }

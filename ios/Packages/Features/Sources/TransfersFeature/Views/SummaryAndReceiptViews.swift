@@ -30,12 +30,24 @@ struct TransferSummaryView: View {
                 }
             }
             .padding(Spacing.medium)
+            // With the largest text the card would cover who gets the money and how much.
+            if dynamicTypeSize.isAccessibilitySize { faceIDCard }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom) { faceIDCard }
+        .safeAreaInset(edge: .bottom) {
+            if !dynamicTypeSize.isAccessibilitySize { faceIDCard }
+        }
         .background(Color.background.ignoresSafeArea())
         .navigationTitle(Text(LocalizedStringResource.transfers("summary.title")))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(LocalizedStringResource.transfers("summary.title"))
+                    .font(.text(17, weight: .semibold))
+                    .foregroundStyle(Color.ink)
+                    .accessibilityAddTraits(.isHeader)
+            }
+        }
         .toolbar(flow.showsProcessing ? .hidden : .automatic, for: .navigationBar, .tabBar)
     }
 

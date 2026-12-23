@@ -168,6 +168,18 @@ struct BeneficiariesModelTests {
 }
 
 @MainActor
+struct BeneficiarySearchTests {
+    private let list = [
+        Beneficiary.sam, Beneficiary(id: "ben-2", name: "Lucía Campos", accountNumber: "CF000000007745"),
+    ]
+
+    @Test(arguments: [("lucia", ["ben-2"]), ("0003", ["ben-1"]), (" ", ["ben-1", "ben-2"]), ("zzz", [])])
+    func search_looksInNamesAndNumbers(query: String, expected: [String]) {
+        #expect(BeneficiariesModel.matching(query, in: list).map(\.id) == expected)
+    }
+}
+
+@MainActor
 struct TransfersFlowTests {
     @Test func aValidForm_opensTheSummary_andDoneGoesBackToAnEmptyForm() async {
         let flow = TransfersFlow(

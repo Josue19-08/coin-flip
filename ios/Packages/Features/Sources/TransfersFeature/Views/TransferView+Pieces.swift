@@ -73,10 +73,10 @@ extension TransferView {
                     .font(.text(13, weight: isOn ? .semibold : .regular))
                     .foregroundStyle(isOn ? Color.ink : Color.muted)
                     .multilineTextAlignment(.center)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                     .minimumScaleFactor(0.75)
             }
-            .frame(width: 72)
+            .frame(width: dynamicTypeSize.isAccessibilitySize ? 132 : 72)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -187,6 +187,8 @@ extension TransferView {
                 Text(verbatim: model.amountText.isEmpty ? "0" : model.amountText)
                     .font(.display(40, relativeTo: .largeTitle))
                     .monospacedDigit()
+                    // Room for the cursor: without it the field shrinks its text to fit.
+                    .padding(.trailing, 6)
                     .hidden()
                     .overlay {
                         TextField(text: $model.amountText) {

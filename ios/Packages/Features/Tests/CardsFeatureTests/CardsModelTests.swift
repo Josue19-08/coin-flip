@@ -4,7 +4,7 @@ import Testing
 
 @testable import CardsFeature
 
-private actor FakeCards: CardsRepository {
+actor FakeCards: CardsRepository {
     private var list = [Card(id: "c1", accountID: "a1", last4: "1234", blocked: false)]
     private(set) var changes: [Bool] = []
 
@@ -18,7 +18,7 @@ private actor FakeCards: CardsRepository {
 }
 
 @MainActor
-private final class FakeStepUp: StepUpConfirming {
+final class FakeStepUp: StepUpConfirming {
     var result: StepUpResult
     init(_ result: StepUpResult) { self.result = result }
     func confirm(reason: String) async -> StepUpResult { result }

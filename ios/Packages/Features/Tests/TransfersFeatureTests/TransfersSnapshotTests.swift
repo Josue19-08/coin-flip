@@ -36,6 +36,7 @@ struct TransfersSnapshotTests {
         _ view: some View,
         dark: Bool = false,
         largeText: Bool = false,
+        inStack: Bool = true,
         named name: String,
         fileID: StaticString = #fileID,
         file: StaticString = #filePath,
@@ -43,7 +44,7 @@ struct TransfersSnapshotTests {
         line: UInt = #line,
         column: UInt = #column
     ) {
-        let screen = NavigationStack { view }
+        let screen = Group { if inStack { NavigationStack { view } } else { view } }
             .environment(\.locale, Self.locale)
             .environment(\.timeZone, TimeZone(identifier: "UTC") ?? .gmt)
             .environment(\.dynamicTypeSize, largeText ? .accessibility3 : .large)
@@ -81,5 +82,17 @@ struct TransfersSnapshotTests {
         await flow.transfer.confirm(reason: "Send")
         assertScreen(ReceiptView(flow: flow, printsIn: false), named: "light")
         assertScreen(ReceiptView(flow: flow, printsIn: false), dark: true, named: "dark")
+        assertScreen(ReceiptView(flow: flow, printsIn: false), largeText: true, named: "large-text")
+    }
+
+    @Test func beneficiaries() async {
+        let flow = await filledFlow()
+        await flow.beneficiaries.load()
+        assertScreen(BeneficiariesView(flow: flow), named: "light")
+        assertScreen(BeneficiariesView(flow: flow), largeText: true, named: "large-text")
+        // The sheet brings its own navigation stack.
+        assertScreen(NewBeneficiarySheet(model: flow.beneficiaries) {}, inStack: false, named: "new")
+        assertScreen(
+            NewBeneficiarySheet(model: flow.beneficiaries) {}, largeText: true, inStack: false, named: "new-large-text")
     }
 }

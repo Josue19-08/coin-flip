@@ -72,6 +72,9 @@ public struct CardsView: View {
                 Text(LocalizedStringResource.cards("cards.block-switch"))
                     .font(.text(17))
                     .foregroundStyle(Color.ink)
+                    // Shrinks a little before a long word breaks in two.
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
             }
             .tint(Color.hero)
             .disabled(model.changingCardID == current.id)
@@ -135,11 +138,13 @@ struct CardArt: View {
                     .font(.text(13, weight: .semibold))
             }
             Spacer()
+            // Above the coin: white digits on lime cannot be read.
+            Text(verbatim: maskedNumber)
+                .font(.display(20, relativeTo: .title3))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
             HStack {
-                Text(verbatim: maskedNumber)
-                    .font(.display(20, relativeTo: .title3))
-                    .monospacedDigit()
-                Spacer()
                 if card.blocked {
                     Label {
                         Text(LocalizedStringResource.cards("cards.blocked"))
@@ -152,8 +157,11 @@ struct CardArt: View {
                     .background(Color.danger, in: Capsule())
                 }
             }
+            .frame(height: 40)
         }
         .foregroundStyle(Color.onHero)
+        // The card keeps its shape, so its texts stop growing before they collide.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(20)
         .frame(height: 200)
         .frame(maxWidth: .infinity)

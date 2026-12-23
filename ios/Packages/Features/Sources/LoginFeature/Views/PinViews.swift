@@ -28,6 +28,8 @@ struct PinLayout<Footer: View>: View {
                     .font(.text(14))
                     .foregroundStyle(Color.muted)
             }
+            // The keypad cannot shrink, so with large text these lines do before they are cut.
+            .minimumScaleFactor(0.5)
             .multilineTextAlignment(.center)
             .padding(.top, Spacing.large)
             PinDots(count: input.count, length: input.length, isError: error != nil)

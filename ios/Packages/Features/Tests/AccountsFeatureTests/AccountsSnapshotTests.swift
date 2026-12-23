@@ -131,6 +131,7 @@ struct AccountsSnapshotTests {
     @Test func transactionsLoaded() async {
         assertScreen(await transactionsScreen(Self.history), named: "light")
         assertScreen(await transactionsScreen(Self.history), dark: true, named: "dark")
+        assertScreen(await transactionsScreen(Self.history), largeText: true, named: "large-text")
     }
 
     @Test func transactionsEmpty() async {

@@ -125,10 +125,18 @@ struct LoginView: View {
                 field = nil
                 Task { await model.submit() }
             }
-            HStack {
-                Button(LocalizedStringResource.login("login.forgot-username")) {}
-                Spacer()
-                Button(LocalizedStringResource.login("login.forgot-password")) {}
+            // Side by side while they fit; one under the other with large text.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    forgotButton("login.forgot-username")
+                    Spacer()
+                    forgotButton("login.forgot-password")
+                }
+                VStack(alignment: .leading, spacing: Spacing.small) {
+                    forgotButton("login.forgot-username")
+                    forgotButton("login.forgot-password")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .font(.text(14, weight: .semibold))
             .foregroundStyle(Color.ink)
@@ -150,6 +158,12 @@ struct LoginView: View {
         }
     }
 
+    private func forgotButton(_ key: String.LocalizationValue) -> some View {
+        Button(LocalizedStringResource.login(key)) {}
+            .fixedSize()
+            .frame(minHeight: TouchTarget.minimum)
+    }
+
     private var submitButton: some View {
         Button {
             Task { await model.submit() }
@@ -158,8 +172,19 @@ struct LoginView: View {
                 if model.isSubmitting {
                     CoinFlipLoader(size: 24, foreground: .onAction)
                 } else {
-                    Text(LocalizedStringResource.login("login.submit"))
-                        .font(.text(17, weight: .bold))
+                    HStack {
+                        Text(LocalizedStringResource.login("login.submit"))
+                            .font(.text(17, weight: .bold))
+                        Spacer(minLength: Spacing.small)
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Color.onAccent)
+                            .frame(width: 42, height: 42)
+                            .background(Color.accent, in: RoundedRectangle(cornerRadius: 12))
+                            .accessibilityHidden(true)
+                    }
+                    .padding(.leading, 20)
+                    .padding(.trailing, 6)
                 }
             }
             .foregroundStyle(Color.onAction)

@@ -10,6 +10,7 @@ import SwiftUI
 struct TransactionsView: View {
     @Bindable var model: TransactionsViewModel
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         List {
@@ -44,7 +45,11 @@ struct TransactionsView: View {
             }
         }
         .navigationTitle(Text(LocalizedStringResource.accounts("transactions.title")))
-        .searchable(text: $model.searchText, prompt: Text(LocalizedStringResource.accounts("transactions.search")))
+        // Under the title, as the mockup; by default iOS 26 moves it to the bottom of the screen.
+        .searchable(
+            text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always),
+            prompt: Text(LocalizedStringResource.accounts("transactions.search"))
+        )
         .task {
             if model.paginator.items.isEmpty, model.paginator.hasMore { await model.loadMore() }
         }
@@ -117,6 +122,10 @@ struct TransactionsView: View {
     }
 
     @ViewBuilder private func row(_ transaction: Core.Transaction) -> some View {
+        // With the largest text sizes the amount goes under the name instead of breaking in two.
+        let texts =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
         HStack(spacing: 12) {
             Image(systemName: transaction.kind == .credit ? "arrow.down.left" : "arrow.up.right")
                 .font(.system(size: 16, weight: .semibold))
@@ -127,20 +136,24 @@ struct TransactionsView: View {
                     in: RoundedRectangle(cornerRadius: 12)
                 )
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: transaction.description)
-                    .font(.text(15, weight: .semibold))
+            texts {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: transaction.description)
+                        .font(.text(15, weight: .semibold))
+                        .foregroundStyle(Color.ink)
+                    Text(kindTitle(transaction.kind))
+                        .font(.text(13))
+                        .foregroundStyle(Color.muted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(signed(transaction.signedAmount))
+                    .font(.text(15, weight: .bold))
                     .foregroundStyle(Color.ink)
-                Text(kindTitle(transaction.kind))
-                    .font(.text(13))
-                    .foregroundStyle(Color.muted)
+                    .monospacedDigit()
+                    .lineLimit(1)
             }
-            Spacer()
-            Text(signed(transaction.signedAmount))
-                .font(.text(15, weight: .bold))
-                .foregroundStyle(Color.ink)
-                .monospacedDigit()
         }
+        .listRowBackground(Color.surface)
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
     }

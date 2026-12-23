@@ -172,6 +172,7 @@ struct TransfersFlowTests {
     @Test func aValidForm_opensTheSummary_andDoneGoesBackToAnEmptyForm() async {
         let flow = TransfersFlow(
             accounts: FakeAccounts(), transfers: FakeTransfers(), stepUp: FakeStepUp(), flags: FakeFlags(),
+            masker: FakeMasker(),
             onSessionExpired: {}
         )
         await flow.transfer.load()
@@ -193,6 +194,7 @@ struct TransfersFlowTests {
     @Test func sending_showsTheReceiptAndThenHidesTheSendingScreen() async {
         let flow = TransfersFlow(
             accounts: FakeAccounts(), transfers: FakeTransfers(), stepUp: FakeStepUp(), flags: FakeFlags(),
+            masker: FakeMasker(),
             onSessionExpired: {}
         )
         await flow.transfer.load()
@@ -209,7 +211,8 @@ struct TransfersFlowTests {
     @Test func aCancelledFaceID_staysOnTheSummary() async {
         let flow = TransfersFlow(
             accounts: FakeAccounts(), transfers: FakeTransfers(), stepUp: FakeStepUp(.cancelled),
-            flags: FakeFlags(), onSessionExpired: {}
+            flags: FakeFlags(),
+            masker: FakeMasker(), onSessionExpired: {}
         )
         await flow.transfer.load()
         flow.transfer.destination = .beneficiary(id: "ben-1")

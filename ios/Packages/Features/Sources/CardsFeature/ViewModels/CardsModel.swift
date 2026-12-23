@@ -12,16 +12,19 @@ public final class CardsModel {
     public private(set) var changingCardID: String?
     public private(set) var changeError: FeedbackMessage?
 
+    let masker: any AccountMasker
     private let cards: any CardsRepository
     private let stepUp: any StepUpConfirming
     private let onSessionExpired: @MainActor () async -> Void
 
     public init(
         cards: any CardsRepository,
+        masker: any AccountMasker,
         stepUp: any StepUpConfirming,
         onSessionExpired: @escaping @MainActor () async -> Void = {}
     ) {
         self.cards = cards
+        self.masker = masker
         self.stepUp = stepUp
         self.onSessionExpired = onSessionExpired
     }

@@ -24,6 +24,7 @@
 		AEAC3675B03ABBB984273CBD /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00577FF8AAA57C1DC5AE47BB /* Foundation.framework */; };
 		B11025CA06C4B427E8001B3A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00577FF8AAA57C1DC5AE47BB /* Foundation.framework */; };
 		C3FD9E8879E652CC2D9EF042 /* Networking in Frameworks */ = {isa = PBXBuildFile; productRef = DAA1ECB0F1DA19FA4AA76307 /* Networking */; };
+		A06C0B1E5D2F4A7790B3E101 /* AccountMasking in Frameworks */ = {isa = PBXBuildFile; productRef = A06C0B1E5D2F4A7790B3E102 /* AccountMasking */; };
 		CDC4881D9EA627FEF4E98C4F /* Core in Frameworks */ = {isa = PBXBuildFile; productRef = 83423290063E58268E05854F /* Core */; };
 /* End PBXBuildFile section */
 
@@ -47,6 +48,7 @@
 		70B20697E71AF2692EA07876 /* CoinFlipTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoinFlipTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		82DDC0F29461F81A25CE0776 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		8C79BB406E6815B50F75D2F5 /* CompositionRoot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CompositionRoot.swift; sourceTree = "<group>"; };
+		A06C0B1E5D2F4A7790B3E104 /* LegacyMasking */ = {isa = PBXFileReference; includeInIndex = 1; path = LegacyMasking; sourceTree = "<group>"; };
 		A71AEDD243E4D4C9C811CC7D /* Core */ = {isa = PBXFileReference; includeInIndex = 1; path = Core; sourceTree = "<group>"; };
 		D667DA23FA6409777C736D8E /* Shared.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
 		E19769C51FB3F35F6E165FA5 /* CoinFlipApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoinFlipApp.swift; sourceTree = "<group>"; };
@@ -70,6 +72,7 @@
 			files = (
 				B11025CA06C4B427E8001B3A /* Foundation.framework in Frameworks */,
 				CDC4881D9EA627FEF4E98C4F /* Core in Frameworks */,
+				A06C0B1E5D2F4A7790B3E101 /* AccountMasking in Frameworks */,
 				C3FD9E8879E652CC2D9EF042 /* Networking in Frameworks */,
 				96093F71F3A73D69696E12DB /* AppSecurity in Frameworks */,
 				8E7B9F77D6F5BFEF20BBF5AE /* LoginFeature in Frameworks */,
@@ -101,6 +104,7 @@
 			isa = PBXGroup;
 			children = (
 				A71AEDD243E4D4C9C811CC7D /* Core */,
+				A06C0B1E5D2F4A7790B3E104 /* LegacyMasking */,
 				08047376809DFEAEB741B473 /* Networking */,
 				2121171515CA1CC823E63F80 /* AppSecurity */,
 				05169F39D5DFE9A9BE70111A /* Features */,
@@ -184,6 +188,7 @@
 			name = CoinFlip;
 			packageProductDependencies = (
 				83423290063E58268E05854F /* Core */,
+				A06C0B1E5D2F4A7790B3E102 /* AccountMasking */,
 				DAA1ECB0F1DA19FA4AA76307 /* Networking */,
 				44AFA07CA20A16F44D9B67DE /* AppSecurity */,
 				5D8C3B0EFC62FB1A92407C05 /* LoginFeature */,
@@ -237,6 +242,7 @@
 			minimizedProjectReferenceProxies = 0;
 			packageReferences = (
 				28A644EE11C27BAE2B2121BE /* XCLocalSwiftPackageReference "Core" */,
+				A06C0B1E5D2F4A7790B3E103 /* XCLocalSwiftPackageReference "LegacyMasking" */,
 				8E5D7DD9EBDBA3CC09F167CE /* XCLocalSwiftPackageReference "Networking" */,
 				CC7973F300B32470FC52F3B0 /* XCLocalSwiftPackageReference "AppSecurity" */,
 				3DFF213FD451D4E034932C18 /* XCLocalSwiftPackageReference "Features" */,
@@ -614,9 +620,17 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/AppSecurity;
 		};
+		A06C0B1E5D2F4A7790B3E103 /* XCLocalSwiftPackageReference "LegacyMasking" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/LegacyMasking;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		A06C0B1E5D2F4A7790B3E102 /* AccountMasking */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AccountMasking;
+		};
 		17065EB03226DD2E46848AED /* DesignSystem */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DesignSystem;

@@ -31,7 +31,7 @@ public struct AccountsTab<Cards: View>: View {
             ZStack {
                 switch section {
                 case .accounts:
-                    AccountsView(model: flow.accounts) { flow.showTransactions(of: $0) }
+                    AccountsView(model: flow.accounts, masker: flow.masker) { flow.showTransactions(of: $0) }
                         .transition(slide(from: .leading))
                 case .cards:
                     cards
@@ -73,6 +73,7 @@ public struct AccountsTab<Cards: View>: View {
 /// The dashboard ("06 · Cuentas"): total balance and one card per account.
 struct AccountsView: View {
     let model: AccountsViewModel
+    let masker: any AccountMasker
     let onSelect: (Account) -> Void
     @Environment(\.locale) private var locale
 
@@ -106,7 +107,9 @@ struct AccountsView: View {
                     Button {
                         onSelect(account)
                     } label: {
-                        AccountCard(account: account, isPrimary: index == 0)
+                        AccountCard(
+                            account: account, maskedNumber: masker.maskedAccountNumber(account.number),
+                            isPrimary: index == 0)
                     }
                     .buttonStyle(.plain)
                 }
@@ -160,6 +163,7 @@ struct AccountsView: View {
 /// One account: the first in the brand's dark colours, the rest light.
 struct AccountCard: View {
     let account: Account
+    let maskedNumber: String
     let isPrimary: Bool
     @Environment(\.locale) private var locale
 
@@ -169,7 +173,7 @@ struct AccountCard: View {
                 Text(verbatim: account.name)
                     .font(.text(13, weight: .semibold))
                 Spacer()
-                Text(verbatim: "•••• \(account.number.suffix(4))")
+                Text(verbatim: maskedNumber)
                     .font(.text(12))
                     .foregroundStyle(isPrimary ? Color.onHero.opacity(0.75) : Color.muted)
                     .monospacedDigit()

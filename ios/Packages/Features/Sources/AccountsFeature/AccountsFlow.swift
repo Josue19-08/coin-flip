@@ -17,11 +17,17 @@ public final class AccountsFlow {
     public let recent: RecentActivityModel
     private(set) var transactions: [String: TransactionsViewModel] = [:]
 
+    let masker: any AccountMasker
     private let repository: any AccountsRepository
     private let onSessionExpired: @MainActor () async -> Void
 
-    public init(repository: any AccountsRepository, onSessionExpired: @escaping @MainActor () async -> Void) {
+    public init(
+        repository: any AccountsRepository,
+        masker: any AccountMasker,
+        onSessionExpired: @escaping @MainActor () async -> Void
+    ) {
         self.repository = repository
+        self.masker = masker
         self.onSessionExpired = onSessionExpired
         accounts = AccountsViewModel(
             loadAccounts: LoadAccountsUseCase(repository: repository),

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A bank account of the signed-in user.
-public struct Account: Identifiable, Equatable, Sendable {
+public struct Account: Identifiable, Equatable, Sendable, SensitiveValue {
     public let id: String
     public let name: String
     /// The full number. Screens show it masked.
@@ -16,6 +16,8 @@ public struct Account: Identifiable, Equatable, Sendable {
         self.balance = balance
         self.currency = currency
     }
+
+    public var description: String { "Account(\(id), number and balance redacted)" }
 }
 
 /// Money in or out of an account.

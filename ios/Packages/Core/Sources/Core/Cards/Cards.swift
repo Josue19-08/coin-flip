@@ -1,5 +1,5 @@
 /// A card of the signed-in user. Only the last 4 digits ever reach the app (RF-13).
-public struct Card: Identifiable, Equatable, Sendable, CustomStringConvertible {
+public struct Card: Identifiable, Equatable, Sendable, SensitiveValue {
     public let id: String
     public let accountID: String
     public let last4: String

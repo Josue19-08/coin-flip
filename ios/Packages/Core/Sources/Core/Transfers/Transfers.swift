@@ -1,7 +1,7 @@
 import Foundation
 
 /// A saved destination for transfers to other people (RF-17).
-public struct Beneficiary: Identifiable, Equatable, Hashable, Sendable {
+public struct Beneficiary: Identifiable, Equatable, Hashable, Sendable, SensitiveValue {
     public let id: String
     public let name: String
     public let accountNumber: String
@@ -11,6 +11,8 @@ public struct Beneficiary: Identifiable, Equatable, Hashable, Sendable {
         self.name = name
         self.accountNumber = accountNumber
     }
+
+    public var description: String { "Beneficiary(\(id), name and number redacted)" }
 }
 
 /// Where the money goes: another own account or a saved beneficiary.
@@ -47,7 +49,7 @@ public struct TransferIntent: Equatable, Sendable {
 }
 
 /// What the server answered: the receipt.
-public struct TransferReceipt: Equatable, Sendable {
+public struct TransferReceipt: Equatable, Sendable, SensitiveValue {
     public let id: String
     public let toName: String
     public let toAccountNumber: String
@@ -68,6 +70,8 @@ public struct TransferReceipt: Equatable, Sendable {
         self.note = note
         self.createdAt = createdAt
     }
+
+    public var description: String { "TransferReceipt(\(id), details redacted)" }
 }
 
 /// A transfer that will run on a future day (RF-09, behind the `scheduledTransfers` flag).

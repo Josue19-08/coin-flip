@@ -5,6 +5,20 @@ description: "Reference mockups of all 29 screens, grouped by the iteration that
 
 <Note>Reference for implementation, not pixel-exact specs. Navigation bars, lists, sheets, switches, alerts and the Face ID prompt are drawn by iOS; cards, color, type and illustrations are ours. See [visual design](/en/standards/visual-design).</Note>
 
+## What changed since the mockups
+
+The app follows the mockups except for these decisions. The images keep the original design.
+
+| Screen | In the app | Why |
+|--------|-----------|-----|
+| Block card (signed out), and its shortcut in Help | Not built | RF-14 was dropped to keep the app simple |
+| PIN keypad | 6 digits | [ADR-011](/en/architecture/adr/011-local-unlock-pin) |
+| Receipt | Looks like a printed paper receipt and is shared as an image | Reads as proof of payment |
+| Confirm with Face ID | A sending screen with the spinning coin follows it | Shows that the transfer is in progress |
+| Quick panel | The amount can be typed and the direction swapped; both currencies show their sign | The mockup did not say which currency was which |
+| New beneficiary | No alias | The API does not have it |
+| Cards | No holder, expiry, "View details" or linked account | The API never sends full card data |
+
 ## Iteration 2 · Secure sign-in
 
 <div style={{display: "flex", flexWrap: "wrap", gap: 20}}>

@@ -1,0 +1,69 @@
+---
+title: "Contributor guide"
+description: "From a fresh clone to your first pull request."
+---
+
+## 1. What you need
+
+| Tool | Version | For |
+|------|---------|-----|
+| Xcode | 26 or later, with an iOS 18+ simulator | The app |
+| Node.js | 24 | The mock backend |
+| SwiftLint | Latest (`brew install swiftlint`) | Lint; it also runs on every app build |
+| Mintlify CLI | Latest (`npm i -g mint`) | Only to preview the docs |
+
+There is no CocoaPods or Carthage: Xcode downloads the Swift packages by itself.
+
+## 2. Run it
+
+```bash
+git clone https://github.com/Josue19-08/coin-flip.git
+cd coin-flip
+```
+
+Follow [Run the app locally](/en/introduction/run-locally): start the mock server, paste your two pins and press ⌘R. Sign in as `alex.demo` / `coinflip-demo`.
+
+## 3. Find your way around
+
+| Folder | What is there |
+|--------|---------------|
+| `ios/CoinFlip/` | The app target. `CompositionRoot.swift` creates every object and connects them |
+| `ios/Packages/Core/` | Domain: models, rules and repository protocols |
+| `ios/Packages/Features/` | One module per feature: views, ViewModels, strings and tests |
+| `ios/Packages/{Networking,AppSecurity,DesignSystem,LegacyMasking}/` | API client, Keychain and Face ID, colors and components, Objective-C masking |
+| `backend/` | NestJS mock API; data in memory |
+| `docs/` | This site, in English and Spanish |
+
+Read [Architecture overview](/en/architecture/overview) and [Coding standards](/en/standards/coding-standards) before writing code.
+
+## 4. Pick an issue
+
+1. Open the [issues](https://github.com/Josue19-08/coin-flip/issues) and choose one of the current milestone.
+2. Check its "Depends on" line: those issues must be closed.
+3. Comment that you are taking it. If its acceptance criteria are not clear, ask there first.
+
+## 5. Work on it
+
+1. Create a branch from `main`: `feat/42-short-description` ([Git workflow](/en/standards/git-workflow)).
+2. Make small commits with Conventional Commits, each with its tests.
+3. If the docs change, update `docs/en` **and** `docs/es`.
+
+## 6. Check it before you push
+
+```bash
+ios/scripts/lint.sh
+
+# The app, then the features. Use any simulator from: xcrun simctl list devices available
+xcodebuild test -project ios/CoinFlip.xcodeproj -scheme CoinFlip -destination "id=<simulator>"
+cd ios/Packages/Features && xcodebuild test -scheme Features-Package -destination "id=<simulator>"
+
+cd backend && npm run lint && npm test && npm run test:e2e
+cd docs && mint broken-links
+```
+
+- Every other package runs the same way, with its own name as the scheme.
+- Snapshot references are recorded on an **iPhone 17 Pro with iOS 26.5** ([ADR-012](/en/architecture/adr/012-snapshot-testing)). To record one again, delete its PNG and run the test twice: the first run writes it and fails, the second passes.
+
+## 7. Open the pull request
+
+Use the template, add `Closes #n` and wait for the [CI](/en/standards/ci). It is merged with **rebase and merge** once the checks are green and the [Definition of Done](/en/standards/definition-of-done) is met.

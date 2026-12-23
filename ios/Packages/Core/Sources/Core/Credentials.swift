@@ -1,5 +1,5 @@
 /// What the user types to sign in. Printing it never shows the password.
-public struct Credentials: Equatable, Sendable, CustomStringConvertible {
+public struct Credentials: Equatable, Sendable, SensitiveValue {
     public let username: String
     public let password: String
 

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The result of signing in. Printing it never shows the tokens.
-public struct AuthTokens: Equatable, Sendable, CustomStringConvertible {
+public struct AuthTokens: Equatable, Sendable, SensitiveValue {
     public let accessToken: String
     public let refreshToken: String
     /// Seconds the access token stays valid.

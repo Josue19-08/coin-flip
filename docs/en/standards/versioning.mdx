@@ -9,3 +9,22 @@ description: "Semantic versioning driven by conventional commits."
 - The version comes from the commits: `fix` → patch, `feat` → minor, `!` / `BREAKING CHANGE` → major.
 - **Release notes** are generated from the commit messages, grouped by type.
 - Releases are Git tags `vX.Y.Z` on `main`. The iOS build number increases automatically on every upload.
+
+## Make a release
+
+Run the **Release** workflow by hand on `main` (Actions › Release › Run workflow). It:
+
+1. Works out the version from the commits since the last tag (`scripts/next_version.py`). With no `feat`, `fix` or `perf`, it stops: there is nothing to release.
+2. Creates the tag `vX.Y.Z` and a GitHub release with the notes, grouped as **New**, **Fixed** and **Faster**.
+3. Calls the **TestFlight** workflow, which tests, archives and uploads that tag with fastlane ([ADR-007](/en/architecture/adr/007-distribution-pipeline)). The build number is the run number.
+
+To see the result before releasing: `scripts/next_version.py` and `scripts/next_version.py --notes`.
+
+TestFlight needs an app record in App Store Connect and four repository secrets. Without them the workflow stops at its first step and names the one missing.
+
+| Secret | What it is |
+|--------|------------|
+| `ASC_KEY_ID` | Id of the App Store Connect API key (role **Admin**, needed for signing in the cloud) |
+| `ASC_ISSUER_ID` | Issuer id, shown above the list of keys |
+| `ASC_KEY_CONTENT` | The `.p8` file in base64: `base64 -i AuthKey_XXXX.p8` |
+| `DEVELOPMENT_TEAM` | Apple Developer team id |

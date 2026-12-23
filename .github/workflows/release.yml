@@ -1,0 +1,52 @@
+name: Release
+
+# One click: works out the version from the commits, tags `main`, writes the release notes and
+# sends that tag to TestFlight. See docs/en/standards/versioning.mdx.
+on:
+  workflow_dispatch:
+
+concurrency: release
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 -m unittest discover scripts
+      - name: Next version
+        id: version
+        run: |
+          version=$(scripts/next_version.py)
+          if [ -z "$version" ]; then
+            echo "Nothing to release: no feat, fix or perf since the last tag."
+            exit 0
+          fi
+          scripts/next_version.py --notes > notes.md
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+      - name: Tag and release notes
+        if: steps.version.outputs.tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md
+
+  # A tag made with the workflow's own token does not start other workflows, so this one is called.
+  testflight:
+    needs: release
+    if: needs.release.outputs.tag
+    uses: ./.github/workflows/testflight.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets: inherit
+    permissions:
+      contents: read

@@ -16,5 +16,7 @@ let package = Package(
         .target(name: "LegacyMasking"),
         .target(name: "AccountMasking", dependencies: ["LegacyMasking", "Core"]),
         .testTarget(name: "LegacyMaskingTests", dependencies: ["LegacyMasking", "AccountMasking", "Core"]),
+        // Objective-C, calling the Swift adapter: the other direction of the interop.
+        .testTarget(name: "LegacyMaskingObjCTests", dependencies: ["AccountMasking"]),
     ]
 )

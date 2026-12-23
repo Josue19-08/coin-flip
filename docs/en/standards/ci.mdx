@@ -5,16 +5,30 @@ description: "What runs automatically on every pull request."
 
 <Note>Approved. Workflow: `.github/workflows/ci.yml` (GitHub Actions).</Note>
 
-CI runs on every pull request to `main` and on every push to `main`. The four jobs run in parallel and are **required checks**: a red job blocks the merge.
+CI runs on every pull request to `main` and on every push to `main`. Four jobs are **required checks**: a red job blocks the merge.
 
 | Job | Runner | Runs |
 |-----|--------|------|
-| **ios** | macOS | First `ios/scripts/lint.sh` (SwiftLint strict and `swift format lint`), then the app build and tests and the tests of every local package, on an iPhone simulator |
+| **changes** | Linux | Looks at the changed files and decides if `ios` is needed. Not a required check |
+| **ios** | macOS | First `ios/scripts/lint.sh` (SwiftLint strict and `swift format lint`), then the app build and tests and the tests of every local package, on an iPhone simulator. Last, the coverage gate |
 | **backend** | Linux | `npm ci`, ESLint, build, unit and e2e tests, `npm audit --omit=dev` |
 | **docs** | Linux | `mint broken-links` and a check that `docs/en` and `docs/es` have the same pages |
 | **pr-title** | Linux | The PR title follows Conventional Commits |
 
 - Lint runs inside the `ios` job, not as its own job: there is a single macOS runner per run, because a second macOS job often waits for a free runner until GitHub cancels it.
-- The coverage gate (70% in domain and ViewModels) is added in issue E7-04, when there is code to measure.
+- **Path filter:** `ios` is skipped when nothing under `ios/` (or `ci.yml` itself) changed. A skipped job counts as passed for the required checks.
+- **Coverage gate:** `ios/scripts/coverage-gate.py` fails the job when the domain (`Core`) or the ViewModels, models and flows of any feature are below 70% of lines.
+- **DerivedData cache:** the build products are restored between runs. `ios/scripts/restore-file-dates.py` gives each file the date of its last commit; without it Xcode sees new files after every checkout and rebuilds everything. The saved time is in [build times](/en/architecture/build-times).
+- **Timeouts:** every job has `timeout-minutes`, so a stuck simulator does not hold a runner for hours.
 - Dependabot (`.github/dependabot.yml`) opens weekly PRs for npm and GitHub Actions; they go through the same CI.
-- The TestFlight release pipeline is a separate workflow (issue E7-06).
+- Releases and TestFlight are separate workflows: see [versioning](/en/standards/versioning).
+
+## When no macOS runner is free
+
+GitHub sometimes cancels the `ios` job before it starts because it has no macOS machine available. The job shows as **cancelled**, with no failed step and no log. The code is not the problem:
+
+1. Open the run and confirm that no step ran.
+2. Run only that job again: `gh run rerun <run-id> --failed`.
+3. If it is cancelled again, wait some minutes and repeat. Do not push an empty commit: it runs every job again.
+
+A newer push to the same branch also cancels the previous run. That is intended (`cancel-in-progress`) and needs no rerun.

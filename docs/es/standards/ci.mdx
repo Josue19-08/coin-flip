@@ -5,16 +5,30 @@ description: "Lo que corre automáticamente en cada pull request."
 
 <Note>Aprobado. Workflow: `.github/workflows/ci.yml` (GitHub Actions).</Note>
 
-El CI corre en cada pull request hacia `main` y en cada push a `main`. Los cuatro jobs corren en paralelo y son **checks obligatorios**: un job en rojo bloquea la fusión.
+El CI corre en cada pull request hacia `main` y en cada push a `main`. Cuatro jobs son **checks obligatorios**: un job en rojo bloquea la fusión.
 
 | Job | Runner | Qué ejecuta |
 |-----|--------|-------------|
-| **ios** | macOS | Primero `ios/scripts/lint.sh` (SwiftLint estricto y `swift format lint`), luego la compilación y pruebas de la app y las pruebas de cada paquete local, en un simulador de iPhone |
+| **changes** | Linux | Mira los archivos cambiados y decide si hace falta `ios`. No es un check obligatorio |
+| **ios** | macOS | Primero `ios/scripts/lint.sh` (SwiftLint estricto y `swift format lint`), luego la compilación y pruebas de la app y las pruebas de cada paquete local, en un simulador de iPhone. Al final, el umbral de cobertura |
 | **backend** | Linux | `npm ci`, ESLint, build, pruebas unitarias y e2e, `npm audit --omit=dev` |
 | **docs** | Linux | `mint broken-links` y una revisión de que `docs/en` y `docs/es` tienen las mismas páginas |
 | **pr-title** | Linux | El título del PR sigue Conventional Commits |
 
 - El lint corre dentro del job `ios`, no como job propio: hay un solo runner de macOS por ejecución, porque un segundo job de macOS a menudo espera un runner libre hasta que GitHub lo cancela.
-- El umbral de cobertura (70% en dominio y ViewModels) se agrega en el issue E7-04, cuando haya código que medir.
+- **Filtro por rutas:** `ios` se omite cuando no cambió nada en `ios/` (ni el propio `ci.yml`). Un job omitido cuenta como aprobado para los checks obligatorios.
+- **Umbral de cobertura:** `ios/scripts/coverage-gate.py` hace fallar el job cuando el dominio (`Core`) o los ViewModels, modelos y flujos de algún feature están por debajo del 70% de las líneas.
+- **Caché de DerivedData:** lo compilado se restaura entre ejecuciones. `ios/scripts/restore-file-dates.py` le pone a cada archivo la fecha de su último commit; sin eso, Xcode ve archivos nuevos en cada checkout y recompila todo. El tiempo ahorrado está en [tiempos de compilación](/es/architecture/build-times).
+- **Límites de tiempo:** cada job tiene `timeout-minutes`, así un simulador trabado no ocupa un runner por horas.
 - Dependabot (`.github/dependabot.yml`) abre PR semanales para npm y GitHub Actions; pasan por el mismo CI.
-- El pipeline de publicación a TestFlight es un workflow aparte (issue E7-06).
+- Las versiones y TestFlight son workflows aparte: ver [versionado](/es/standards/versioning).
+
+## Cuando no hay un runner de macOS libre
+
+A veces GitHub cancela el job `ios` antes de empezar porque no tiene una máquina macOS disponible. El job aparece como **cancelado**, sin ningún paso fallido y sin log. El problema no es el código:
+
+1. Abre la ejecución y confirma que no corrió ningún paso.
+2. Corre de nuevo solo ese job: `gh run rerun <run-id> --failed`.
+3. Si se cancela otra vez, espera unos minutos y repite. No subas un commit vacío: vuelve a correr todos los jobs.
+
+Un push nuevo a la misma rama también cancela la ejecución anterior. Es intencional (`cancel-in-progress`) y no necesita repetirse.

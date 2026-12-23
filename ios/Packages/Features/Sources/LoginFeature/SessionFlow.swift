@@ -26,6 +26,8 @@ public enum LoggedOutRoute: Hashable, Sendable {
     case help
     /// "Open account": a "coming soon" screen (RF-16).
     case openAccount
+    /// "ATMs": a fictional list, no map (RF-15).
+    case atms
 }
 
 /// The root router (ADR-002): owns the session state and decides which screen shows.

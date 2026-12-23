@@ -1,0 +1,70 @@
+---
+title: "Quality audits"
+description: "Memory, logs and accessibility: what was checked, what was found and what keeps it fixed."
+---
+
+## Memory (RNF-03)
+
+**How it was checked:** every stored closure and delegate was reviewed, and `leaks` ran against the app on the simulator (welcome screen: 0 leaks). The same graph opens in Xcode with **Debug Memory Graph**.
+
+**The cycle.** An owner keeps an object, and that object keeps a closure that captures the owner. Each holds the other, so ARC (automatic reference counting) never frees them:
+
+```mermaid
+flowchart LR
+  F[SessionFlow] -- "login" --> M[LoginViewModel]
+  M -- "onUseBiometrics" --> C[closure]
+  C -. "weak self (strong before the fix)" .-> F
+```
+
+| Owner | Kept by | Without the fix | Fix |
+|-------|---------|-----------------|-----|
+| `SessionFlow` | The closures of `LoginViewModel`, `PinUnlockModel` and `CreatePinModel` | The flow and what it holds outlive the screen | `[weak self]` in each closure |
+| `ATMsTableViewController` | The cell provider of its diffable data source | One whole table stays in memory per visit | `[weak self]` in the provider |
+
+**Before and after.** Removing `[weak self]` from either place makes its test fail with `released == nil`; with it, the test passes: `MemoryTests` and `ATMsTableTests.theTable_isReleasedWithItsScreen`.
+
+`TransfersFlow` hands `BeneficiariesModel` a closure that captures `TransferModel` strongly. That is not a cycle: `TransferModel` does not know `BeneficiariesModel`.
+
+## Logs (RNF-06)
+
+| Place | What it logs | Result |
+|-------|--------------|--------|
+| App, `Networking` | Method, path, status and request id | No bodies, headers or query. Paths carry internal ids, never account numbers |
+| Backend, `HTTP` | Method, path without query, status and time | Clean |
+| Backend, `Error` | The message of unexpected errors (5xx) | Clean; answers never carry it |
+
+**Found and fixed:** `Account`, `Beneficiary` and `TransferReceipt` printed the full account number if anything interpolated them, and `dump` showed the tokens of `AuthTokens`. They now conform to `SensitiveValue`, which only shows a safe description however the value is printed.
+
+**What keeps it so:** `SensitiveValueTests` (app) and `logging.e2e-spec.ts` (backend), which signs in, refreshes and saves a beneficiary, then searches every log line for the secrets.
+
+## Accessibility (RNF-04)
+
+Checked in the code and with snapshots at the `accessibility3` text size. **Still to do by hand on a device:** one pass with VoiceOver and one with the Accessibility Inspector.
+
+| Screen | Largest text | Labels | Found and fixed |
+|--------|:---:|:---:|-----------------|
+| Welcome | — | ✓ | — |
+| Sign-in | ✓ | ✓ | "Forgot" links broke words in two; now they stack |
+| PIN | ✓ | ✓ | Subtitle was cut |
+| Help | ✓ | ✓ | — |
+| ATMs | ✓ | ✓ | Built stacked; each row is read as one element |
+| Open account | ✓ | ✓ | Title was cut; now it scrolls |
+| Home, Accounts | ✓ | ✓ | — |
+| Transactions | ✓ | ✓ | Amounts broke in two; now they go under the name |
+| Transfer, Confirm, Receipt | ✓ | ✓ | "My accounts" was cut; Confirm hid who gets the money and how much under the Face ID card, which now scrolls with the rest |
+| Beneficiaries, New beneficiary | ✓ | ✓ | Initials were cut; fields lost their label once filled |
+| Cards | ✓ | ✓ | White digits over the lime coin (contrast 1.3:1); the number moved up |
+| Settings | ✓ | ✓ | — |
+
+Contrast of the palette, light / dark (AA asks for 4.5):
+
+| Text on background | Light | Dark |
+|--------------------|------:|-----:|
+| muted on background | 5.6 | 7.9 |
+| muted on surface | 6.1 | 7.2 |
+| muted on soft | 5.1 | 6.3 |
+| danger on background | 6.0 | 9.7 |
+| danger on dangerSurface | 5.5 | 8.3 |
+| onAccent on accent | 13.6 | 13.6 |
+| onHero on hero | 16.3 | 14.4 |
+| ink on the ATM "Available" badge | 16.7 | 9.1 |

@@ -20,7 +20,8 @@
               "en/introduction/scope",
               "en/introduction/working-rules",
               "en/introduction/phases",
-              "en/introduction/run-locally"
+              "en/introduction/run-locally",
+              "en/introduction/contributing"
             ]
           },
           {
@@ -61,6 +62,7 @@
             "pages": [
               "en/architecture/overview",
               "en/architecture/build-times",
+              "en/architecture/audits",
               "en/architecture/adr/index",
               "en/architecture/adr/001-mvvm-domain-layer",
               "en/architecture/adr/002-navigation",
@@ -103,7 +105,8 @@
               "es/introduction/scope",
               "es/introduction/working-rules",
               "es/introduction/phases",
-              "es/introduction/run-locally"
+              "es/introduction/run-locally",
+              "es/introduction/contributing"
             ]
           },
           {
@@ -144,6 +147,7 @@
             "pages": [
               "es/architecture/overview",
               "es/architecture/build-times",
+              "es/architecture/audits",
               "es/architecture/adr/index",
               "es/architecture/adr/001-mvvm-domain-layer",
               "es/architecture/adr/002-navigation",

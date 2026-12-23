@@ -1,0 +1,69 @@
+---
+title: "Guía para contribuir"
+description: "De un clon nuevo a tu primer pull request."
+---
+
+## 1. Qué necesitas
+
+| Herramienta | Versión | Para |
+|-------------|---------|------|
+| Xcode | 26 o posterior, con un simulador de iOS 18+ | La app |
+| Node.js | 24 | El backend de prueba |
+| SwiftLint | La última (`brew install swiftlint`) | Lint; también corre en cada compilación de la app |
+| CLI de Mintlify | La última (`npm i -g mint`) | Solo para ver la documentación en local |
+
+No hay CocoaPods ni Carthage: Xcode descarga los paquetes de Swift por su cuenta.
+
+## 2. Correrla
+
+```bash
+git clone https://github.com/Josue19-08/coin-flip.git
+cd coin-flip
+```
+
+Sigue [Correr la app en local](/es/introduction/run-locally): levanta el servidor de prueba, pega tus dos pines y pulsa ⌘R. Entra como `alex.demo` / `coinflip-demo`.
+
+## 3. Ubicarte en el código
+
+| Carpeta | Qué hay |
+|---------|---------|
+| `ios/CoinFlip/` | El target de la app. `CompositionRoot.swift` crea cada objeto y los conecta |
+| `ios/Packages/Core/` | Dominio: modelos, reglas y protocolos de los repositorios |
+| `ios/Packages/Features/` | Un módulo por feature: vistas, ViewModels, textos y pruebas |
+| `ios/Packages/{Networking,AppSecurity,DesignSystem,LegacyMasking}/` | Cliente de la API, Keychain y Face ID, colores y componentes, enmascarado en Objective-C |
+| `backend/` | API de prueba en NestJS; datos en memoria |
+| `docs/` | Este sitio, en inglés y español |
+
+Lee [Resumen de arquitectura](/es/architecture/overview) y [Estándares de código](/es/standards/coding-standards) antes de escribir código.
+
+## 4. Elegir un issue
+
+1. Abre los [issues](https://github.com/Josue19-08/coin-flip/issues) y elige uno del milestone actual.
+2. Revisa su línea "Depends on": esos issues deben estar cerrados.
+3. Comenta que lo vas a tomar. Si sus criterios de aceptación no son claros, pregunta ahí primero.
+
+## 5. Trabajar en él
+
+1. Crea una rama desde `main`: `feat/42-short-description` ([Flujo de Git](/es/standards/git-workflow)).
+2. Haz commits pequeños con Conventional Commits, cada uno con sus pruebas.
+3. Si cambia la documentación, actualiza `docs/en` **y** `docs/es`.
+
+## 6. Revisarlo antes de subir
+
+```bash
+ios/scripts/lint.sh
+
+# La app y luego los features. Usa cualquier simulador de: xcrun simctl list devices available
+xcodebuild test -project ios/CoinFlip.xcodeproj -scheme CoinFlip -destination "id=<simulador>"
+cd ios/Packages/Features && xcodebuild test -scheme Features-Package -destination "id=<simulador>"
+
+cd backend && npm run lint && npm test && npm run test:e2e
+cd docs && mint broken-links
+```
+
+- Los demás paquetes corren igual, con su propio nombre como scheme.
+- Las referencias de snapshots se graban en un **iPhone 17 Pro con iOS 26.5** ([ADR-012](/es/architecture/adr/012-snapshot-testing)). Para grabar una de nuevo, borra su PNG y corre la prueba dos veces: la primera la escribe y falla, la segunda pasa.
+
+## 7. Abrir el pull request
+
+Usa la plantilla, agrega `Closes #n` y espera el [CI](/es/standards/ci). Se fusiona con **rebase and merge** cuando los checks están en verde y se cumple la [Definition of Done](/es/standards/definition-of-done).

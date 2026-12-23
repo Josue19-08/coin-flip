@@ -1,0 +1,70 @@
+---
+title: "Auditorías de calidad"
+description: "Memoria, logs y accesibilidad: qué se revisó, qué se encontró y qué evita que vuelva."
+---
+
+## Memoria (RNF-03)
+
+**Cómo se revisó:** se leyó cada closure guardado y cada delegate, y se corrió `leaks` sobre la app en el simulador (pantalla de bienvenida: 0 fugas). El mismo grafo se abre en Xcode con **Debug Memory Graph**.
+
+**El ciclo.** Un dueño guarda un objeto, y ese objeto guarda un closure que captura al dueño. Cada uno retiene al otro, así que ARC (conteo automático de referencias) nunca los libera:
+
+```mermaid
+flowchart LR
+  F[SessionFlow] -- "login" --> M[LoginViewModel]
+  M -- "onUseBiometrics" --> C[closure]
+  C -. "weak self (fuerte antes del arreglo)" .-> F
+```
+
+| Dueño | Quién lo retiene | Sin el arreglo | Arreglo |
+|-------|------------------|----------------|---------|
+| `SessionFlow` | Los closures de `LoginViewModel`, `PinUnlockModel` y `CreatePinModel` | El flujo y lo que contiene siguen vivos después de la pantalla | `[weak self]` en cada closure |
+| `ATMsTableViewController` | El proveedor de celdas de su diffable data source | Queda una tabla entera en memoria por visita | `[weak self]` en el proveedor |
+
+**Antes y después.** Quitar `[weak self]` de cualquiera de los dos lugares hace fallar su prueba con `released == nil`; con él, la prueba pasa: `MemoryTests` y `ATMsTableTests.theTable_isReleasedWithItsScreen`.
+
+`TransfersFlow` le da a `BeneficiariesModel` un closure que captura `TransferModel` de forma fuerte. No es un ciclo: `TransferModel` no conoce a `BeneficiariesModel`.
+
+## Logs (RNF-06)
+
+| Lugar | Qué registra | Resultado |
+|-------|--------------|-----------|
+| App, `Networking` | Método, ruta, estado e id de la petición | Sin cuerpos, encabezados ni query. Las rutas llevan ids internos, nunca números de cuenta |
+| Backend, `HTTP` | Método, ruta sin query, estado y tiempo | Limpio |
+| Backend, `Error` | El mensaje de los errores inesperados (5xx) | Limpio; las respuestas nunca lo llevan |
+
+**Encontrado y arreglado:** `Account`, `Beneficiary` y `TransferReceipt` imprimían el número de cuenta completo si algo los interpolaba, y `dump` mostraba los tokens de `AuthTokens`. Ahora cumplen `SensitiveValue`, que solo muestra una descripción segura sin importar cómo se imprima el valor.
+
+**Qué lo mantiene así:** `SensitiveValueTests` (app) y `logging.e2e-spec.ts` (backend), que inicia sesión, renueva la sesión y guarda un beneficiario, y luego busca los secretos en cada línea del log.
+
+## Accesibilidad (RNF-04)
+
+Revisado en el código y con snapshots en el tamaño de texto `accessibility3`. **Falta hacer a mano en un dispositivo:** una pasada con VoiceOver y otra con el Accessibility Inspector.
+
+| Pantalla | Texto más grande | Etiquetas | Encontrado y arreglado |
+|----------|:---:|:---:|------------------------|
+| Bienvenida | — | ✓ | — |
+| Inicio de sesión | ✓ | ✓ | Los enlaces de "olvidé" partían palabras; ahora van uno debajo del otro |
+| PIN | ✓ | ✓ | El subtítulo se cortaba |
+| Ayuda | ✓ | ✓ | — |
+| Cajeros | ✓ | ✓ | Se construyó apilada; cada fila se lee como un solo elemento |
+| Abrir cuenta | ✓ | ✓ | El título se cortaba; ahora se desplaza |
+| Inicio, Cuentas | ✓ | ✓ | — |
+| Movimientos | ✓ | ✓ | Los montos se partían en dos; ahora van debajo del nombre |
+| Transferir, Confirmar, Recibo | ✓ | ✓ | "Mis cuentas" se cortaba; Confirmar tapaba el destinatario y el monto con la tarjeta de Face ID, que ahora se desplaza con el resto |
+| Beneficiarios, Nuevo beneficiario | ✓ | ✓ | Las iniciales se cortaban; los campos perdían su etiqueta al llenarse |
+| Tarjetas | ✓ | ✓ | Dígitos blancos sobre la moneda lima (contraste 1.3:1); el número subió |
+| Ajustes | ✓ | ✓ | — |
+
+Contraste de la paleta, claro / oscuro (AA pide 4.5):
+
+| Texto sobre fondo | Claro | Oscuro |
+|-------------------|------:|-------:|
+| muted sobre background | 5.6 | 7.9 |
+| muted sobre surface | 6.1 | 7.2 |
+| muted sobre soft | 5.1 | 6.3 |
+| danger sobre background | 6.0 | 9.7 |
+| danger sobre dangerSurface | 5.5 | 8.3 |
+| onAccent sobre accent | 13.6 | 13.6 |
+| onHero sobre hero | 16.3 | 14.4 |
+| ink sobre la etiqueta "Disponible" de Cajeros | 16.7 | 9.1 |

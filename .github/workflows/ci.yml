@@ -64,7 +64,10 @@ jobs:
         id: derived-data
         uses: actions/cache/restore@v4
         with:
-          path: .derived-data
+          # The same list as in "Save DerivedData": GitHub looks a cache up by its key and its paths.
+          path: |
+            .derived-data
+            !.derived-data/*/Logs
           key: derived-data-${{ env.XCODE_BUILD }}-${{ github.sha }}
           restore-keys: derived-data-${{ env.XCODE_BUILD }}-
       - name: Let Xcode trust the restored build

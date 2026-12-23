@@ -938,19 +938,19 @@
       }
     },
     "beneficiary.account": {
-      "comment": "Field.",
+      "comment": "Label of the account number field.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Account number (CF + 12 digits)"
+            "value": "Account"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Número de cuenta (CF y 12 dígitos)"
+            "value": "Cuenta"
           }
         }
       }
@@ -1257,6 +1257,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoy, al instante"
+          }
+        }
+      }
+    },
+    "beneficiaries.search": {
+      "comment": "Search field above the beneficiaries.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar"
+          }
+        }
+      }
+    },
+    "beneficiary.account.format": {
+      "comment": "Placeholder of the account number field.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CF + 12 digits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CF y 12 dígitos"
           }
         }
       }

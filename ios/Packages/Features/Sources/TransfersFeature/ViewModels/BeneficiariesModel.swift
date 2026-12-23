@@ -36,6 +36,17 @@ public final class BeneficiariesModel {
             && newAccountNumber.uppercased().wholeMatch(of: /CF[0-9]{12}/) != nil && !isSaving
     }
 
+    /// People whose name or account number contains `query`, ignoring case and accents.
+    static func matching(_ query: String, in list: [Beneficiary]) -> [Beneficiary] {
+        let query = query.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return list }
+        return list.filter { person in
+            [person.name, person.accountNumber].contains {
+                $0.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+            }
+        }
+    }
+
     public func load() async {
         if case .loaded = state {} else { state = .loading }
         do {

@@ -65,7 +65,14 @@ let package = Package(
             dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"],
             resources: [.process("Resources")]
         ),
-        .testTarget(name: "CardsFeatureTests", dependencies: ["CardsFeature", "Core", "AppSecurity"]),
+        .testTarget(
+            name: "CardsFeatureTests",
+            dependencies: [
+                "CardsFeature", "Core", "AppSecurity", "DesignSystem",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ],
+            exclude: ["__Snapshots__"]
+        ),
         .target(
             name: "SettingsFeature",
             dependencies: ["Core", "Networking", "AppSecurity", "DesignSystem"],

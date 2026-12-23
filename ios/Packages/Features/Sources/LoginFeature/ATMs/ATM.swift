@@ -7,6 +7,7 @@ struct ATM: Identifiable, Hashable, Sendable {
     let address: String
     let distanceInMeters: Double
     let isAvailable: Bool
+    let isAlwaysOpen: Bool
 
     /// "350 m" or "1.2 km", with the decimal separator of `locale`.
     func distanceText(in locale: Locale) -> String {
@@ -26,22 +27,22 @@ extension ATM {
     static let samples: [ATM] = [
         ATM(
             id: "plaza-central", name: "Cajero Plaza Central", address: "Av. Central 120",
-            distanceInMeters: 350, isAvailable: true),
+            distanceInMeters: 350, isAvailable: true, isAlwaysOpen: true),
         ATM(
             id: "parque-norte", name: "Cajero Parque Norte", address: "Calle 14 #55",
-            distanceInMeters: 1200, isAvailable: true),
+            distanceInMeters: 1200, isAvailable: true, isAlwaysOpen: false),
         ATM(
             id: "terminal-sur", name: "Cajero Terminal Sur", address: "Terminal de buses, nivel 1",
-            distanceInMeters: 2800, isAvailable: false),
+            distanceInMeters: 2800, isAvailable: false, isAlwaysOpen: true),
         ATM(
             id: "mercado-verde", name: "Cajero Mercado Verde", address: "Av. Los Cedros 301",
-            distanceInMeters: 3400, isAvailable: true),
+            distanceInMeters: 3400, isAvailable: true, isAlwaysOpen: false),
         ATM(
             id: "colina-alta", name: "Cajero Colina Alta", address: "Calle 80 #12",
-            distanceInMeters: 7600, isAvailable: true),
+            distanceInMeters: 7600, isAvailable: true, isAlwaysOpen: true),
         ATM(
             id: "muelle-azul", name: "Cajero Muelle Azul", address: "Paseo del Muelle 9",
-            distanceInMeters: 12_300, isAvailable: true),
+            distanceInMeters: 12_300, isAvailable: true, isAlwaysOpen: false),
     ]
 }
 
@@ -49,6 +50,7 @@ extension ATM {
 enum ATMFilter: CaseIterable, Hashable, Sendable {
     case nearby
     case all
+    case alwaysOpen
 
     /// "Near me" shows what is within this distance.
     static let nearbyLimitInMeters: Double = 5000
@@ -57,6 +59,7 @@ enum ATMFilter: CaseIterable, Hashable, Sendable {
         switch self {
         case .nearby: .login("atms.filter.nearby")
         case .all: .login("atms.filter.all")
+        case .alwaysOpen: .login("atms.filter.always-open")
         }
     }
 
@@ -69,6 +72,7 @@ enum ATMFilter: CaseIterable, Hashable, Sendable {
         switch self {
         case .nearby: atm.distanceInMeters <= Self.nearbyLimitInMeters
         case .all: true
+        case .alwaysOpen: atm.isAlwaysOpen
         }
     }
 }

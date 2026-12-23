@@ -18,6 +18,12 @@ import UIKit
         #expect(ATMFilter.all.apply(to: ATM.samples).count == ATM.samples.count)
     }
 
+    @Test func alwaysOpen_keepsOnlyThe24HourATMs_nearAndFar() {
+        #expect(
+            ATMFilter.alwaysOpen.apply(to: ATM.samples).map(\.id)
+                == ["plaza-central", "terminal-sur", "colina-alta"])
+    }
+
     @Test func distance_isInMetersBelowOneKilometer_andFollowsTheLocale() {
         let (near, far) = (ATM.samples[0], ATM.samples[1])
 
@@ -80,6 +86,28 @@ import UIKit
 
         #expect(try cell(0, in: controller).stateBadge.text == "Disponible")
         #expect(controller.header.countLabel.text == "6 CAJEROS")
+    }
+
+    @Test func anATMThatChangesState_redrawsItsRow() throws {
+        let controller = makeTable([ATM.samples[0]])
+        let old = ATM.samples[0]
+        let closed = ATM(
+            id: old.id, name: old.name, address: old.address, distanceInMeters: old.distanceInMeters,
+            isAvailable: false, isAlwaysOpen: old.isAlwaysOpen)
+
+        controller.show([closed], locale: Self.english)
+        controller.view.layoutIfNeeded()
+
+        #expect(try cell(0, in: controller).stateBadge.text == "Out of service")
+    }
+
+    @Test func theTable_isReleasedWithItsScreen() {
+        weak var released: ATMsTableViewController?
+        autoreleasepool {
+            released = makeTable()
+        }
+
+        #expect(released == nil)
     }
 }
 

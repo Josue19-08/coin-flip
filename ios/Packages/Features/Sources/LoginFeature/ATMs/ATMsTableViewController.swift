@@ -2,13 +2,16 @@ import Core
 import DesignSystem
 import UIKit
 
-/// The list of ATMs, built in UIKit (RF-15) with the classic data source: the table asks how many
-/// rows there are and what each one shows, and `reloadData()` tells it to ask again.
+/// The list of ATMs, built in UIKit (RF-15) with a diffable data source: each change is a snapshot of
+/// ids, and the table works out which rows to add, remove or move.
 final class ATMsTableViewController: UITableViewController {
-    private(set) var atms: [ATM] = []
+    private enum Section { case atms }
+
+    private var atms: [ATM] = []
     private var locale = Locale.current
     let header = ATMsHeaderView()
     private let footer = ATMsFooterView()
+    private lazy var dataSource = makeDataSource()
     /// Heights the table was last given for the header and the footer.
     private var edgeHeights: [CGFloat] = []
 
@@ -48,23 +51,36 @@ final class ATMsTableViewController: UITableViewController {
     /// Shows `atms` with the texts in `locale`. Does nothing when both are already on screen.
     func show(_ atms: [ATM], locale: Locale) {
         guard atms != self.atms || locale != self.locale else { return }
+        let old = Dictionary(uniqueKeysWithValues: self.atms.map { ($0.id, $0) })
+        let localeChanged = locale != self.locale
         self.atms = atms
         self.locale = locale
         header.show(count: atms.count, locale: locale)
         footer.show(locale: locale)
-        tableView.reloadData()
+        var snapshot = NSDiffableDataSourceSnapshot<Section, ATM.ID>()
+        snapshot.appendSections([.atms])
+        snapshot.appendItems(atms.map(\.id))
+        // The ids of the rows that stay are the same, so the table must be told when what they show
+        // changed.
+        snapshot.reconfigureItems(
+            atms.filter { atm in old[atm.id].map { $0 != atm || localeChanged } ?? false }.map(\.id))
+        // The first rows just appear; later changes slide, unless Reduce Motion is on.
+        let animates = !old.isEmpty && view.window != nil && !UIAccessibility.isReduceMotionEnabled
+        dataSource.apply(snapshot, animatingDifferences: animates)
+        view.setNeedsLayout()
     }
 
     // MARK: Data source
 
-    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        atms.count
-    }
-
-    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: ATMCell.reuseIdentifier, for: indexPath)
-        (cell as? ATMCell)?.show(atms[indexPath.row], locale: locale)
-        return cell
+    private func makeDataSource() -> UITableViewDiffableDataSource<Section, ATM.ID> {
+        // `weak`: the controller owns the data source, which keeps this closure.
+        UITableViewDiffableDataSource(tableView: tableView) { [weak self] tableView, indexPath, id in
+            let cell = tableView.dequeueReusableCell(withIdentifier: ATMCell.reuseIdentifier, for: indexPath)
+            if let self, let atm = atms.first(where: { $0.id == id }) {
+                (cell as? ATMCell)?.show(atm, locale: locale)
+            }
+            return cell
+        }
     }
 
     // MARK: Delegate

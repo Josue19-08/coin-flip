@@ -7,9 +7,12 @@ description: "Start the mock server and run Coin Flip on the simulator or on a p
 
 ```bash
 cd backend
+npm ci
 ./scripts/generate-cert.sh        # once; reuses the key, so the app's pin stays valid
 TLS_CERT_PATH=certs/localhost.pem TLS_KEY_PATH=certs/localhost-key.pem npm start
 ```
+
+**First time only:** the script creates your own key and prints two pins. The app rejects any other server, so paste both into `ServerEnvironment.pins` in `ios/CoinFlip/CompositionRoot.swift`. Keep that change out of your commits.
 
 Demo user: `alex.demo` / `coinflip-demo`.
 
@@ -28,5 +31,5 @@ Open `ios/CoinFlip.xcodeproj`, pick an iPhone simulator and press ⌘R. The app 
 
 ## Notes
 
-- **Pinning:** the app trusts only the two pinned keys (ADR-005). A new certificate made from a **new** key needs its pin added in `CompositionRoot.swift`.
-- **Language:** the language button opens the app's own setting in iOS (Settings › Coin Flip › Language). iOS shows it only when the device has more than one preferred language.
+- **Pinning:** the app trusts only the two pinned keys (ADR-005). If every request fails right after installing, the pins do not match your key: print them again with `./scripts/generate-cert.sh`.
+- **Language:** it changes inside the app, from the language button or from Settings.

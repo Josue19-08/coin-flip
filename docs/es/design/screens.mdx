@@ -5,6 +5,20 @@ description: "Mockups de referencia de las 29 pantallas, agrupadas por la iterac
 
 <Note>Referencia para la implementación, no medidas exactas. Las barras de navegación, listas, hojas, interruptores, alertas y el aviso de Face ID los dibuja iOS; las tarjetas, el color, la tipografía y las ilustraciones son nuestras. Ver [diseño visual](/es/standards/visual-design).</Note>
 
+## Qué cambió desde los mockups
+
+La app sigue los mockups salvo en estas decisiones. Las imágenes conservan el diseño original.
+
+| Pantalla | En la app | Por qué |
+|----------|-----------|---------|
+| Bloquear tarjeta (sin sesión) y su acceso en Ayuda | No se construyó | RF-14 se descartó para mantener la app simple |
+| Teclado de PIN | 6 dígitos | [ADR-011](/es/architecture/adr/011-local-unlock-pin) |
+| Recibo | Parece un recibo de papel y se comparte como imagen | Se lee como comprobante de pago |
+| Confirmar con Face ID | Le sigue una pantalla de envío con la moneda girando | Muestra que la transferencia está en curso |
+| Panel rápido | Se puede escribir el monto e invertir la conversión; ambas monedas muestran su signo | El mockup no decía cuál moneda era cuál |
+| Nuevo beneficiario | Sin alias | La API no lo tiene |
+| Tarjetas | Sin titular, vencimiento, "Ver datos" ni cuenta asociada | La API nunca envía los datos completos de la tarjeta |
+
 ## Iteración 2 · Entrar a la app
 
 <div style={{display: "flex", flexWrap: "wrap", gap: 20}}>

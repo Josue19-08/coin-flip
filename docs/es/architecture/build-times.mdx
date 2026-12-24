@@ -29,6 +29,22 @@ Medido con `ios/scripts/measure-build.sh` (mediana de 3 corridas, en segundos). 
 - La prueba incremental agrega un comentario, así que no cambia ninguna interfaz pública. Muestra el mejor caso; un cambio en una API pública de `Core` recompila todos los módulos que dependen de él y será más lento.
 - Los números son una **referencia para comparar**, no una meta. Se miden de nuevo al final de cada iteración, y un salto repentino se investiga.
 
+## Tiempo del CI
+
+Tiempo del job `ios` en los runners macOS de GitHub, en segundos, después de cada cambio descrito en [CI](/es/standards/ci). Medido el 2026-12-23, una corrida de cada una.
+
+| Paso | Antes | Caché de DerivedData | Caché + simulador encendido una vez |
+|------|------:|---------------------:|------------------------------------:|
+| Restaurar la caché | — | 16 | 17 |
+| Elegir y encender el simulador | 28 | 18 | 122 |
+| Compilar y probar la app | 289 | 255 | 434 |
+| Pruebas de los paquetes | 642 | 687 | 216 |
+| **Job completo** | **1017** | **1008** | **839** |
+
+- **El job completo pasó de unos 17 a 14 minutos.** Son corridas únicas, y dos corridas sin caché difirieron en más de dos minutos, así que los números son un tamaño aproximado.
+- **La caché sola no ahorró casi nada** (9 segundos). Compilar no era lo lento: `xcodebuild test` apagaba el simulador al terminar, así que volvía a encenderse para la app y para cada uno de los seis paquetes.
+- **Encenderlo una sola vez** es lo que ayudó: las pruebas de los paquetes tardan un tercio. El paso de la app fue más lento en esa corrida; la razón probable es que un simulador recién encendido sigue trabajando en segundo plano.
+
 ## Volver a medir
 
 ```bash

@@ -31,7 +31,7 @@ jobs:
           for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_CONTENT DEVELOPMENT_TEAM; do
             [ -n "${!name}" ] || { echo "::error::The secret $name is missing (Settings, Secrets and variables, Actions)"; exit 1; }
           done
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
       - uses: ruby/setup-ruby@v1

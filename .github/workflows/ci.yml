@@ -75,7 +75,7 @@ jobs:
           # A checkout gives every file a new date and inode, and Xcode would rebuild them all.
           defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
           python3 ios/scripts/restore-file-dates.py
-      - name: Pick an iPhone simulator
+      - name: Pick and start an iPhone simulator
         run: |
           # Snapshot references are recorded on iPhone 17 Pro with iOS 26.5 (ADR-012); the same
           # simulator is used here when the image has it, otherwise the newest iPhone.
@@ -93,6 +93,9 @@ jobs:
           ")
           echo "Using simulator $UDID"
           echo "SIMULATOR_ID=$UDID" >> "$GITHUB_ENV"
+          # Left on for the whole job: `xcodebuild test` turns off a simulator that it started, so
+          # the app and each package would wait for a new start.
+          xcrun simctl bootstatus "$UDID" -b
       - name: App build and tests
         run: >
           xcodebuild -quiet -project ios/CoinFlip.xcodeproj -scheme CoinFlip

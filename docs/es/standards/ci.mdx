@@ -18,7 +18,8 @@ El CI corre en cada pull request hacia `main` y en cada push a `main`. Cuatro jo
 - El lint corre dentro del job `ios`, no como job propio: hay un solo runner de macOS por ejecución, porque un segundo job de macOS a menudo espera un runner libre hasta que GitHub lo cancela.
 - **Filtro por rutas:** `ios` se omite cuando no cambió nada en `ios/` (ni el propio `ci.yml`). Un job omitido cuenta como aprobado para los checks obligatorios.
 - **Umbral de cobertura:** `ios/scripts/coverage-gate.py` hace fallar el job cuando el dominio (`Core`) o los ViewModels, modelos y flujos de algún feature están por debajo del 70% de las líneas.
-- **Caché de DerivedData:** lo compilado se restaura entre ejecuciones. `ios/scripts/restore-file-dates.py` le pone a cada archivo la fecha de su último commit; sin eso, Xcode ve archivos nuevos en cada checkout y recompila todo. El tiempo ahorrado está en [tiempos de compilación](/es/architecture/build-times).
+- **Caché de DerivedData:** lo compilado se restaura entre ejecuciones. `ios/scripts/restore-file-dates.py` le pone a cada archivo la fecha de su último commit; sin eso, Xcode ve archivos nuevos en cada checkout y recompila todo. Los pasos de guardar y restaurar deben listar las mismas rutas, o GitHub no encuentra la caché. Los tiempos están en [tiempos de compilación](/es/architecture/build-times).
+- **Un solo encendido del simulador:** se enciende una vez y se deja encendido, porque `xcodebuild test` apaga el que encendió él mismo.
 - **Límites de tiempo:** cada job tiene `timeout-minutes`, así un simulador trabado no ocupa un runner por horas.
 - Dependabot (`.github/dependabot.yml`) abre PR semanales para npm y GitHub Actions; pasan por el mismo CI.
 - Las versiones y TestFlight son workflows aparte: ver [versionado](/es/standards/versioning).

@@ -29,6 +29,22 @@ Measured with `ios/scripts/measure-build.sh` (median of 3 runs, in seconds). Cov
 - The incremental probe appends a comment, so no public interface changes. It shows the best case; a change to a public API in `Core` rebuilds every dependent module and will be slower.
 - The numbers are a **reference to compare against**, not a target. They are measured again at the end of each iteration, and a sudden jump is investigated.
 
+## CI time
+
+Time of the `ios` job on GitHub's macOS runners, in seconds, after each change described in [CI](/en/standards/ci). Measured on 2026-12-23, one run each.
+
+| Step | Before | DerivedData cache | Cache + simulator started once |
+|------|-------:|------------------:|-------------------------------:|
+| Restore the cache | — | 16 | 17 |
+| Pick and start the simulator | 28 | 18 | 122 |
+| App build and tests | 289 | 255 | 434 |
+| Package tests | 642 | 687 | 216 |
+| **Whole job** | **1017** | **1008** | **839** |
+
+- **The whole job went from about 17 to 14 minutes.** These are single runs, and two runs without the cache differed by more than two minutes, so read the numbers as a rough size.
+- **The cache alone saved almost nothing** (9 seconds). Compiling was not the slow part: `xcodebuild test` turned the simulator off after each run, so it started again for the app and for each of the six packages.
+- **Starting it once** is what helped: package tests take a third of the time. The app step got slower in that run; the likely reason is that a simulator that has just started still works in the background.
+
 ## Measure again
 
 ```bash

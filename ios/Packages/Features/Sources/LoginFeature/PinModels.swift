@@ -16,12 +16,19 @@ public final class CreatePinModel {
     /// The first entry, kept only until the second one is checked.
     private var firstEntry: String?
     private let pins: PinStore
+    private let pace: LoadingPace
     private let vaultKey: @Sendable () async -> Data?
     private let onCreated: @MainActor () -> Void
 
     /// `vaultKey` gives the open vault's key, which the new PIN keeps (ADR-013).
-    init(pins: PinStore, vaultKey: @escaping @Sendable () async -> Data?, onCreated: @escaping @MainActor () -> Void) {
+    init(
+        pins: PinStore,
+        pace: LoadingPace = .instant,
+        vaultKey: @escaping @Sendable () async -> Data?,
+        onCreated: @escaping @MainActor () -> Void
+    ) {
         self.pins = pins
+        self.pace = pace
         self.vaultKey = vaultKey
         self.onCreated = onCreated
     }
@@ -59,7 +66,8 @@ public final class CreatePinModel {
         isSaving = true
         defer { isSaving = false }
         do {
-            try await pins.create(entry, protecting: await vaultKey())
+            let key = await vaultKey()
+            try await pace.hold { try await pins.create(entry, protecting: key) }
             onCreated()
         } catch {
             self.error = AppError.unexpected.feedback
@@ -77,6 +85,7 @@ public final class PinUnlockModel {
     public let biometricKind: BiometricKind
 
     private let pins: PinStore
+    private let pace: LoadingPace
     private let onCorrect: @MainActor (String) async -> FeedbackMessage?
     private let onLockedOut: @MainActor () async -> Void
     private let onUseBiometrics: @MainActor () -> Void
@@ -85,11 +94,13 @@ public final class PinUnlockModel {
     init(
         pins: PinStore,
         biometricKind: BiometricKind,
+        pace: LoadingPace = .instant,
         onCorrect: @escaping @MainActor (String) async -> FeedbackMessage?,
         onLockedOut: @escaping @MainActor () async -> Void,
         onUseBiometrics: @escaping @MainActor () -> Void
     ) {
         self.pins = pins
+        self.pace = pace
         self.biometricKind = biometricKind
         self.onCorrect = onCorrect
         self.onLockedOut = onLockedOut
@@ -113,8 +124,10 @@ public final class PinUnlockModel {
             case .correct:
                 error = await onCorrect(entry)
             case .wrong(let attemptsLeft):
+                await pace.pause()
                 error = FeedbackMessage(kind: .error, text: .login("pin.error.wrong \(attemptsLeft)"))
             case .lockedOut:
+                await pace.pause()
                 await onLockedOut()
             }
         } catch {

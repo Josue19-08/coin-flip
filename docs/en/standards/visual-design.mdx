@@ -95,3 +95,5 @@ Rules:
 ### Loader animation
 
 The coin spins around its own axis, in place, behind the C. While it spins it moves slightly away from the viewer so it never touches the edges of the C, then settles back. About 3.6 s, looping. With **Reduce Motion** enabled the coin stays still.
+
+**Minimum time:** once the coin shows, it stays at least **1 second**, so a fast answer does not look like a flicker (`LoadingPace` in `Core`). A slower request gets no extra wait, a failure is held too, and refreshing content already on screen shows no coin and is not delayed.

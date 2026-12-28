@@ -120,12 +120,14 @@ struct PinEntryView: View {
                 .font(.text(14, weight: .semibold))
                 .foregroundStyle(Color.ink)
                 .frame(minHeight: TouchTarget.minimum)
+                .disabled(model.isChecking)
             }
         )
         .navigationBarBackButtonHidden()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(LocalizedStringResource.login("pin.cancel")) { flow.leaveUnlock() }
+                    .disabled(model.isChecking)
             }
             ToolbarItem(placement: .principal) {
                 Text(LocalizedStringResource.login("pin.nav-title"))

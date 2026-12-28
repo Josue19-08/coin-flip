@@ -45,6 +45,7 @@ public final class TransferModel {
     private let send: SendTransferUseCase
     private let stepUp: any StepUpConfirming
     private let flags: any FeatureFlags
+    private let pace: LoadingPace
     private let onSessionExpired: @MainActor () async -> Void
 
     public init(
@@ -53,6 +54,7 @@ public final class TransferModel {
         send: SendTransferUseCase? = nil,
         stepUp: any StepUpConfirming,
         flags: any FeatureFlags,
+        pace: LoadingPace = .instant,
         onSessionExpired: @escaping @MainActor () async -> Void = {}
     ) {
         accountsRepository = accounts
@@ -60,6 +62,7 @@ public final class TransferModel {
         self.send = send ?? SendTransferUseCase(repository: transfers)
         self.stepUp = stepUp
         self.flags = flags
+        self.pace = pace
         self.onSessionExpired = onSessionExpired
     }
 
@@ -94,10 +97,15 @@ public final class TransferModel {
         loadError = nil
         defer { isLoading = false }
         do {
-            async let loadedAccounts = accountsRepository.accounts()
-            async let loadedBeneficiaries = transfers.beneficiaries()
-            accounts = try await loadedAccounts
-            beneficiaries = try await loadedBeneficiaries
+            // Only the first load shows the coin, so only that one is held.
+            let shown = accounts.isEmpty ? pace : .instant
+            let (loadedAccounts, loadedBeneficiaries) = try await shown.hold { [accountsRepository, transfers] in
+                async let accounts = accountsRepository.accounts()
+                async let beneficiaries = transfers.beneficiaries()
+                return try await (accounts, beneficiaries)
+            }
+            accounts = loadedAccounts
+            beneficiaries = loadedBeneficiaries
             if fromAccountID == nil { fromAccountID = accounts.first?.id }
         } catch {
             await handle(error) { self.loadError = $0 }
@@ -144,6 +152,7 @@ public final class TransferModel {
         }
         isSending = true
         defer { isSending = false }
+        let started = ContinuousClock.now
         do {
             if isScheduled, canSchedule {
                 scheduled = try await transfers.schedule(request, on: scheduledDay)
@@ -154,6 +163,8 @@ public final class TransferModel {
                 pendingIntent = nil
             }
         } catch {
+            // A success keeps the sending screen up in `TransfersFlow.send`; a failure does it here.
+            await pace.pause(since: started)
             await handle(error) { self.sendError = $0 }
         }
     }

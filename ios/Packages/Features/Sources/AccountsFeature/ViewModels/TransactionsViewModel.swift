@@ -18,6 +18,7 @@ public final class TransactionsViewModel {
     /// Days are cut in this calendar's time zone.
     let calendar: Calendar
     private let now: @Sendable () -> Date
+    private let pace: LoadingPace
     private let onSessionExpired: @MainActor () async -> Void
 
     public init(
@@ -25,14 +26,17 @@ public final class TransactionsViewModel {
         repository: any AccountsRepository,
         calendar: Calendar = .current,
         now: @escaping @Sendable () -> Date = { Date() },
+        pace: LoadingPace = .instant,
         onSessionExpired: @escaping @MainActor () async -> Void = {}
     ) {
         self.account = account
         self.repository = repository
         self.calendar = calendar
         self.now = now
+        self.pace = pace
         self.onSessionExpired = onSessionExpired
-        paginator = Self.makePaginator(repository: repository, accountID: account.id, query: TransactionQuery())
+        paginator = Self.makePaginator(
+            repository: repository, accountID: account.id, query: TransactionQuery(), pace: pace)
     }
 
     /// Loaded transactions that match the search, grouped by day, newest first.
@@ -84,15 +88,16 @@ public final class TransactionsViewModel {
     /// A new list for the new query; the old one's late pages are ignored by its own `reset`.
     private func restart() {
         paginator.reset()
-        paginator = Self.makePaginator(repository: repository, accountID: account.id, query: query)
+        paginator = Self.makePaginator(repository: repository, accountID: account.id, query: query, pace: pace)
     }
 
     private static func makePaginator(
         repository: any AccountsRepository,
         accountID: String,
-        query: TransactionQuery
+        query: TransactionQuery,
+        pace: LoadingPace
     ) -> Paginator<Transaction> {
-        Paginator { cursor in
+        Paginator(pace: pace) { cursor in
             try await repository.transactions(accountID: accountID, query: query, cursor: cursor)
         }
     }

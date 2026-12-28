@@ -72,6 +72,7 @@ public final class SessionFlow {
     private let biometrics: any BiometricAuthenticating
     private let profiles: any ProfileRepository
     private let pins: PinStore
+    private let pace: LoadingPace
     let time: any TimeSource
     var backgroundedAt: Date?
     var lastInteraction: Date
@@ -85,8 +86,10 @@ public final class SessionFlow {
         biometrics: any BiometricAuthenticating,
         profiles: any ProfileRepository,
         pins: PinStore,
-        time: any TimeSource = SystemTimeSource()
+        time: any TimeSource = SystemTimeSource(),
+        pace: LoadingPace = .instant
     ) {
+        self.pace = pace
         self.store = store
         self.refresher = refresher
         self.launchGuard = launchGuard
@@ -122,6 +125,7 @@ public final class SessionFlow {
             device: device,
             greetingName: hasSavedSession ? profile?.firstName : nil,
             biometricKind: hasSavedSession ? biometricKind : .none,
+            pace: pace,
             onUseBiometrics: { [weak self] in self?.showUnlock() },
             onSignedIn: { [weak self] in await self?.didSignIn() }
         )
@@ -150,6 +154,7 @@ public final class SessionFlow {
         pinUnlock = PinUnlockModel(
             pins: pins,
             biometricKind: biometrics.availableKind(),
+            pace: pace,
             onCorrect: { [weak self] pin in await self?.openWithPin(pin) },
             onLockedOut: { [weak self] in await self?.lockOut() },
             onUseBiometrics: { [weak self] in self?.showUnlock() }
@@ -216,7 +221,9 @@ public final class SessionFlow {
         isOpeningSession = true
         defer { isOpeningSession = false }
         do {
-            _ = try await refresher.refreshedAccessToken()
+            _ = try await pace.hold { try await refresher.refreshedAccessToken() }
+            // The device may have been forgotten while the coin was on screen.
+            guard hasSavedSession else { return nil }
             enterApp()
             Task { await refreshProfile() }
             return nil
@@ -316,6 +323,7 @@ public final class SessionFlow {
             let store = store
             pinCreation = CreatePinModel(
                 pins: pins,
+                pace: pace,
                 vaultKey: { await store.currentKey() },
                 onCreated: { [weak self] in self?.didCreatePin() }
             )

@@ -19,18 +19,22 @@ public final class AccountsFlow {
 
     let masker: any AccountMasker
     private let repository: any AccountsRepository
+    private let pace: LoadingPace
     private let onSessionExpired: @MainActor () async -> Void
 
     public init(
         repository: any AccountsRepository,
         masker: any AccountMasker,
+        pace: LoadingPace = .instant,
         onSessionExpired: @escaping @MainActor () async -> Void
     ) {
         self.repository = repository
         self.masker = masker
+        self.pace = pace
         self.onSessionExpired = onSessionExpired
         accounts = AccountsViewModel(
             loadAccounts: LoadAccountsUseCase(repository: repository),
+            pace: pace,
             onSessionExpired: onSessionExpired
         )
         recent = RecentActivityModel(repository: repository, onSessionExpired: onSessionExpired)
@@ -41,6 +45,7 @@ public final class AccountsFlow {
             transactions[account.id] = TransactionsViewModel(
                 account: account,
                 repository: repository,
+                pace: pace,
                 onSessionExpired: onSessionExpired
             )
         }

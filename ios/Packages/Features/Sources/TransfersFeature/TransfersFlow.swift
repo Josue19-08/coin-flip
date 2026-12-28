@@ -29,14 +29,16 @@ public final class TransfersFlow {
         stepUp: any StepUpConfirming,
         flags: any FeatureFlags,
         masker: any AccountMasker,
+        pace: LoadingPace = .instant,
         onSessionExpired: @escaping @MainActor () async -> Void
     ) {
         let transfer = TransferModel(
-            accounts: accounts, transfers: transfers, stepUp: stepUp, flags: flags, onSessionExpired: onSessionExpired
+            accounts: accounts, transfers: transfers, stepUp: stepUp, flags: flags, pace: pace,
+            onSessionExpired: onSessionExpired
         )
         self.transfer = transfer
-        beneficiaries = BeneficiariesModel(transfers: transfers, stepUp: stepUp) { await transfer.load() }
-        scheduled = ScheduledTransfersModel(transfers: transfers)
+        beneficiaries = BeneficiariesModel(transfers: transfers, stepUp: stepUp, pace: pace) { await transfer.load() }
+        scheduled = ScheduledTransfersModel(transfers: transfers, pace: pace)
         self.flags = flags
         self.masker = masker
     }

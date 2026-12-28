@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Testing
 
@@ -92,6 +93,26 @@ struct StepUpControllerTests {
         #expect(await task.value == .lockedOut)
         #expect(lockedOut.value)
         #expect(try await !pins.hasPin())
+    }
+
+    /// The check is held on screen (`LoadingPace`): closing the sheet then must not skip the lockout.
+    @Test func closingTheSheetDuringTheThirdWrongPin_stillLocksOut() async throws {
+        try await pins.create("408215")
+        let flag = lockedOut
+        let controller = StepUpController(
+            biometrics: StubBiometrics(outcome: .failed), pins: pins,
+            pace: LoadingPace(minimum: .milliseconds(300))
+        ) { flag.value = true }
+        let task = await confirmUntilPin(controller)
+        for pin in ["000001", "000002"] { await controller.submitPin(pin) }
+
+        let third = Task { await controller.submitPin("000003") }
+        try await Task.sleep(for: .milliseconds(100))
+        controller.cancelPin()
+        await third.value
+
+        #expect(lockedOut.value)
+        _ = await task.value
     }
 
     @Test func closingThePinSheet_cancels() async throws {

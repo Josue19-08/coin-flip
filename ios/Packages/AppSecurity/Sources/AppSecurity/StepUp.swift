@@ -1,3 +1,4 @@
+import Core
 import Observation
 
 /// How a step-up confirmation ended.
@@ -36,6 +37,7 @@ public final class StepUpController: StepUpConfirming {
     private let biometrics: any BiometricAuthenticating
     private let pins: PinStore
     private let onLockedOut: @MainActor () async -> Void
+    private let pace: LoadingPace
     private var pending: CheckedContinuation<StepUpResult, Never>?
     private var requestCount = 0
 
@@ -43,10 +45,12 @@ public final class StepUpController: StepUpConfirming {
     public init(
         biometrics: any BiometricAuthenticating,
         pins: PinStore,
+        pace: LoadingPace = .instant,
         onLockedOut: @escaping @MainActor () async -> Void
     ) {
         self.biometrics = biometrics
         self.pins = pins
+        self.pace = pace
         self.onLockedOut = onLockedOut
     }
 
@@ -71,7 +75,14 @@ public final class StepUpController: StepUpConfirming {
     /// The PIN sheet finished typing.
     public func submitPin(_ pin: String) async {
         guard let request = pinRequest else { return }
-        let check = (try? await pins.verify(pin)) ?? .lockedOut
+        let check = (try? await pace.hold { try await pins.verify(pin) }) ?? .lockedOut
+        // A lockout already wiped the PIN, so it counts even if the sheet was closed meanwhile.
+        if check == .lockedOut {
+            finish(.lockedOut)
+            await onLockedOut()
+            return
+        }
+        guard pinRequest?.id == request.id else { return }
         switch check {
         case .correct:
             finish(.confirmed)

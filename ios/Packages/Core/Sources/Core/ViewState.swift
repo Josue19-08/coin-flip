@@ -8,3 +8,10 @@ public enum ViewState<Value: Equatable & Sendable>: Equatable, Sendable {
     case empty
     case failed(FeedbackMessage)
 }
+
+extension ViewState {
+    /// Content is on screen: a reload keeps it there and shows no loading indicator.
+    public var isLoaded: Bool {
+        if case .loaded = self { true } else { false }
+    }
+}

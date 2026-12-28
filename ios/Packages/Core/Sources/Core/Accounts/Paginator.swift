@@ -18,7 +18,10 @@ public final class Paginator<Item: Identifiable & Sendable> {
     private let fetch: @Sendable (String?) async throws -> Page<Item>
 
     /// `fetch` receives the cursor (`nil` for the first page) and throws `AppError`.
-    public init(fetch: @escaping @Sendable (String?) async throws -> Page<Item>) {
+    private let pace: LoadingPace
+
+    public init(pace: LoadingPace = .instant, fetch: @escaping @Sendable (String?) async throws -> Page<Item>) {
+        self.pace = pace
         self.fetch = fetch
     }
 
@@ -29,7 +32,7 @@ public final class Paginator<Item: Identifiable & Sendable> {
         let started = generation
         defer { if started == generation { isLoading = false } }
         do {
-            let page = try await fetch(cursor)
+            let page = try await pace.hold { try await fetch(cursor) }
             guard started == generation else { return }
             items += page.items
             cursor = page.nextCursor

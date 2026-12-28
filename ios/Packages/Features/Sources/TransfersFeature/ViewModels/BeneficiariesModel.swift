@@ -17,16 +17,19 @@ public final class BeneficiariesModel {
 
     private let transfers: any TransfersRepository
     private let stepUp: any StepUpConfirming
+    private let pace: LoadingPace
     private let onChange: @MainActor () async -> Void
 
     /// `onChange` lets the transfer form reload its list after an add or a removal.
     public init(
         transfers: any TransfersRepository,
         stepUp: any StepUpConfirming,
+        pace: LoadingPace = .instant,
         onChange: @escaping @MainActor () async -> Void = {}
     ) {
         self.transfers = transfers
         self.stepUp = stepUp
+        self.pace = pace
         self.onChange = onChange
     }
 
@@ -48,9 +51,17 @@ public final class BeneficiariesModel {
     }
 
     public func load() async {
-        if case .loaded = state {} else { state = .loading }
+        await load(holding: pace)
+    }
+
+    private func load(holding pace: LoadingPace) async {
+        var shown = LoadingPace.instant
+        if !state.isLoaded {
+            state = .loading
+            shown = pace
+        }
         do {
-            let list = try await transfers.beneficiaries()
+            let list = try await shown.hold { try await transfers.beneficiaries() }
             state = list.isEmpty ? .empty : .loaded(list)
         } catch {
             state = .failed(FeedbackMessage(kind: .error, text: TransferModel.text(for: Self.transferError(error))))
@@ -66,12 +77,13 @@ public final class BeneficiariesModel {
         isSaving = true
         defer { isSaving = false }
         do {
-            _ = try await transfers.addBeneficiary(
-                name: newName.trimmingCharacters(in: .whitespaces), accountNumber: newAccountNumber.uppercased()
-            )
+            let name = newName.trimmingCharacters(in: .whitespaces)
+            let number = newAccountNumber.uppercased()
+            _ = try await pace.hold { try await transfers.addBeneficiary(name: name, accountNumber: number) }
             newName = ""
             newAccountNumber = ""
-            await load()
+            // The save was already held: the reload behind the sheet adds no second wait.
+            await load(holding: .instant)
             await onChange()
             return true
         } catch {
@@ -108,14 +120,22 @@ public final class ScheduledTransfersModel {
 
     private let transfers: any TransfersRepository
 
-    public init(transfers: any TransfersRepository) {
+    private let pace: LoadingPace
+
+    public init(transfers: any TransfersRepository, pace: LoadingPace = .instant) {
         self.transfers = transfers
+        self.pace = pace
     }
 
     public func load() async {
-        if case .loaded = state {} else { state = .loading }
+        var shown = LoadingPace.instant
+        if !state.isLoaded {
+            state = .loading
+            shown = pace
+        }
         do {
-            let list = try await transfers.scheduledTransfers().sorted { $0.executeOn < $1.executeOn }
+            let all = try await shown.hold { try await transfers.scheduledTransfers() }
+            let list = all.sorted { $0.executeOn < $1.executeOn }
             state = list.isEmpty ? .empty : .loaded(list)
         } catch {
             let failure = error as? TransferError ?? .failed(error as? AppError ?? .unexpected)

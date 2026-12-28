@@ -9,11 +9,15 @@ public final class AccountsViewModel {
     private let loadAccounts: LoadAccountsUseCase
     private let onSessionExpired: @MainActor () async -> Void
 
+    private let pace: LoadingPace
+
     /// `onSessionExpired` returns the user to sign-in (the app's root router does it).
     public init(
         loadAccounts: LoadAccountsUseCase,
+        pace: LoadingPace = .instant,
         onSessionExpired: @escaping @MainActor () async -> Void = {}
     ) {
+        self.pace = pace
         self.loadAccounts = loadAccounts
         self.onSessionExpired = onSessionExpired
     }
@@ -21,15 +25,20 @@ public final class AccountsViewModel {
     /// A model fixed in one state, for snapshot tests and previews.
     init(state: ViewState<AccountsSummary>) {
         self.state = state
+        pace = .instant
         loadAccounts = LoadAccountsUseCase(repository: NoAccounts())
         onSessionExpired = {}
     }
 
     /// First load and "try again". Pull-to-refresh keeps the accounts on screen while it reloads.
     public func load() async {
-        if case .loaded = state {} else { state = .loading }
+        var shown = LoadingPace.instant
+        if !state.isLoaded {
+            state = .loading
+            shown = pace
+        }
         do {
-            let summary = try await loadAccounts.execute()
+            let summary = try await shown.hold { try await loadAccounts.execute() }
             state = summary.accounts.isEmpty ? .empty : .loaded(summary)
         } catch AppError.sessionExpired {
             await onSessionExpired()

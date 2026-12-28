@@ -20,6 +20,7 @@ public final class LoginViewModel {
 
     private let signIn: SignInUseCase
     private let device: any DeviceSecurity
+    private let pace: LoadingPace
     private let onUseBiometrics: @MainActor () -> Void
     private let onSignedIn: @MainActor () async -> Void
 
@@ -28,11 +29,13 @@ public final class LoginViewModel {
         device: any DeviceSecurity,
         greetingName: String? = nil,
         biometricKind: BiometricKind = .none,
+        pace: LoadingPace = .instant,
         onUseBiometrics: @escaping @MainActor () -> Void = {},
         onSignedIn: @escaping @MainActor () async -> Void
     ) {
         self.signIn = signIn
         self.device = device
+        self.pace = pace
         self.greetingName = greetingName
         self.biometricKind = biometricKind
         self.onUseBiometrics = onUseBiometrics
@@ -59,7 +62,8 @@ public final class LoginViewModel {
             password = ""
         }
         do {
-            try await signIn.execute(Credentials(username: trimmedUsername, password: password))
+            let credentials = Credentials(username: trimmedUsername, password: password)
+            try await pace.hold { try await signIn.execute(credentials) }
             await onSignedIn()
         } catch let failure as SignInError {
             error = failure.feedback

@@ -68,22 +68,27 @@ struct CompositionRoot {
             device: LocalDeviceSecurity(),
             biometrics: LocalBiometrics(),
             profiles: RemoteProfileRepository(client: client),
-            pins: pins
+            pins: pins,
+            pace: .readable
         )
         let flow = sessionFlow
-        stepUp = StepUpController(biometrics: VaultBiometrics(vault: store), pins: pins) { await flow.lockOut() }
+        stepUp = StepUpController(biometrics: VaultBiometrics(vault: store), pins: pins, pace: .readable) {
+            await flow.lockOut()
+        }
     }
 
     /// A fresh Accounts tab for each signed-in session, so nothing loaded outlives it.
     func makeAccountsFlow() -> AccountsFlow {
         let flow = sessionFlow
-        return AccountsFlow(repository: accounts, masker: masker) { await flow.sessionDidExpire() }
+        return AccountsFlow(repository: accounts, masker: masker, pace: .readable) { await flow.sessionDidExpire() }
     }
 
     /// A fresh cards section for each signed-in session.
     func makeCardsModel() -> CardsModel {
         let flow = sessionFlow
-        return CardsModel(cards: cards, masker: masker, stepUp: stepUp) { await flow.sessionDidExpire() }
+        return CardsModel(cards: cards, masker: masker, stepUp: stepUp, pace: .readable) {
+            await flow.sessionDidExpire()
+        }
     }
 
     /// A fresh Transfer tab for each signed-in session.
@@ -91,6 +96,7 @@ struct CompositionRoot {
         let flow = sessionFlow
         return TransfersFlow(
             accounts: accounts, transfers: transfers, stepUp: stepUp, flags: flags, masker: masker,
+            pace: .readable,
             onSessionExpired: { await flow.sessionDidExpire() }
         )
     }

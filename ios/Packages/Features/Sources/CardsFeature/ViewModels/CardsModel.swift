@@ -15,24 +15,31 @@ public final class CardsModel {
     let masker: any AccountMasker
     private let cards: any CardsRepository
     private let stepUp: any StepUpConfirming
+    private let pace: LoadingPace
     private let onSessionExpired: @MainActor () async -> Void
 
     public init(
         cards: any CardsRepository,
         masker: any AccountMasker,
         stepUp: any StepUpConfirming,
+        pace: LoadingPace = .instant,
         onSessionExpired: @escaping @MainActor () async -> Void = {}
     ) {
         self.cards = cards
         self.masker = masker
         self.stepUp = stepUp
+        self.pace = pace
         self.onSessionExpired = onSessionExpired
     }
 
     public func load() async {
-        if case .loaded = state {} else { state = .loading }
+        var shown = LoadingPace.instant
+        if !state.isLoaded {
+            state = .loading
+            shown = pace
+        }
         do {
-            let list = try await cards.cards()
+            let list = try await shown.hold { try await cards.cards() }
             state = list.isEmpty ? .empty : .loaded(list)
         } catch AppError.sessionExpired {
             await onSessionExpired()

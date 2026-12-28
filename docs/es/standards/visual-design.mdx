@@ -95,3 +95,5 @@ Reglas:
 ### Animación del cargador
 
 La moneda gira sobre su propio eje, sin moverse de lugar, por detrás de la C. Mientras gira se aleja un poco del espectador para no tocar los bordes de la C y luego se asienta. Dura unos 3.6 s y se repite. Con **Reducir movimiento** activado, la moneda queda quieta.
+
+**Tiempo mínimo:** cuando la moneda aparece, se queda al menos **1 segundo**, para que una respuesta rápida no parezca un parpadeo (`LoadingPace` en `Core`). Una petición más lenta no espera de más, un error también se retiene, y refrescar contenido que ya está en pantalla no muestra la moneda ni se retrasa.

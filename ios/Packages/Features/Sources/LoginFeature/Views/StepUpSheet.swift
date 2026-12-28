@@ -45,7 +45,7 @@ private struct StepUpPinSheet: View {
     }
 
     private func press(_ key: PinKey) {
-        guard input.apply(key) else { return }
+        guard !isChecking, input.apply(key) else { return }
         let pin = input.value
         input.clear()
         isChecking = true

@@ -62,7 +62,7 @@ jobs:
           echo "XCODE_BUILD=$(xcodebuild -version | awk '/Build version/ {print $3}')" >> "$GITHUB_ENV"
       - name: Restore DerivedData
         id: derived-data
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           # The same list as in "Save DerivedData": GitHub looks a cache up by its key and its paths.
           path: |
@@ -115,7 +115,7 @@ jobs:
       # Saved from `main`, where every branch can read it, or when there was nothing to restore.
       - name: Save DerivedData
         if: github.ref == 'refs/heads/main' || steps.derived-data.outputs.cache-matched-key == ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             .derived-data
